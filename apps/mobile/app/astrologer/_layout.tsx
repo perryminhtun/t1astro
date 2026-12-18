@@ -33,7 +33,7 @@ export default function AstrologerStackLayout() {
         />
         <Stack.Screen
           name="chat/[threadId]"
-          options={{ title: "AstrologerChatScreen" }}
+          options={{ title: "Chat", headerShown: false }}
         />
       </Stack>
     </RequireRole>

@@ -1,4 +1,4 @@
-import { Redirect, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
@@ -83,6 +83,13 @@ export default function AstrologerChatScreen() {
       subtitle={clientName || threadId}
       showLogout={false}
     >
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.back()}
+        style={styles.backBtn}
+      >
+        <Text style={styles.backText}>← {a.close}</Text>
+      </Pressable>
       {state === "loading" ? (
         <AstroStateView kind="loading" title={a.loading} />
       ) : null}
@@ -142,6 +149,18 @@ export default function AstrologerChatScreen() {
 }
 
 const styles = StyleSheet.create({
+  backBtn: {
+    alignSelf: "flex-start",
+    marginHorizontal: 16,
+    marginBottom: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  backText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.navy,
+  },
   list: {
     padding: 16,
     gap: 8,

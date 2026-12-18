@@ -22,8 +22,10 @@ export default function AstrologerApplyScreen() {
   return (
     <AstroScreenChrome title={a.applyTitle} subtitle={a.applySubtitle}>
       <View style={styles.stack}>
-        <AstroSectionCard title={status === "rejected" ? "rejected" : "none"}>
-          <Text style={styles.body}>{a.applySubtitle}</Text>
+        <AstroSectionCard
+          title={status === "rejected" ? "rejected" : "none"}
+          hint={a.monetizationNote}
+        >
           <Pressable
             accessibilityRole="button"
             style={styles.cta}
@@ -43,11 +45,6 @@ const styles = StyleSheet.create({
   stack: {
     padding: 16,
     gap: 12,
-  },
-  body: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.muted,
   },
   cta: {
     alignSelf: "flex-start",
