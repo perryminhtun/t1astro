@@ -1,0 +1,30 @@
+[Unit]
+Description=T1 Astro API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=t1astro
+Group=t1astro
+WorkingDirectory=/srv/t1-astro/current/apps/api
+EnvironmentFile=/etc/t1-astro/.env
+ExecStart=/srv/t1-astro/runtime/bin/node --max-old-space-size=256 dist/index.js
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=300
+StartLimitBurst=5
+MemoryMax=400M
+MemoryHigh=320M
+MemorySwapMax=0
+CPUQuota=50%
+CPUWeight=50
+OOMScoreAdjust=500
+Nice=10
+TasksMax=256
+LimitNOFILE=4096
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

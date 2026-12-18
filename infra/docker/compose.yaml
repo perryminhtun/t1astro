@@ -1,0 +1,22 @@
+# OPTIONAL local/CI compose. Never deploy this on the shared POS VPS.
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    ports:
+      - "127.0.0.1:4010:4010"
+    environment:
+      HOST: 127.0.0.1
+      PORT: "4010"
+      DATABASE_URL: postgres://t1astro_app:CHANGE_ME@db:5432/t1_astro
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: t1_astro
+      POSTGRES_USER: t1astro_app
+      POSTGRES_PASSWORD: CHANGE_ME
+    ports:
+      - "127.0.0.1:5432:5432"

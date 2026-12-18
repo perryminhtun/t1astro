@@ -1,0 +1,14 @@
+{
+  "name": "@t1astro/astro-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./lucky.v1.json": "./lucky.v1.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.json",
+    "CHANGELOG.md"
+  ]
+}

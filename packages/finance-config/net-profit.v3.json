@@ -1,0 +1,9 @@
+{
+  "formulaVersion": "v3",
+  "status": "stub",
+  "notes": "Share bp and fee categories are product decisions — do not invent amounts. Hosting share / labour cap live in DB finance_settings (later).",
+  "investorShareBp": null,
+  "founderShareBp": null,
+  "feeCategories": [],
+  "deficitHandling": null
+}

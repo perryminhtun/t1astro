@@ -1,0 +1,13 @@
+{
+  "name": "@t1astro/finance-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./net-profit.v3.json": "./net-profit.v3.json"
+  },
+  "files": [
+    "*.json",
+    "README.md"
+  ]
+}
