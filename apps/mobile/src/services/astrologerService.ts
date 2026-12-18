@@ -15,6 +15,7 @@ import {
 } from "@/astrologer/fixtures";
 import { assertNoPayoutLeak, stripPrivatePayoutFields } from "@/astrologer/privacy";
 import type {
+  AssignedClient,
   AstrologerDashboardBundle,
   AstrologerReadingNote,
   AstrologerRegistrationDraft,
@@ -99,22 +100,43 @@ export async function fetchAstrologerDashboard(
   };
 }
 
-export async function fetchChatMessages(
+export type ChatThreadContext = {
+  messages: ChatMessage[];
+  client: AssignedClient | null;
+  clientName: string;
+};
+
+/** Own-scope chat thread + assigned client birth facts for the header. */
+export async function fetchChatThreadContext(
   astrologerUserId: string,
   threadId: string,
-): Promise<ChatMessage[]> {
+): Promise<ChatThreadContext> {
   await delay(180);
   const bundle = buildDashboardBundle(astrologerUserId);
   if (!bundle) {
     throw new Error("FORBIDDEN");
   }
-  const ownsThread = bundle.bookings.some(
+  const booking = bundle.bookings.find(
     (b) => b.chatThreadId === threadId && b.status === "confirmed",
   );
-  if (!ownsThread) {
+  if (!booking) {
     throw new Error("FORBIDDEN");
   }
-  return [...(CHAT_MESSAGES[threadId] ?? [])];
+  const client =
+    bundle.clients.find((c) => c.id === booking.clientId) ?? null;
+  return {
+    messages: [...(CHAT_MESSAGES[threadId] ?? [])],
+    client,
+    clientName: booking.clientName,
+  };
+}
+
+export async function fetchChatMessages(
+  astrologerUserId: string,
+  threadId: string,
+): Promise<ChatMessage[]> {
+  const ctx = await fetchChatThreadContext(astrologerUserId, threadId);
+  return ctx.messages;
 }
 
 export async function sendChatMessage(

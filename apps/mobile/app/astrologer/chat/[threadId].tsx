@@ -1,27 +1,26 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { ChatMessage } from "@/astrologer/types";
+import type { AssignedClient, ChatMessage } from "@/astrologer/types";
 import { useAuth } from "@/auth/AuthContext";
 import { AstroScreenChrome } from "@/components/astrologer/AstroScreenChrome";
 import { AstroStateView } from "@/components/astrologer/AstroStateView";
+import { ChatComposer } from "@/components/astrologer/chat/ChatComposer";
+import { ClientChatHeader } from "@/components/astrologer/chat/ClientChatHeader";
+import { QuickSnippetChips } from "@/components/astrologer/chat/QuickSnippetChips";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useAstrologerCopy } from "@/i18n/astrologerStrings";
 import {
-  fetchChatMessages,
+  fetchChatThreadContext,
   sendChatMessage,
 } from "@/services/astrologerService";
 import { colors } from "@/theme/colors";
 
-/** AstrologerChatScreen — confirmed booking threads only (own messages). */
+/**
+ * AstrologerChatScreen — confirmed booking threads only (own messages).
+ * Voice-to-text fills the composer draft; Send is always explicit.
+ */
 export default function AstrologerChatScreen() {
   const { session } = useAuth();
   const { locale } = useLocale();
@@ -29,12 +28,15 @@ export default function AstrologerChatScreen() {
   const params = useLocalSearchParams<{
     threadId: string;
     clientName?: string;
+    clientId?: string;
   }>();
   const threadId = String(params.threadId ?? "");
-  const clientName = String(params.clientName ?? "");
+  const paramClientName = String(params.clientName ?? "");
   const userId = session?.user.id ?? "";
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [client, setClient] = useState<AssignedClient | null>(null);
+  const [clientName, setClientName] = useState(paramClientName);
   const [draft, setDraft] = useState("");
   const [state, setState] = useState<"loading" | "ready" | "error" | "empty">(
     "loading",
@@ -45,13 +47,15 @@ export default function AstrologerChatScreen() {
     if (!userId || !threadId) return;
     setState("loading");
     try {
-      const list = await fetchChatMessages(userId, threadId);
-      setMessages(list);
-      setState(list.length === 0 ? "empty" : "ready");
+      const ctx = await fetchChatThreadContext(userId, threadId);
+      setMessages(ctx.messages);
+      setClient(ctx.client);
+      setClientName(ctx.clientName || paramClientName);
+      setState(ctx.messages.length === 0 ? "empty" : "ready");
     } catch {
       setState("error");
     }
-  }, [userId, threadId]);
+  }, [userId, threadId, paramClientName]);
 
   useEffect(() => {
     void reload();
@@ -77,6 +81,14 @@ export default function AstrologerChatScreen() {
     }
   }
 
+  function insertSnippet(text: string) {
+    setDraft((prev) => {
+      const base = prev.trim();
+      if (!base) return text;
+      return `${base}${base.endsWith(" ") ? "" : " "}${text}`;
+    });
+  }
+
   return (
     <AstroScreenChrome
       title={a.chatTitle}
@@ -90,6 +102,23 @@ export default function AstrologerChatScreen() {
       >
         <Text style={styles.backText}>← {a.close}</Text>
       </Pressable>
+
+      <ClientChatHeader
+        client={client}
+        clientName={clientName}
+        locale={locale}
+        labels={{
+          birthDate: a.birthDate,
+          mweNan: a.mweNan,
+          westernAge: a.westernAge,
+          birthTime: a.birthTime,
+          birthCity: a.birthCity,
+          notProvided: a.notProvided,
+          clientDetails: a.chatClientDetails,
+          hideDetails: a.chatHideDetails,
+        }}
+      />
+
       {state === "loading" ? (
         <AstroStateView kind="loading" title={a.loading} />
       ) : null}
@@ -127,23 +156,38 @@ export default function AstrologerChatScreen() {
         />
       ) : null}
 
-      <View style={styles.composer}>
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          placeholder={a.chatPlaceholder}
-          placeholderTextColor={colors.muted}
-          style={styles.input}
-        />
-        <Pressable
-          accessibilityRole="button"
-          disabled={sending || !draft.trim()}
-          onPress={() => void onSend()}
-          style={[styles.send, (!draft.trim() || sending) && styles.sendDisabled]}
-        >
-          <Text style={styles.sendText}>{a.chatSend}</Text>
-        </Pressable>
-      </View>
+      {(state === "ready" || state === "empty") && (
+        <>
+          <QuickSnippetChips
+            locale={locale}
+            title={a.chatSnippets}
+            onInsert={insertSnippet}
+            disabled={sending}
+          />
+          <ChatComposer
+            draft={draft}
+            onChangeDraft={setDraft}
+            onSend={() => void onSend()}
+            sending={sending}
+            locale={locale}
+            copy={{
+              placeholder: a.chatPlaceholder,
+              send: a.chatSend,
+              micStart: a.micStart,
+              micStop: a.micStop,
+              listening: a.listening,
+              speechLangMy: a.speechLangMy,
+              speechLangEn: a.speechLangEn,
+              speechLangZh: a.speechLangZh,
+              micPermissionDenied: a.micPermissionDenied,
+              openSettings: a.openSettings,
+              useTypingFallback: a.useTypingFallback,
+              speechErrorKeepDraft: a.speechErrorKeepDraft,
+              networkErrorKeepDraft: a.networkErrorKeepDraft,
+            }}
+          />
+        </>
+      )}
     </AstroScreenChrome>
   );
 }
@@ -190,36 +234,5 @@ const styles = StyleSheet.create({
   },
   bubbleTextMine: {
     color: "#fff",
-  },
-  composer: {
-    flexDirection: "row",
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: colors.ink,
-  },
-  send: {
-    backgroundColor: colors.navy,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    justifyContent: "center",
-  },
-  sendDisabled: {
-    opacity: 0.45,
-  },
-  sendText: {
-    color: colors.gold,
-    fontWeight: "800",
   },
 });
