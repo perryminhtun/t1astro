@@ -114,6 +114,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
+    lineHeight: 16,
     fontWeight: "600",
     color: colors.muted,
   },

@@ -28,7 +28,7 @@ export function AstrologerTabBar({ active, labels, onChange }: Props) {
     <View style={styles.wrap}>
       <ScrollView
         horizontal
-        showsHorizontalScrollIndicator={false}
+        showsHorizontalScrollIndicator
         contentContainerStyle={styles.row}
       >
         {ORDER.map((id) => {
@@ -60,12 +60,14 @@ const styles = StyleSheet.create({
   },
   row: {
     paddingHorizontal: 12,
+    paddingRight: 28,
     paddingVertical: 10,
     gap: 8,
+    alignItems: "center",
   },
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: 18,
     backgroundColor: "#EEF1F6",
   },
@@ -74,6 +76,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
+    lineHeight: 20,
     fontWeight: "700",
     color: colors.muted,
   },

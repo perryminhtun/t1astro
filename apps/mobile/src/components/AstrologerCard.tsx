@@ -56,24 +56,29 @@ export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
     t.perSession,
   );
 
-  const cornerBadge = astrologer.badges.includes("featured")
-    ? t.badgeFeatured
-    : astrologer.badges.includes("boosted")
-      ? t.badgeBoosted
-      : null;
+  const hasFeatured = astrologer.badges.includes("featured");
+  const hasBoosted = astrologer.badges.includes("boosted");
 
   return (
     <View style={styles.card}>
-      <View style={styles.row}>
-        <View style={styles.avatarWrap}>
-          {cornerBadge ? (
-            <View style={styles.cornerRibbon}>
-              <Text style={styles.cornerRibbonText}>{cornerBadge}</Text>
+      {(hasFeatured || hasBoosted) && (
+        <View style={styles.badgeRow}>
+          {hasFeatured ? (
+            <View style={[styles.pill, styles.featuredPill]}>
+              <Text style={styles.featuredPillText}>{t.badgeFeatured}</Text>
             </View>
           ) : null}
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials(astrologer.name)}</Text>
-          </View>
+          {hasBoosted ? (
+            <View style={[styles.pill, styles.boostedPill]}>
+              <Text style={styles.boostedPillText}>{t.badgeBoosted}</Text>
+            </View>
+          ) : null}
+        </View>
+      )}
+
+      <View style={styles.row}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{initials(astrologer.name)}</Text>
         </View>
 
         <View style={styles.body}>
@@ -102,21 +107,14 @@ export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
           </Text>
 
           <View style={styles.ratingRow}>
-            <Text style={styles.stars}>★★★★★</Text>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Text key={i} style={styles.star}>
+                {"\u2605\uFE0E"}
+              </Text>
+            ))}
             <Text style={styles.ratingNum}>{astrologer.rating.toFixed(1)}</Text>
-            <Text style={styles.reviews}>
-              · {astrologer.reviewCount}+
-            </Text>
+            <Text style={styles.reviews}>· {astrologer.reviewCount}+</Text>
           </View>
-
-          {astrologer.badges.includes("boosted") &&
-          astrologer.badges.includes("featured") ? (
-            <View style={styles.badgeRow}>
-              <View style={[styles.pill, styles.boostedPill]}>
-                <Text style={styles.boostedPillText}>{t.badgeBoosted}</Text>
-              </View>
-            </View>
-          ) : null}
         </View>
       </View>
 
@@ -143,6 +141,8 @@ export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
   );
 }
 
+const STAR_GOLD = "#C89D4C";
+
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: 16,
@@ -154,14 +154,14 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     gap: 12,
   },
+  badgeRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
   row: {
     flexDirection: "row",
     gap: 12,
-  },
-  avatarWrap: {
-    width: 72,
-    height: 72,
-    position: "relative",
   },
   avatar: {
     width: 72,
@@ -178,24 +178,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontSize: 20,
     letterSpacing: 0.5,
-  },
-  cornerRibbon: {
-    position: "absolute",
-    top: -2,
-    left: -6,
-    zIndex: 2,
-    backgroundColor: colors.navy,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 3,
-    borderWidth: 1,
-    borderColor: colors.gold,
-    maxWidth: 78,
-  },
-  cornerRibbonText: {
-    color: colors.gold,
-    fontSize: 9,
-    fontWeight: "800",
   },
   body: {
     flex: 1,
@@ -236,15 +218,16 @@ const styles = StyleSheet.create({
   ratingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 2,
     marginTop: 4,
   },
-  stars: {
-    fontSize: 11,
-    letterSpacing: 1,
-    color: colors.gold,
+  star: {
+    fontSize: 12,
+    lineHeight: 14,
+    color: STAR_GOLD,
   },
   ratingNum: {
+    marginLeft: 4,
     fontSize: 12,
     fontWeight: "700",
     color: colors.navy,
@@ -253,20 +236,29 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.muted,
   },
-  badgeRow: {
-    flexDirection: "row",
-    marginTop: 4,
-  },
   pill: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderRadius: 4,
+    borderWidth: 1,
+  },
+  featuredPill: {
+    backgroundColor: colors.navy,
+    borderColor: colors.gold,
+  },
+  featuredPillText: {
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: "800",
+    color: colors.gold,
   },
   boostedPill: {
     backgroundColor: "rgba(166,124,45,0.14)",
+    borderColor: colors.boosted,
   },
   boostedPillText: {
     fontSize: 10,
+    lineHeight: 14,
     fontWeight: "700",
     color: colors.boosted,
   },

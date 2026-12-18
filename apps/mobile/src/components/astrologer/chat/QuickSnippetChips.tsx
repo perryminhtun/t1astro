@@ -26,7 +26,7 @@ export function QuickSnippetChips({
       <Text style={styles.title}>{title}</Text>
       <ScrollView
         horizontal
-        showsHorizontalScrollIndicator={false}
+        showsHorizontalScrollIndicator
         contentContainerStyle={styles.row}
       >
         {CHAT_SNIPPETS.map((snip) => (
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   row: {
     gap: 8,
-    paddingRight: 8,
+    paddingRight: 24,
   },
   chip: {
     borderRadius: 10,
@@ -91,21 +91,23 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     minWidth: 108,
-    gap: 2,
+    gap: 4,
   },
   chipDisabled: {
     opacity: 0.45,
   },
   chipCat: {
     fontSize: 10,
+    lineHeight: 14,
     fontWeight: "700",
     color: colors.gold,
     textTransform: "uppercase",
   },
   chipLabel: {
     fontSize: 13,
+    lineHeight: 20,
     fontWeight: "700",
     color: colors.navy,
   },

@@ -257,7 +257,13 @@ export default function UserCalculatorHomeScreen() {
               <Text style={styles.shareText}>{t.shareCard}</Text>
             </Pressable>
             {sharedFlash ? (
-              <Text style={styles.shareFlash}>Share Card stub — OK</Text>
+              <Text style={styles.shareFlash}>
+                {locale === "my"
+                  ? "ကတ် မျှဝေရန် အဆင်သင့်"
+                  : locale === "zh"
+                    ? "卡片已就绪"
+                    : "Card ready to share"}
+              </Text>
             ) : null}
           </View>
         ) : null}
@@ -496,16 +502,20 @@ const styles = StyleSheet.create({
     color: colors.success,
   },
   phase2Btn: {
-    marginTop: 28,
+    marginTop: 20,
     alignSelf: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+    backgroundColor: colors.surface,
   },
   phase2: {
     textAlign: "center",
-    fontSize: 13,
-    fontWeight: "600",
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "700",
     color: colors.navy,
-    opacity: 0.75,
   },
 });
