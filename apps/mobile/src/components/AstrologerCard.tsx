@@ -20,9 +20,8 @@ function initials(name: string): string {
 }
 
 /**
- * Directory card — layout inspired by marketplace reference (avatar + meta + CTAs),
- * restyled fully to T1 Astro (navy/gold, MMK session rate, Chat + Book).
- * Initials avatar only — no competing brand photos.
+ * Directory card — avatar left; Featured/Boosted live in the text column
+ * (above or beside the name), never over the avatar.
  */
 export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
   const { locale, t } = useLocale();
@@ -58,30 +57,31 @@ export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
 
   const hasFeatured = astrologer.badges.includes("featured");
   const hasBoosted = astrologer.badges.includes("boosted");
+  const showBadges = hasFeatured || hasBoosted;
 
   return (
     <View style={styles.card}>
-      {(hasFeatured || hasBoosted) && (
-        <View style={styles.badgeRow}>
-          {hasFeatured ? (
-            <View style={[styles.pill, styles.featuredPill]}>
-              <Text style={styles.featuredPillText}>{t.badgeFeatured}</Text>
-            </View>
-          ) : null}
-          {hasBoosted ? (
-            <View style={[styles.pill, styles.boostedPill]}>
-              <Text style={styles.boostedPillText}>{t.badgeBoosted}</Text>
-            </View>
-          ) : null}
-        </View>
-      )}
-
       <View style={styles.row}>
-        <View style={styles.avatar}>
+        <View style={styles.avatar} accessibilityElementsHidden>
           <Text style={styles.avatarText}>{initials(astrologer.name)}</Text>
         </View>
 
         <View style={styles.body}>
+          {showBadges ? (
+            <View style={styles.badgeRow}>
+              {hasFeatured ? (
+                <View style={[styles.pill, styles.featuredPill]}>
+                  <Text style={styles.featuredPillText}>{t.badgeFeatured}</Text>
+                </View>
+              ) : null}
+              {hasBoosted ? (
+                <View style={[styles.pill, styles.boostedPill]}>
+                  <Text style={styles.boostedPillText}>{t.badgeBoosted}</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
           <View style={styles.nameRow}>
             <Text style={styles.name} numberOfLines={1}>
               {astrologer.name}
@@ -154,13 +154,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     gap: 12,
   },
-  badgeRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
-  },
   row: {
     flexDirection: "row",
+    alignItems: "flex-start",
     gap: 12,
   },
   avatar: {
@@ -172,6 +168,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navy,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
   avatarText: {
     color: colors.gold,
@@ -181,14 +178,20 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    gap: 2,
+    gap: 4,
     minWidth: 0,
+  },
+  badgeRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 2,
   },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 2,
   },
   name: {
     flexShrink: 1,
@@ -212,14 +215,14 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 18,
     color: colors.muted,
   },
   ratingRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
-    marginTop: 4,
+    marginTop: 2,
   },
   star: {
     fontSize: 12,
@@ -238,7 +241,7 @@ const styles = StyleSheet.create({
   },
   pill: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 4,
     borderWidth: 1,
   },
@@ -248,7 +251,7 @@ const styles = StyleSheet.create({
   },
   featuredPillText: {
     fontSize: 10,
-    lineHeight: 14,
+    lineHeight: 16,
     fontWeight: "800",
     color: colors.gold,
   },
@@ -258,7 +261,7 @@ const styles = StyleSheet.create({
   },
   boostedPillText: {
     fontSize: 10,
-    lineHeight: 14,
+    lineHeight: 16,
     fontWeight: "700",
     color: colors.boosted,
   },

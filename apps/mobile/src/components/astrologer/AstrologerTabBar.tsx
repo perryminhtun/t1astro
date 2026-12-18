@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    lineHeight: 20,
+    lineHeight: 22,
     fontWeight: "700",
     color: colors.muted,
   },

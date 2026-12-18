@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   wrap: {
     flexGrow: 0,
     flexShrink: 0,
-    minHeight: 56,
+    minHeight: 64,
     justifyContent: "center",
   },
   scroll: {
@@ -98,13 +98,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingRight: 28,
     gap: 8,
-    paddingVertical: 8,
+    paddingVertical: 10,
     alignItems: "center",
   },
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 20,
+    paddingVertical: 12,
+    borderRadius: 22,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   glyph: {
     fontSize: 12,
-    lineHeight: 18,
+    lineHeight: 22,
     color: colors.muted,
   },
   glyphActive: {
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
-    lineHeight: 20,
+    lineHeight: 22,
     fontWeight: "600",
     color: colors.navy,
   },
