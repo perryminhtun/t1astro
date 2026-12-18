@@ -1,0 +1,243 @@
+import type {
+  AstrologerBooking,
+  AstrologerDashboardBundle,
+  AstrologerOwnProfile,
+  AstrologerReadingNote,
+  AssignedClient,
+  ChatMessage,
+  PayoutHistoryRow,
+} from "./types";
+
+/** Mock identity for approved fixture `dev-ast-ok`. */
+export const MOCK_ASTROLOGER_USER_ID = "dev-ast-ok";
+
+const PROFILE: AstrologerOwnProfile = {
+  userId: MOCK_ASTROLOGER_USER_ID,
+  displayName: "Saya Approved",
+  bio: "မြန်မာရိုးရာ ဗေဒင်နှင့် KP အခြေခံ ဟောစာ — အချစ်၊ အလုပ်၊ ယတြာ။",
+  specialties: ["love", "career", "remedies"],
+  languages: ["my", "en"],
+  experienceYears: 12,
+  consultationFeeMmk: 45000,
+  commissionBp: 1000,
+  capacityLimit: 20,
+  currentActive: 8,
+  availabilityNote: "Mon–Sat · 10:00–18:00 (Asia/Yangon)",
+  bannerFeatured: true,
+  registrationFeeStatus: "paid",
+  profileCompletenessPct: 92,
+  verificationLabel: "verified",
+};
+
+const CLIENTS: AssignedClient[] = [
+  {
+    id: "cli-1",
+    displayName: "Hla Hla",
+    birthDay: 12,
+    birthMonth: 5,
+    birthYear: 1992,
+    birthTime: "08:30",
+    birthCity: "Yangon",
+    assignedAt: "2026-02-01",
+    assignmentSource: "user-choice",
+  },
+  {
+    id: "cli-2",
+    displayName: "Ko Min",
+    birthDay: 3,
+    birthMonth: 11,
+    birthYear: 1988,
+    birthTime: null,
+    birthCity: null,
+    assignedAt: "2026-02-10",
+    assignmentSource: "admin",
+  },
+  {
+    id: "cli-3",
+    displayName: "Su Su",
+    birthDay: 21,
+    birthMonth: 1,
+    birthYear: 2001,
+    birthTime: "14:15",
+    birthCity: "Mandalay",
+    assignedAt: "2026-03-01",
+    assignmentSource: "auto",
+  },
+];
+
+const BOOKINGS: AstrologerBooking[] = [
+  {
+    id: "bk-today-1",
+    clientId: "cli-1",
+    clientName: "Hla Hla",
+    slotLabel: "Today · 11:00",
+    status: "confirmed",
+    feeMmk: 45000,
+    payoutMmk: 40500,
+    chatThreadId: "th-1",
+  },
+  {
+    id: "bk-today-2",
+    clientId: "cli-3",
+    clientName: "Su Su",
+    slotLabel: "Today · 15:30",
+    status: "pending_payment",
+    feeMmk: 45000,
+    payoutMmk: 40500,
+    chatThreadId: null,
+  },
+  {
+    id: "bk-2",
+    clientId: "cli-2",
+    clientName: "Ko Min",
+    slotLabel: "Thu · 10:00",
+    status: "confirmed",
+    feeMmk: 45000,
+    payoutMmk: 40500,
+    chatThreadId: "th-2",
+  },
+  {
+    id: "bk-3",
+    clientId: "cli-1",
+    clientName: "Hla Hla",
+    slotLabel: "Last week",
+    status: "completed",
+    feeMmk: 45000,
+    payoutMmk: 40500,
+    chatThreadId: "th-1",
+  },
+  {
+    id: "bk-4",
+    clientId: "cli-2",
+    clientName: "Ko Min",
+    slotLabel: "Mon · 16:00",
+    status: "cancelled",
+    feeMmk: 45000,
+    payoutMmk: 0,
+    chatThreadId: null,
+  },
+];
+
+const READINGS: AstrologerReadingNote[] = [
+  {
+    id: "rd-1",
+    clientId: "cli-1",
+    clientName: "Hla Hla",
+    period: "weekly",
+    notes: "ဤအပတ် အလုပ်အကိုင်အခွင့်အလမ်း ပွင့်သည်။",
+    remedies: "ဗုဒ္ဓဟူးနေ့ ဖြူရောင်အဝတ် ဝတ်ဆင်။",
+    warnings: "ငွေချေးငှားခြင်း ရှောင်ပါ။",
+    dos: "မနက်စာစောစား၊ အစည်းအဝေး မတိုင်မီ တိတ်တဆိတ် ထိုင်ပါ။",
+    donts: "ညဉ့်နက်မှ ဆုံးဖြတ်ချက်မချပါနှင့်။",
+    updatedAt: "2026-03-15T08:00:00+06:30",
+    sentAt: "2026-03-15T09:00:00+06:30",
+  },
+  {
+    id: "rd-2",
+    clientId: "cli-3",
+    clientName: "Su Su",
+    period: "monthly",
+    notes: "ဤလ မိသားစု ဆက်ဆံရေး တည်ငြိမ်။",
+    remedies: "အိမ်အရှေ့ဘက် အလင်းတိုး။",
+    warnings: "",
+    dos: "စာချုပ်ကို သောကြာနေ့ လက်မှတ်ထိုး။",
+    donts: "ကျန်းမာရေး စမ်းသပ်မှု မရပ်နားပါနှင့်။",
+    updatedAt: "2026-03-10T12:00:00+06:30",
+    sentAt: null,
+  },
+];
+
+const PAYOUTS: PayoutHistoryRow[] = [
+  {
+    id: "po-1",
+    periodKey: "2026-03",
+    grossMmk: 180000,
+    commissionMmk: 18000,
+    netMmk: 162000,
+    status: "pending",
+  },
+  {
+    id: "po-2",
+    periodKey: "2026-02",
+    grossMmk: 225000,
+    commissionMmk: 22500,
+    netMmk: 202500,
+    status: "paid",
+  },
+];
+
+export const CHAT_MESSAGES: Record<string, ChatMessage[]> = {
+  "th-1": [
+    {
+      id: "m1",
+      threadId: "th-1",
+      sender: "client",
+      body: "Saya, ဒီအပတ် reading ရပါပြီလား။",
+      sentAt: "2026-03-15T10:00:00+06:30",
+    },
+    {
+      id: "m2",
+      threadId: "th-1",
+      sender: "astrologer",
+      body: "ပို့ပြီးပါပြီ — ယတြာလည်း ဖတ်ကြည့်ပါ။",
+      sentAt: "2026-03-15T10:05:00+06:30",
+    },
+  ],
+  "th-2": [
+    {
+      id: "m3",
+      threadId: "th-2",
+      sender: "client",
+      body: "Booking confirmed — see you Thursday.",
+      sentAt: "2026-03-14T18:00:00+06:30",
+    },
+  ],
+};
+
+/** Pending-application snapshot for status guard UI. */
+export const PENDING_APPLICATION = {
+  verification: "documents_submitted" as const,
+  profileCompletenessPct: 70,
+  registrationFeeStatus: "paid" as const,
+  approvalStatus: "pending" as const,
+  submittedAt: "2026-03-01",
+  supportEmail: "support@t1astro.example",
+};
+
+export const SUSPENDED_NOTICE = {
+  reasonKey: "policy_review" as const,
+  supportEmail: "support@t1astro.example",
+  adminContact: "admin@t1astro.example",
+};
+
+export function buildDashboardBundle(
+  astrologerUserId: string,
+): AstrologerDashboardBundle | null {
+  // Security: only the mock owner gets data; other IDs see empty.
+  if (astrologerUserId !== MOCK_ASTROLOGER_USER_ID) {
+    return null;
+  }
+
+  const todayBookings = BOOKINGS.filter((b) => b.slotLabel.startsWith("Today"));
+  const unreadChatCount = 1;
+  const pendingBookingCount = BOOKINGS.filter(
+    (b) => b.status === "pending_payment",
+  ).length;
+
+  return {
+    profile: PROFILE,
+    overview: {
+      todayBookings,
+      unreadChatCount,
+      pendingBookingCount,
+      currentActive: PROFILE.currentActive,
+      capacityLimit: PROFILE.capacityLimit,
+      monthPayoutMmk: PAYOUTS[0]!.netMmk,
+      bannerFeatured: PROFILE.bannerFeatured,
+    },
+    clients: CLIENTS,
+    readings: READINGS,
+    bookings: BOOKINGS,
+    payouts: PAYOUTS,
+  };
+}

@@ -1,21 +1,40 @@
 import { Stack } from "expo-router";
 
 import { RequireRole } from "@/navigation/RequireRole";
+import { colors } from "@/theme/colors";
 
 export default function AstrologerStackLayout() {
   return (
     <RequireRole role="astrologer">
-      <Stack screenOptions={{ headerShown: true, headerTintColor: "#0f6a5a" }}>
+      <Stack
+        screenOptions={{
+          headerShown: true,
+          headerTintColor: colors.navy,
+          headerTitleStyle: { fontWeight: "700", color: colors.navy },
+          contentStyle: { backgroundColor: colors.canvas },
+        }}
+      >
         <Stack.Screen name="index" options={{ title: "Astrologer" }} />
         <Stack.Screen
           name="dashboard"
-          options={{ title: "AstrologerDashboardScreen" }}
+          options={{ title: "AstrologerDashboardScreen", headerShown: false }}
         />
         <Stack.Screen
           name="pending"
-          options={{ title: "AstrologerPendingScreen" }}
+          options={{ title: "AstrologerPendingScreen", headerShown: false }}
         />
-        <Stack.Screen name="apply" options={{ title: "Apply (placeholder)" }} />
+        <Stack.Screen
+          name="suspended"
+          options={{ title: "AstrologerSuspendedScreen", headerShown: false }}
+        />
+        <Stack.Screen
+          name="apply"
+          options={{ title: "Apply", headerShown: false }}
+        />
+        <Stack.Screen
+          name="chat/[threadId]"
+          options={{ title: "AstrologerChatScreen" }}
+        />
       </Stack>
     </RequireRole>
   );
