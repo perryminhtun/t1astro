@@ -98,6 +98,52 @@ export type AstrologerDict = {
   applyTitle: string;
   applySubtitle: string;
   applyCta: string;
+  registerTitle: string;
+  registerSubtitle: string;
+  registerStep: (n: number) => string;
+  stepProfile: string;
+  stepSkills: string;
+  stepFeesPayout: string;
+  displayName: string;
+  phone: string;
+  email: string;
+  cityRegion: string;
+  avatarUrl: string;
+  avatarPlaceholder: string;
+  specialtyMahabote: string;
+  specialtyKp: string;
+  specialtyHoroscope: string;
+  specialtyRemedies: string;
+  specialtyLove: string;
+  specialtyCareer: string;
+  specialtyEducation: string;
+  specialtyHealth: string;
+  langMy: string;
+  langEn: string;
+  langZh: string;
+  experienceYears: string;
+  proofNotes: string;
+  proofNotesHint: string;
+  consultationFeeHint: string;
+  capacityLimit: string;
+  annualRegistrationFee: string;
+  annualRegistrationNote: string;
+  regPaymentPlaceholder: string;
+  payoutSection: string;
+  payoutMethod: string;
+  payoutAccountName: string;
+  payoutAccountNumber: string;
+  payoutQrUpload: string;
+  payoutQrPlaceholder: string;
+  termsCheckbox: string;
+  back: string;
+  next: string;
+  submitRegister: string;
+  submitting: string;
+  validationError: string;
+  registrationExpires: string;
+  renewBanner: string;
+  renewCta: string;
   logout: string;
   lang: string;
   noTodayBookings: string;
@@ -202,9 +248,58 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     supportContact: "Support ဆက်သွယ်ရန်",
     adminContact: "Admin ဆက်သွယ်ရန်",
     applyTitle: "ဗေဒင်ဆရာ လျှောက်ထားရန်",
-    applySubtitle:
-      "Rejected သို့မဟုတ် မလျှောက်ရသေးပါက ဤနေရာမှ စတင်နိုင်သည် (ဖောင် နောက်မှ)။",
-    applyCta: "လျှောက်လွှာ (placeholder)",
+    applySubtitle: "Rejected သို့မဟုတ် မလျှောက်ရသေးပါက မှတ်ပုံတင်ဖောင်သို့ သွားပါ။",
+    applyCta: "မှတ်ပုံတင် စတင်မည်",
+    registerTitle: "ဆရာ မှတ်ပုံတင်ခြင်း",
+    registerSubtitle: "အဆင့် ၃ ဆင့် — Admin အတည်ပြုရန် တင်သွင်းမည်။",
+    registerStep: (n) => `အဆင့် ${n} / 3`,
+    stepProfile: "ပရိုဖိုင်",
+    stepSkills: "အထူးပြု / ဘာသာ",
+    stepFeesPayout: "ကြေး + Payout",
+    displayName: "ပြသမည့် နာမည်",
+    phone: "ဖုန်း",
+    email: "အီးမေးလ်",
+    cityRegion: "မြို့ / တိုင်းဒေသ",
+    avatarUrl: "Avatar URL",
+    avatarPlaceholder: "ပုံ URL (နောက်မှ upload)",
+    specialtyMahabote: "မဟာဘုတ်",
+    specialtyKp: "KP",
+    specialtyHoroscope: "ဟောစာ",
+    specialtyRemedies: "ယတြာ",
+    specialtyLove: "အချစ်",
+    specialtyCareer: "အလုပ်အကိုင်",
+    specialtyEducation: "ပညာရေး",
+    specialtyHealth: "ကျန်းမာရေး",
+    langMy: "မြန်မာ",
+    langEn: "English",
+    langZh: "中文 (zh-CN)",
+    experienceYears: "အတွေ့အကြုံ (နှစ်)",
+    proofNotes: "သက်သေ / မှတ်ချက် (optional)",
+    proofNotesHint: "လက်မှတ်၊ အတွေ့အကြုံ အကျဉ်း စသည်",
+    consultationFeeHint:
+      "Consultation / booking fee — subscription ဈေးနှင့် မတူပါ။",
+    capacityLimit: "Capacity limit",
+    annualRegistrationFee: "နှစ်စဉ် မှတ်ပုံတင်ကြေး ၁၀,၀၀၀ ကျပ် / နှစ်",
+    annualRegistrationNote:
+      "KBZPay / WavePay / AYAPay / MMQR — ငွေပေးချေမှု placeholder",
+    regPaymentPlaceholder: "ငွေပေးချေနည်း ရွေးပါ",
+    payoutSection: "Payout အကောင့် (ကိုယ်ပိုင် — marketplace မပြ)",
+    payoutMethod: "Payout နည်း",
+    payoutAccountName: "အကောင့်နာမည်",
+    payoutAccountNumber: "ဖုန်း / အကောင့်နံပါတ်",
+    payoutQrUpload: "QR ပုံ",
+    payoutQrPlaceholder: "QR URL (optional upload placeholder)",
+    termsCheckbox:
+      "Terms နှင့် platform commission ၁၀% ကို လက်ခံပါသည်။",
+    back: "နောက်သို့",
+    next: "ရှေ့သို့",
+    submitRegister: "တင်သွင်းမည်",
+    submitting: "တင်နေသည်…",
+    validationError: "လိုအပ်သော အချက်အလက် ပြည့်စုံအောင် ဖြည့်ပါ။",
+    registrationExpires: "မှတ်ပုံတင် သက်တမ်းကုန်",
+    renewBanner:
+      "မှတ်ပုံတင် သက်တမ်းကုန်ခါနီး — နှစ်စဉ် ၁၀,၀၀၀ ကျပ် ဖြင့် သက်တမ်းတိုးပါ။",
+    renewCta: "သက်တမ်းတိုးမည်",
     logout: "ထွက်မည်",
     lang: "ဘာသာ",
     noTodayBookings: "ယနေ့ booking မရှိပါ။",
@@ -307,9 +402,58 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     supportContact: "Contact support",
     adminContact: "Contact admin",
     applyTitle: "Apply as astrologer",
-    applySubtitle:
-      "Rejected or never applied — start here (application form later).",
-    applyCta: "Application (placeholder)",
+    applySubtitle: "Rejected or never applied — continue to registration.",
+    applyCta: "Start registration",
+    registerTitle: "Astrologer registration",
+    registerSubtitle: "Three steps — submit for admin approval.",
+    registerStep: (n) => `Step ${n} of 3`,
+    stepProfile: "Profile",
+    stepSkills: "Specialties / languages",
+    stepFeesPayout: "Fees & payout",
+    displayName: "Display name",
+    phone: "Phone",
+    email: "Email",
+    cityRegion: "City / region",
+    avatarUrl: "Avatar URL",
+    avatarPlaceholder: "Image URL (upload later)",
+    specialtyMahabote: "Mahabote",
+    specialtyKp: "KP",
+    specialtyHoroscope: "Horoscope",
+    specialtyRemedies: "Remedies",
+    specialtyLove: "Love",
+    specialtyCareer: "Career",
+    specialtyEducation: "Education",
+    specialtyHealth: "Health",
+    langMy: "Myanmar",
+    langEn: "English",
+    langZh: "Chinese (zh-CN)",
+    experienceYears: "Years of experience",
+    proofNotes: "Proof notes (optional)",
+    proofNotesHint: "Certificates, brief credentials, etc.",
+    consultationFeeHint:
+      "Consultation / booking fee — not the same as subscription.",
+    capacityLimit: "Capacity limit",
+    annualRegistrationFee: "Annual registration fee 10,000 Ks / year",
+    annualRegistrationNote:
+      "KBZPay / WavePay / AYAPay / MMQR — payment placeholder",
+    regPaymentPlaceholder: "Choose payment method",
+    payoutSection: "Payout account (private — never shown in marketplace)",
+    payoutMethod: "Payout method",
+    payoutAccountName: "Account name",
+    payoutAccountNumber: "Phone / account number",
+    payoutQrUpload: "QR image",
+    payoutQrPlaceholder: "QR URL (optional upload placeholder)",
+    termsCheckbox:
+      "I accept the Terms and the 10% platform commission.",
+    back: "Back",
+    next: "Next",
+    submitRegister: "Submit",
+    submitting: "Submitting…",
+    validationError: "Please complete the required fields.",
+    registrationExpires: "Registration expires",
+    renewBanner:
+      "Registration expires soon — renew for 10,000 Ks / year.",
+    renewCta: "Renew",
     logout: "Log out",
     lang: "Language",
     noTodayBookings: "No bookings today.",
@@ -409,8 +553,55 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     supportContact: "联系客服",
     adminContact: "联系管理员",
     applyTitle: "申请成为占星师",
-    applySubtitle: "被拒或尚未申请 — 从此开始（申请表稍后接入）。",
-    applyCta: "申请（占位）",
+    applySubtitle: "被拒或尚未申请 — 前往注册表单。",
+    applyCta: "开始注册",
+    registerTitle: "占星师注册",
+    registerSubtitle: "共三步 — 提交后等待管理员审核。",
+    registerStep: (n) => `第 ${n} / 3 步`,
+    stepProfile: "资料",
+    stepSkills: "擅长 / 语言",
+    stepFeesPayout: "费用与收款",
+    displayName: "显示名称",
+    phone: "手机",
+    email: "邮箱",
+    cityRegion: "城市 / 地区",
+    avatarUrl: "头像 URL",
+    avatarPlaceholder: "图片 URL（稍后上传）",
+    specialtyMahabote: "Mahabote",
+    specialtyKp: "KP",
+    specialtyHoroscope: "运势",
+    specialtyRemedies: "化解",
+    specialtyLove: "感情",
+    specialtyCareer: "事业",
+    specialtyEducation: "学业",
+    specialtyHealth: "健康",
+    langMy: "缅甸语",
+    langEn: "英语",
+    langZh: "中文 (zh-CN)",
+    experienceYears: "从业年限",
+    proofNotes: "证明备注（可选）",
+    proofNotesHint: "证书、简要资历等",
+    consultationFeeHint: "咨询 / 预约费 — 与订阅费不同。",
+    capacityLimit: "接待上限",
+    annualRegistrationFee: "年注册费 10,000 缅元 / 年",
+    annualRegistrationNote:
+      "KBZPay / WavePay / AYAPay / MMQR — 支付占位",
+    regPaymentPlaceholder: "选择支付方式",
+    payoutSection: "收款账户（私密 — 不在市场展示）",
+    payoutMethod: "收款方式",
+    payoutAccountName: "账户名",
+    payoutAccountNumber: "手机 / 账号",
+    payoutQrUpload: "收款码",
+    payoutQrPlaceholder: "二维码 URL（可选上传占位）",
+    termsCheckbox: "我接受条款及平台 10% 佣金。",
+    back: "上一步",
+    next: "下一步",
+    submitRegister: "提交",
+    submitting: "提交中…",
+    validationError: "请填写必填项。",
+    registrationExpires: "注册到期",
+    renewBanner: "注册即将到期 — 请以每年 10,000 缅元续费。",
+    renewCta: "续费",
     logout: "退出登录",
     lang: "语言",
     noTodayBookings: "今日无预约。",

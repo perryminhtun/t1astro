@@ -32,6 +32,10 @@ export default function AstrologerStackLayout() {
           options={{ title: "Apply", headerShown: false }}
         />
         <Stack.Screen
+          name="register"
+          options={{ title: "AstrologerRegisterScreen", headerShown: false }}
+        />
+        <Stack.Screen
           name="chat/[threadId]"
           options={{ title: "Chat", headerShown: false }}
         />

@@ -13,10 +13,20 @@
  * Step 1 required: display_name + dob (DD/MM/YYYY). Google name may autofill display_name.
  * Step 2 optional/skippable: birth_time, birth_city (nullable).
  * Phase 1 math = DOB-only (birth_time/city unused until later phases).
+ *
+ * --- Astrologer profiles / registration (Phase 2 stub) ---
+ * Payout fields (payout_method, payout_account_*, payout_qr_url, payout_verified)
+ * are PRIVATE — never expose via marketplace directory or investor aggregate APIs.
+ * Registration fee: default 10_000 MMK/year → transactions.type = astrologer_registration
+ * counts toward gross revenue (70/30 settlement later).
  */
 
+import { sql } from "drizzle-orm";
 import {
+  boolean,
+  check,
   date,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -55,3 +65,92 @@ export const authIdentities = pgTable("auth_identities", {
   providerUserId: text("provider_user_id").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/**
+ * Astrologer marketplace profile (Phase 2 stub).
+ * Public directory may project non-payout columns only when
+ * status = 'approved' AND registration_expires_at > now().
+ */
+export const astrologerProfiles = pgTable(
+  "astrologer_profiles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    /** none|pending|approved|rejected|suspended — app-level lifecycle. */
+    status: varchar("status", { length: 32 }).notNull().default("pending"),
+    displayName: varchar("display_name", { length: 120 }).notNull(),
+    phoneE164: varchar("phone_e164", { length: 20 }),
+    email: varchar("email", { length: 255 }),
+    cityRegion: varchar("city_region", { length: 120 }),
+    avatarUrl: text("avatar_url"),
+    bio: text("bio"),
+    /** JSON array of specialty keys (mahabote, kp, horoscope, …). */
+    specialties: text("specialties").notNull().default("[]"),
+    /** JSON array of language codes (my, en, zh). */
+    languages: text("languages").notNull().default("[]"),
+    experienceYears: integer("experience_years").notNull().default(0),
+    proofNotes: text("proof_notes"),
+    consultationFeeMmk: integer("consultation_fee_mmk").notNull().default(0),
+    capacityLimit: integer("capacity_limit").notNull().default(10),
+    /** Annual registration fee amount (default 10_000 MMK). */
+    registrationFeeMmk: integer("registration_fee_mmk").notNull().default(10000),
+    registrationPaidAt: timestamp("registration_paid_at", { withTimezone: true }),
+    registrationExpiresAt: timestamp("registration_expires_at", {
+      withTimezone: true,
+    }),
+    /**
+     * PRIVATE payout fields — never select into marketplace / investor APIs.
+     * payout_method CHECK: kbzpay | wavepay | ayapay | mmqr | bank
+     */
+    payoutMethod: varchar("payout_method", { length: 32 }),
+    payoutAccountName: varchar("payout_account_name", { length: 120 }),
+    payoutAccountNumber: varchar("payout_account_number", { length: 64 }),
+    payoutQrUrl: text("payout_qr_url"),
+    payoutVerified: boolean("payout_verified").notNull().default(false),
+    acceptedTermsAt: timestamp("accepted_terms_at", { withTimezone: true }),
+    /** Platform booking commission acknowledgment (default 10% = 1000 bp). */
+    commissionBpAck: integer("commission_bp_ack").notNull().default(1000),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "astrologer_profiles_payout_method_check",
+      sql`${t.payoutMethod} is null or ${t.payoutMethod} in ('kbzpay','wavepay','ayapay','mmqr','bank')`,
+    ),
+  ],
+);
+
+/**
+ * Customer / B2B payment events (not the append-only finance ledger).
+ * type `astrologer_registration` = 10_000 MMK into gross revenue (70/30 later).
+ */
+export const transactions = pgTable(
+  "transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    /**
+     * user_subscription | booking_fee | astrologer_registration | …
+     */
+    type: varchar("type", { length: 64 }).notNull(),
+    amountMmk: integer("amount_mmk").notNull(),
+    currency: varchar("currency", { length: 8 }).notNull().default("MMK"),
+    /** Placeholder provider: kbzpay | wavepay | ayapay | mmqr | … */
+    paymentMethod: varchar("payment_method", { length: 32 }),
+    status: varchar("status", { length: 32 }).notNull().default("pending"),
+    /** When settled into gross revenue for investor aggregates. */
+    countsInGrossRevenue: boolean("counts_in_gross_revenue").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "transactions_type_check",
+      sql`${t.type} in ('user_subscription','booking_fee','astrologer_registration','banner_featured','addon_course_sponsor')`,
+    ),
+  ],
+);

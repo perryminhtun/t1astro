@@ -91,7 +91,7 @@ export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
   },
   {
     id: "astrologer_rejected",
-    label: "Astrologer (rejected → apply)",
+    label: "Astrologer (rejected → register)",
     user: {
       id: "dev-ast-rej",
       displayName: "Saya Rejected",
@@ -99,11 +99,13 @@ export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
       primaryRole: "astrologer",
       onboardingComplete: true,
       astrologerStatus: "rejected",
+      phoneE164: "+959700000001",
+      email: "rejected@example.com",
     },
   },
   {
     id: "astrologer_none",
-    label: "Astrologer (none → apply)",
+    label: "Astrologer (none → register)",
     user: {
       id: "dev-ast-none",
       displayName: "Saya New",
@@ -111,6 +113,8 @@ export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
       primaryRole: "astrologer",
       onboardingComplete: true,
       astrologerStatus: "none",
+      phoneE164: "+959700000002",
+      email: "saya.new@example.com",
     },
   },
   {

@@ -26,7 +26,8 @@ export function homeHrefForRole(
       if (status === "approved") return "/astrologer/dashboard";
       if (status === "pending") return "/astrologer/pending";
       if (status === "suspended") return "/astrologer/suspended";
-      return "/astrologer/apply";
+      // rejected / none → registration form
+      return "/astrologer/register";
     }
     case "user":
     default:

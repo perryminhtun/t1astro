@@ -13,6 +13,9 @@ export type AstrologerBadge = "featured" | "boosted";
 /**
  * Approved-astrologer directory row (fixture / future API DTO).
  * Pricing is MMK session/booking oriented — not USD/min.
+ *
+ * NEVER includes payout_method / payout_account_* / payout_qr_url /
+ * payout_verified — those stay on private astrologer_profiles only.
  */
 export type MarketplaceAstrologer = {
   id: string;
@@ -29,8 +32,13 @@ export type MarketplaceAstrologer = {
   /** Consultation / booking session price in MMK. */
   sessionPriceMmk: number;
   badges: AstrologerBadge[];
-  /** Only approved profiles appear in the directory. */
-  status: "approved";
+  /**
+   * Directory eligibility: only `approved` rows with
+   * registrationExpiresAt > now() are listed (see listMarketplaceAstrologers).
+   */
+  status: "approved" | "pending" | "rejected" | "suspended";
+  /** ISO timestamp; directory requires this > now. */
+  registrationExpiresAt: string;
 };
 
 export const MARKETPLACE_CATEGORIES: readonly MarketplaceCategory[] = [

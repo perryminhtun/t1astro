@@ -1,6 +1,9 @@
 /**
  * Astrologer Mode DTOs (UI / mock service).
  * Scoped to the signed-in astrologer only — never investor opex or peers.
+ *
+ * Payout account fields are OWN-SCOPE ONLY — never projected into marketplace
+ * directory or investor aggregate APIs.
  */
 
 export type BookingStatus =
@@ -13,13 +16,67 @@ export type ReadingPeriod = "weekly" | "monthly" | "yearly";
 
 export type RegistrationFeeStatus = "unpaid" | "paid" | "waived";
 
+/** Specialty chips on the registration form. */
+export const ASTROLOGER_SPECIALTIES = [
+  "mahabote",
+  "kp",
+  "horoscope",
+  "remedies",
+  "love",
+  "career",
+  "education",
+  "health",
+] as const;
+export type AstrologerSpecialty = (typeof ASTROLOGER_SPECIALTIES)[number];
+
+export const ASTROLOGER_LANGS = ["my", "en", "zh"] as const;
+export type AstrologerLang = (typeof ASTROLOGER_LANGS)[number];
+
+/** Payout rails (private — not public marketplace). */
+export const PAYOUT_METHODS = [
+  "kbzpay",
+  "wavepay",
+  "ayapay",
+  "mmqr",
+  "bank",
+] as const;
+export type PayoutMethod = (typeof PAYOUT_METHODS)[number];
+
+/** Registration fee payment placeholder rails (B2B / off-app style). */
+export const REGISTRATION_PAYMENT_METHODS = [
+  "kbzpay",
+  "wavepay",
+  "ayapay",
+  "mmqr",
+] as const;
+export type RegistrationPaymentMethod =
+  (typeof REGISTRATION_PAYMENT_METHODS)[number];
+
+export const ANNUAL_REGISTRATION_FEE_MMK = 10000;
+/** Renew banner when expiry is within this many days. */
+export const REGISTRATION_RENEW_WINDOW_DAYS = 30;
+
+export type AstrologerPayoutDetails = {
+  method: PayoutMethod;
+  accountName: string;
+  accountNumber: string;
+  /** Optional QR image URL / placeholder path. */
+  qrUrl: string | null;
+  verified: boolean;
+};
+
 export type AstrologerOwnProfile = {
   userId: string;
   displayName: string;
+  phoneE164: string | null;
+  email: string | null;
+  cityRegion: string | null;
+  avatarUrl: string | null;
   bio: string;
-  specialties: string[];
-  languages: Array<"my" | "en" | "zh">;
+  specialties: AstrologerSpecialty[];
+  languages: AstrologerLang[];
   experienceYears: number;
+  proofNotes: string | null;
   consultationFeeMmk: number;
   /** Platform commission in basis points (default 1000 = 10%). */
   commissionBp: number;
@@ -28,8 +85,16 @@ export type AstrologerOwnProfile = {
   availabilityNote: string;
   bannerFeatured: boolean;
   registrationFeeStatus: RegistrationFeeStatus;
+  registrationFeeMmk: number;
+  registrationPaidAt: string | null;
+  registrationExpiresAt: string | null;
   profileCompletenessPct: number;
   verificationLabel: string;
+  /**
+   * PRIVATE — own dashboard / registration only.
+   * Must never appear in marketplace or investor payloads.
+   */
+  payout: AstrologerPayoutDetails | null;
 };
 
 export type AssignedClient = {
@@ -98,6 +163,9 @@ export type AstrologerOverview = {
   /** Current month consultation payout (astrologer_payout_mmk). */
   monthPayoutMmk: number;
   bannerFeatured: boolean;
+  registrationExpiresAt: string | null;
+  /** True when expiry is within REGISTRATION_RENEW_WINDOW_DAYS. */
+  registrationNearExpiry: boolean;
 };
 
 export type AstrologerDashboardBundle = {
@@ -109,8 +177,52 @@ export type AstrologerDashboardBundle = {
   payouts: PayoutHistoryRow[];
 };
 
+export type AstrologerRegistrationDraft = {
+  displayName: string;
+  phoneE164: string;
+  email: string;
+  cityRegion: string;
+  avatarUrl: string;
+  bio: string;
+  specialties: AstrologerSpecialty[];
+  languages: AstrologerLang[];
+  experienceYears: number;
+  proofNotes: string;
+  consultationFeeMmk: number;
+  capacityLimit: number;
+  registrationPaymentMethod: RegistrationPaymentMethod;
+  payoutMethod: PayoutMethod;
+  payoutAccountName: string;
+  payoutAccountNumber: string;
+  payoutQrUrl: string;
+  acceptedTermsAndCommission: boolean;
+};
+
+export type AstrologerRegistrationResult = {
+  status: "pending";
+  registrationFeeMmk: number;
+  registrationPaidAt: string;
+  registrationExpiresAt: string;
+  transactionId: string;
+};
+
 export type LoadState<T> =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "empty" }
   | { status: "ready"; data: T };
+
+/** Keys that must never leave the own-scope / admin private surface. */
+export const PRIVATE_PAYOUT_KEYS = [
+  "payout",
+  "payoutMethod",
+  "payoutAccountName",
+  "payoutAccountNumber",
+  "payoutQrUrl",
+  "payoutVerified",
+  "payout_method",
+  "payout_account_name",
+  "payout_account_number",
+  "payout_qr_url",
+  "payout_verified",
+] as const;
