@@ -276,7 +276,7 @@ export default function AstrologerRegisterScreen() {
                 })}
               </View>
             </AstroSectionCard>
-            <AstroSectionCard title={a.experienceYears}>
+            <AstroSectionCard title={a.experience}>
               <Field
                 label={a.experienceYears}
                 value={String(draft.experienceYears || "")}
@@ -411,7 +411,11 @@ export default function AstrologerRegisterScreen() {
                   styles.checkbox,
                   draft.acceptedTermsAndCommission && styles.checkboxOn,
                 ]}
-              />
+              >
+                {draft.acceptedTermsAndCommission ? (
+                  <Text style={styles.checkboxMark}>✓</Text>
+                ) : null}
+              </View>
               <Text style={styles.termsText}>{a.termsCheckbox}</Text>
             </Pressable>
           </View>
@@ -620,6 +624,14 @@ const styles = StyleSheet.create({
   checkboxOn: {
     backgroundColor: colors.gold,
     borderColor: colors.navy,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxMark: {
+    color: colors.navy,
+    fontWeight: "900",
+    fontSize: 14,
+    lineHeight: 16,
   },
   termsText: {
     flex: 1,
