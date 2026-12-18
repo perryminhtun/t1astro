@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { resolvePrimaryRole } from "./roles.js";
+import { isAstrologerStatus, resolvePrimaryRole } from "./roles.js";
 
 test("resolvePrimaryRole uses server primary when present in roles", () => {
   assert.equal(
@@ -27,4 +27,10 @@ test("resolvePrimaryRole priority admin > investor > astrologer > user", () => {
 test("resolvePrimaryRole defaults empty to user", () => {
   assert.equal(resolvePrimaryRole([]), "user");
   assert.equal(resolvePrimaryRole(null), "user");
+});
+
+test("isAstrologerStatus accepts suspended", () => {
+  assert.equal(isAstrologerStatus("suspended"), true);
+  assert.equal(isAstrologerStatus("approved"), true);
+  assert.equal(isAstrologerStatus("bogus"), false);
 });

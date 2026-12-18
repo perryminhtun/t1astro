@@ -9,6 +9,7 @@ export type DevFixtureId =
   | "user_ready"
   | "astrologer_pending"
   | "astrologer_approved"
+  | "astrologer_suspended"
   | "astrologer_rejected"
   | "astrologer_none"
   | "investor"
@@ -74,6 +75,18 @@ export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
       primaryRole: "astrologer",
       onboardingComplete: true,
       astrologerStatus: "approved",
+    },
+  },
+  {
+    id: "astrologer_suspended",
+    label: "Astrologer (suspended)",
+    user: {
+      id: "dev-ast-susp",
+      displayName: "Saya Suspended",
+      roles: ["user", "astrologer"],
+      primaryRole: "astrologer",
+      onboardingComplete: true,
+      astrologerStatus: "suspended",
     },
   },
   {

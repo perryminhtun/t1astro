@@ -17,12 +17,14 @@ export type RoleStatus = (typeof ROLE_STATUSES)[number];
  * - none: never applied
  * - pending: awaiting admin approval
  * - approved: can enter AstrologerDashboard
+ * - suspended: blocked — status message + support contact only
  * - rejected: may re-apply (placeholder)
  */
 export const ASTROLOGER_STATUSES = [
   "none",
   "pending",
   "approved",
+  "suspended",
   "rejected",
 ] as const;
 export type AstrologerStatus = (typeof ASTROLOGER_STATUSES)[number];

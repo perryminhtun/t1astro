@@ -25,6 +25,7 @@ export function homeHrefForRole(
       const status = opts?.astrologerStatus ?? "none";
       if (status === "approved") return "/astrologer/dashboard";
       if (status === "pending") return "/astrologer/pending";
+      if (status === "suspended") return "/astrologer/suspended";
       return "/astrologer/apply";
     }
     case "user":

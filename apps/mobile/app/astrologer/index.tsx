@@ -3,7 +3,7 @@ import { Redirect } from "expo-router";
 import { useAuth } from "@/auth/AuthContext";
 import { homeHrefForRole } from "@/navigation/roleHome";
 
-/** Route by astrologer_status → dashboard / pending / apply. */
+/** Route by astrologer_status → dashboard / pending / suspended / apply. */
 export default function AstrologerIndex() {
   const { session } = useAuth();
   if (!session) {
