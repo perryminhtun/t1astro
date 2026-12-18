@@ -6,23 +6,28 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "react-native": "./dist/index.js",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./env": {
       "types": "./dist/env.d.ts",
-      "import": "./dist/env.js"
+      "import": "./dist/env.js",
+      "default": "./dist/env.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm build && node --import tsx --test src/roles.test.ts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "typescript": "^5.9.2",
-    "@t1astro/config": "workspace:*"
+    "@t1astro/config": "workspace:*",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.2"
   }
 }
