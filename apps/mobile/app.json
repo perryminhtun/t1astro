@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "T1 Astro",
+    "slug": "t1astro",
+    "scheme": "t1astro",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

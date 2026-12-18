@@ -1,0 +1,7 @@
+{
+  "version": "lucky.v1",
+  "status": "stub",
+  "signOffRequired": true,
+  "notes": "Rule table values land after astrologer sign-off. Do not invent numbers here.",
+  "weekdays": []
+}

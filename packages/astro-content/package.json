@@ -1,0 +1,14 @@
+{
+  "name": "@t1astro/astro-content",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "fallback",
+    "prompts",
+    "README.md"
+  ]
+}

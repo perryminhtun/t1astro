@@ -1,0 +1,21 @@
+{
+  "defaultLocale": "my",
+  "locales": [
+    {
+      "key": "my",
+      "name": "မြန်မာ",
+      "aliases": []
+    },
+    {
+      "key": "en",
+      "name": "English",
+      "aliases": []
+    },
+    {
+      "key": "zh",
+      "name": "简体中文",
+      "aliases": ["zh-CN", "zh-Hans"]
+    }
+  ],
+  "notes": "zh-TW can be added later without renaming existing keys."
+}
