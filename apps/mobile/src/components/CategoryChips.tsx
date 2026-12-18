@@ -51,7 +51,7 @@ export function CategoryChips({ selected, onSelect }: Props) {
     <View style={styles.wrap}>
       <ScrollView
         horizontal
-        showsHorizontalScrollIndicator={false}
+        showsHorizontalScrollIndicator
         style={styles.scroll}
         contentContainerStyle={styles.row}
       >
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   wrap: {
     flexGrow: 0,
     flexShrink: 0,
-    minHeight: 52,
+    minHeight: 64,
     justifyContent: "center",
   },
   scroll: {
@@ -96,14 +96,15 @@ const styles = StyleSheet.create({
   },
   row: {
     paddingHorizontal: 16,
+    paddingRight: 28,
     gap: 8,
-    paddingVertical: 8,
+    paddingVertical: 10,
     alignItems: "center",
   },
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 22,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -119,6 +120,7 @@ const styles = StyleSheet.create({
   },
   glyph: {
     fontSize: 12,
+    lineHeight: 22,
     color: colors.muted,
   },
   glyphActive: {
@@ -126,6 +128,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
+    lineHeight: 22,
     fontWeight: "600",
     color: colors.navy,
   },

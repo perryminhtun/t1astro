@@ -231,13 +231,13 @@ export const PENDING_APPLICATION = {
   registrationFeeStatus: "paid" as const,
   approvalStatus: "pending" as const,
   submittedAt: "2026-03-01",
-  supportEmail: "support@t1astro.example",
+  supportEmail: "support@t1astro.com",
 };
 
 export const SUSPENDED_NOTICE = {
   reasonKey: "policy_review" as const,
-  supportEmail: "support@t1astro.example",
-  adminContact: "admin@t1astro.example",
+  supportEmail: "support@t1astro.com",
+  adminContact: "admin@t1astro.com",
 };
 
 export function buildDashboardBundle(

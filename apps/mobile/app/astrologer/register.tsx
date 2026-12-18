@@ -514,6 +514,10 @@ function Field({
         multiline={multiline}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
+        caretHidden={false}
+        cursorColor={colors.navy}
+        selectionColor={colors.goldSoft}
+        underlineColorAndroid="transparent"
         style={[styles.input, multiline && styles.inputMulti]}
       />
     </View>
@@ -563,10 +567,12 @@ const styles = StyleSheet.create({
     color: colors.ink,
     backgroundColor: "#FBFCFF",
     fontSize: 15,
+    lineHeight: 22,
   },
   inputMulti: {
     minHeight: 88,
     textAlignVertical: "top",
+    paddingTop: 10,
   },
   chipRow: {
     flexDirection: "row",
@@ -575,7 +581,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: 8,
     backgroundColor: "#EEF1F6",
     borderWidth: 1,
@@ -587,6 +593,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
+    lineHeight: 20,
     fontWeight: "700",
     color: colors.muted,
   },

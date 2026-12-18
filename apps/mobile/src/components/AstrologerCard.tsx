@@ -20,9 +20,8 @@ function initials(name: string): string {
 }
 
 /**
- * Directory card — layout inspired by marketplace reference (avatar + meta + CTAs),
- * restyled fully to T1 Astro (navy/gold, MMK session rate, Chat + Book).
- * Initials avatar only — no competing brand photos.
+ * Directory card — avatar left; Featured/Boosted live in the text column
+ * (above or beside the name), never over the avatar.
  */
 export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
   const { locale, t } = useLocale();
@@ -56,27 +55,33 @@ export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
     t.perSession,
   );
 
-  const cornerBadge = astrologer.badges.includes("featured")
-    ? t.badgeFeatured
-    : astrologer.badges.includes("boosted")
-      ? t.badgeBoosted
-      : null;
+  const hasFeatured = astrologer.badges.includes("featured");
+  const hasBoosted = astrologer.badges.includes("boosted");
+  const showBadges = hasFeatured || hasBoosted;
 
   return (
     <View style={styles.card}>
       <View style={styles.row}>
-        <View style={styles.avatarWrap}>
-          {cornerBadge ? (
-            <View style={styles.cornerRibbon}>
-              <Text style={styles.cornerRibbonText}>{cornerBadge}</Text>
-            </View>
-          ) : null}
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials(astrologer.name)}</Text>
-          </View>
+        <View style={styles.avatar} accessibilityElementsHidden>
+          <Text style={styles.avatarText}>{initials(astrologer.name)}</Text>
         </View>
 
         <View style={styles.body}>
+          {showBadges ? (
+            <View style={styles.badgeRow}>
+              {hasFeatured ? (
+                <View style={[styles.pill, styles.featuredPill]}>
+                  <Text style={styles.featuredPillText}>{t.badgeFeatured}</Text>
+                </View>
+              ) : null}
+              {hasBoosted ? (
+                <View style={[styles.pill, styles.boostedPill]}>
+                  <Text style={styles.boostedPillText}>{t.badgeBoosted}</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
           <View style={styles.nameRow}>
             <Text style={styles.name} numberOfLines={1}>
               {astrologer.name}
@@ -102,21 +107,14 @@ export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
           </Text>
 
           <View style={styles.ratingRow}>
-            <Text style={styles.stars}>★★★★★</Text>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Text key={i} style={styles.star}>
+                {"\u2605\uFE0E"}
+              </Text>
+            ))}
             <Text style={styles.ratingNum}>{astrologer.rating.toFixed(1)}</Text>
-            <Text style={styles.reviews}>
-              · {astrologer.reviewCount}+
-            </Text>
+            <Text style={styles.reviews}>· {astrologer.reviewCount}+</Text>
           </View>
-
-          {astrologer.badges.includes("boosted") &&
-          astrologer.badges.includes("featured") ? (
-            <View style={styles.badgeRow}>
-              <View style={[styles.pill, styles.boostedPill]}>
-                <Text style={styles.boostedPillText}>{t.badgeBoosted}</Text>
-              </View>
-            </View>
-          ) : null}
         </View>
       </View>
 
@@ -143,6 +141,8 @@ export function AstrologerCard({ astrologer, onChat, onBook }: Props) {
   );
 }
 
+const STAR_GOLD = "#C89D4C";
+
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: 16,
@@ -156,12 +156,8 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: "row",
+    alignItems: "flex-start",
     gap: 12,
-  },
-  avatarWrap: {
-    width: 72,
-    height: 72,
-    position: "relative",
   },
   avatar: {
     width: 72,
@@ -172,6 +168,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navy,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
   avatarText: {
     color: colors.gold,
@@ -179,34 +176,22 @@ const styles = StyleSheet.create({
     fontSize: 20,
     letterSpacing: 0.5,
   },
-  cornerRibbon: {
-    position: "absolute",
-    top: -2,
-    left: -6,
-    zIndex: 2,
-    backgroundColor: colors.navy,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 3,
-    borderWidth: 1,
-    borderColor: colors.gold,
-    maxWidth: 78,
-  },
-  cornerRibbonText: {
-    color: colors.gold,
-    fontSize: 9,
-    fontWeight: "800",
-  },
   body: {
     flex: 1,
-    gap: 2,
+    gap: 4,
     minWidth: 0,
+  },
+  badgeRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 2,
   },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 2,
   },
   name: {
     flexShrink: 1,
@@ -230,21 +215,22 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 18,
     color: colors.muted,
   },
   ratingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    marginTop: 4,
+    gap: 2,
+    marginTop: 2,
   },
-  stars: {
-    fontSize: 11,
-    letterSpacing: 1,
-    color: colors.gold,
+  star: {
+    fontSize: 12,
+    lineHeight: 14,
+    color: STAR_GOLD,
   },
   ratingNum: {
+    marginLeft: 4,
     fontSize: 12,
     fontWeight: "700",
     color: colors.navy,
@@ -253,20 +239,29 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.muted,
   },
-  badgeRow: {
-    flexDirection: "row",
-    marginTop: 4,
-  },
   pill: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 4,
     borderRadius: 4,
+    borderWidth: 1,
+  },
+  featuredPill: {
+    backgroundColor: colors.navy,
+    borderColor: colors.gold,
+  },
+  featuredPillText: {
+    fontSize: 10,
+    lineHeight: 16,
+    fontWeight: "800",
+    color: colors.gold,
   },
   boostedPill: {
     backgroundColor: "rgba(166,124,45,0.14)",
+    borderColor: colors.boosted,
   },
   boostedPillText: {
     fontSize: 10,
+    lineHeight: 16,
     fontWeight: "700",
     color: colors.boosted,
   },

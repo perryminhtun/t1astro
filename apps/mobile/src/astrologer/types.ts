@@ -42,7 +42,7 @@ export const PAYOUT_METHODS = [
 ] as const;
 export type PayoutMethod = (typeof PAYOUT_METHODS)[number];
 
-/** Registration fee payment placeholder rails (B2B / off-app style). */
+/** Registration fee payment rails (B2B / off-app style). */
 export const REGISTRATION_PAYMENT_METHODS = [
   "kbzpay",
   "wavepay",
