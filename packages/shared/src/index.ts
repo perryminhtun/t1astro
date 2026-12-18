@@ -1,4 +1,21 @@
 export { apiEnvSchema, type ApiEnv } from "./env.js";
+export {
+  APP_ROLES,
+  ASTROLOGER_STATUSES,
+  FOUNDER_SHARE_BP,
+  INVESTOR_SHARE_BP,
+  PRIMARY_ROLE_PRIORITY,
+  ROLE_PERMISSIONS,
+  ROLE_STATUSES,
+  isAppRole,
+  isAstrologerStatus,
+  resolvePrimaryRole,
+  type AppRole,
+  type AstrologerStatus,
+  type AuthSessionUser,
+  type RolePermission,
+  type RoleStatus,
+} from "./roles.js";
 
 /** Supported UI / reading locales (Phase 1). zh = Simplified; zh-CN alias later. */
 export const SUPPORTED_LANGS = ["my", "en", "zh"] as const;

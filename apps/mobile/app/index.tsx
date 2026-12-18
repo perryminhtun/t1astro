@@ -1,32 +1,41 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Redirect } from "expo-router";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-export default function HomeScreen() {
+import { useAuth } from "@/auth/AuthContext";
+import { homeHrefForRole } from "@/navigation/roleHome";
+import { colors } from "@/theme/colors";
+
+/** Gate: unauthenticated -> login; else role home from server-verified session. */
+export default function Index() {
+  const { session, isReady } = useAuth();
+
+  if (!isReady) {
+    return (
+      <View style={styles.boot}>
+        <ActivityIndicator color={colors.brand} />
+      </View>
+    );
+  }
+
+  if (!session) {
+    return <Redirect href="/login" />;
+  }
+
   return (
-    <View style={styles.root}>
-      <Text style={styles.brand}>T1 Astro</Text>
-      <Text style={styles.body}>
-        Mobile scaffold (Expo). Auth and onboarding UI land in later milestones.
-      </Text>
-    </View>
+    <Redirect
+      href={homeHrefForRole(session.primaryRole, {
+        onboardingComplete: session.user.onboardingComplete,
+        astrologerStatus: session.user.astrologerStatus,
+      })}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
+  boot: {
     flex: 1,
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 24,
-    backgroundColor: "#f3efe6",
-  },
-  brand: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: "#0f6a5a",
-    marginBottom: 12,
-  },
-  body: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: "#5a6478",
+    backgroundColor: colors.canvas,
   },
 });

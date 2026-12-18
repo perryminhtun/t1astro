@@ -1,0 +1,133 @@
+import type { AuthSessionUser } from "@t1astro/shared";
+
+/**
+ * DEV-ONLY mock auth profiles for local navigation demos.
+ * Never shipped as a production role picker — gated by `__DEV__` at call sites.
+ */
+export type DevFixtureId =
+  | "user_needs_onboarding"
+  | "user_ready"
+  | "astrologer_pending"
+  | "astrologer_approved"
+  | "astrologer_rejected"
+  | "astrologer_none"
+  | "investor"
+  | "admin"
+  | "multi_admin_user";
+
+export type DevFixture = {
+  id: DevFixtureId;
+  label: string;
+  user: AuthSessionUser;
+};
+
+export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
+  {
+    id: "user_needs_onboarding",
+    label: "User (needs onboarding)",
+    user: {
+      id: "dev-user-onboard",
+      displayName: "Maya",
+      roles: ["user"],
+      primaryRole: "user",
+      onboardingComplete: false,
+      astrologerStatus: "none",
+    },
+  },
+  {
+    id: "user_ready",
+    label: "User (calculator home)",
+    user: {
+      id: "dev-user-ready",
+      displayName: "Ko Ko",
+      roles: ["user"],
+      primaryRole: "user",
+      onboardingComplete: true,
+      astrologerStatus: "none",
+    },
+  },
+  {
+    id: "astrologer_pending",
+    label: "Astrologer (pending)",
+    user: {
+      id: "dev-ast-pending",
+      displayName: "Saya Pending",
+      roles: ["user", "astrologer"],
+      primaryRole: "astrologer",
+      onboardingComplete: true,
+      astrologerStatus: "pending",
+    },
+  },
+  {
+    id: "astrologer_approved",
+    label: "Astrologer (approved)",
+    user: {
+      id: "dev-ast-ok",
+      displayName: "Saya Approved",
+      roles: ["user", "astrologer"],
+      primaryRole: "astrologer",
+      onboardingComplete: true,
+      astrologerStatus: "approved",
+    },
+  },
+  {
+    id: "astrologer_rejected",
+    label: "Astrologer (rejected → apply)",
+    user: {
+      id: "dev-ast-rej",
+      displayName: "Saya Rejected",
+      roles: ["user", "astrologer"],
+      primaryRole: "astrologer",
+      onboardingComplete: true,
+      astrologerStatus: "rejected",
+    },
+  },
+  {
+    id: "astrologer_none",
+    label: "Astrologer (none → apply)",
+    user: {
+      id: "dev-ast-none",
+      displayName: "Saya New",
+      roles: ["user", "astrologer"],
+      primaryRole: "astrologer",
+      onboardingComplete: true,
+      astrologerStatus: "none",
+    },
+  },
+  {
+    id: "investor",
+    label: "Investor (70/30 read-only)",
+    user: {
+      id: "dev-investor",
+      displayName: "Investor Demo",
+      roles: ["investor"],
+      primaryRole: "investor",
+      onboardingComplete: true,
+      astrologerStatus: "none",
+    },
+  },
+  {
+    id: "admin",
+    label: "Admin",
+    user: {
+      id: "dev-admin",
+      displayName: "Admin Demo",
+      roles: ["admin"],
+      primaryRole: "admin",
+      onboardingComplete: true,
+      astrologerStatus: "none",
+    },
+  },
+  {
+    id: "multi_admin_user",
+    label: "Multi-role (admin wins priority)",
+    user: {
+      id: "dev-multi",
+      displayName: "Multi Role",
+      roles: ["user", "admin", "investor"],
+      // primary omitted on purpose — resolvePrimaryRole -> admin
+      onboardingComplete: true,
+      astrologerStatus: "none",
+    },
+  },
+] as const;

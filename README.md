@@ -68,11 +68,19 @@ pnpm dev:web
 # http://127.0.0.1:5173
 ```
 
-### Mobile stub
+### Mobile (role-based navigation)
 
 ```bash
 pnpm --filter @t1astro/mobile start
 ```
+
+- Auth stubs: **Google** + **Phone OTP** only (no production role picker).
+- After login, root redirects into a **role stack** from server-verified `roles[]` /
+  `primaryRole`. Multi-role primary pick = **admin > investor > astrologer > user**
+  (`packages/shared` `resolvePrimaryRole`).
+- `__DEV__` login fixtures simulate auth responses for each role (including
+  astrologer_status + Investor **70/30** screens). Logout returns to Login.
+- Astrologer routing: `approved` → dashboard, `pending` → pending, `rejected`/`none` → apply.
 
 ## Env
 
