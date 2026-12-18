@@ -420,13 +420,14 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minHeight: 44,
-    maxHeight: 120,
+    maxHeight: 140,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     color: colors.ink,
+    textAlignVertical: "top",
   },
   send: {
     backgroundColor: colors.navy,

@@ -35,7 +35,8 @@ export function ClientChatHeader({
   locale,
   labels,
 }: Props) {
-  const [open, setOpen] = useState(true);
+  /** Collapsed by default so the message list stays usable on small screens. */
+  const [open, setOpen] = useState(false);
   const name = client?.displayName ?? clientName;
 
   if (!client && !clientName) {

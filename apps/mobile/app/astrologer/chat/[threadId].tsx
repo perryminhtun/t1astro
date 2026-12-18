@@ -1,6 +1,13 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  FlatList,
+  type FlatList as FlatListType,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import type { AssignedClient, ChatMessage } from "@/astrologer/types";
 import { useAuth } from "@/auth/AuthContext";
@@ -42,6 +49,13 @@ export default function AstrologerChatScreen() {
     "loading",
   );
   const [sending, setSending] = useState(false);
+  const listRef = useRef<FlatListType<ChatMessage>>(null);
+
+  const scrollToLatest = useCallback(() => {
+    requestAnimationFrame(() => {
+      listRef.current?.scrollToEnd({ animated: true });
+    });
+  }, []);
 
   const reload = useCallback(async () => {
     if (!userId || !threadId) return;
@@ -52,10 +66,11 @@ export default function AstrologerChatScreen() {
       setClient(ctx.client);
       setClientName(ctx.clientName || paramClientName);
       setState(ctx.messages.length === 0 ? "empty" : "ready");
+      if (ctx.messages.length > 0) scrollToLatest();
     } catch {
       setState("error");
     }
-  }, [userId, threadId, paramClientName]);
+  }, [userId, threadId, paramClientName, scrollToLatest]);
 
   useEffect(() => {
     void reload();
@@ -74,6 +89,7 @@ export default function AstrologerChatScreen() {
       setMessages((prev) => [...prev, msg]);
       setDraft("");
       setState("ready");
+      scrollToLatest();
     } catch {
       setState("error");
     } finally {
@@ -131,9 +147,11 @@ export default function AstrologerChatScreen() {
 
       {state === "ready" || state === "empty" ? (
         <FlatList
+          ref={listRef}
           data={messages}
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
+          onContentSizeChange={scrollToLatest}
           renderItem={({ item }) => (
             <View
               style={[
