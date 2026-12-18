@@ -425,6 +425,27 @@ function OverviewTab({
           {o.bannerFeatured ? a.featuredOn : a.featuredOff}
         </Text>
       </AstroSectionCard>
+      <AstroSectionCard title={a.registrationExpires}>
+        <Text style={styles.bodyText}>
+          {o.registrationExpiresAt
+            ? new Date(o.registrationExpiresAt).toLocaleDateString(locale)
+            : a.notProvided}
+        </Text>
+        {o.registrationNearExpiry ? (
+          <View style={styles.renewBanner}>
+            <Text style={styles.renewText}>{a.renewBanner}</Text>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.renewBtn}
+              onPress={() => {
+                /* Payment placeholder — renew flow later. */
+              }}
+            >
+              <Text style={styles.renewBtnText}>{a.renewCta}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </AstroSectionCard>
     </View>
   );
 }
@@ -666,5 +687,32 @@ const styles = StyleSheet.create({
   },
   periodTextOn: {
     color: colors.gold,
+  },
+  renewBanner: {
+    marginTop: 8,
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: "#FFF6E5",
+    borderWidth: 1,
+    borderColor: colors.gold,
+    gap: 10,
+  },
+  renewText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.navy,
+    fontWeight: "600",
+  },
+  renewBtn: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.navy,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  renewBtnText: {
+    color: colors.gold,
+    fontWeight: "800",
+    fontSize: 13,
   },
 });

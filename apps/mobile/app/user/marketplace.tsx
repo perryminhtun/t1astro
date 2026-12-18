@@ -16,8 +16,8 @@ import { useAuth } from "@/auth/AuthContext";
 import { useLocale } from "@/i18n/LocaleContext";
 import { UI_LOCALES } from "@/i18n/strings";
 import {
-  APPROVED_ASTROLOGERS,
   filterAstrologers,
+  listMarketplaceAstrologers,
 } from "@/marketplace/fixtures";
 import type { MarketplaceCategory } from "@/marketplace/types";
 import { colors } from "@/theme/colors";
@@ -26,6 +26,7 @@ import { colors } from "@/theme/colors";
  * Phase 2 Astrologer Marketplace Directory.
  * Layout concepts from inspiration (chips, card list, verified, bottom nav);
  * visual system + copy + MMK pricing are T1 Astro only.
+ * Directory = status approved AND registration_expires_at > now (mock filter).
  */
 export default function MarketplaceDirectoryScreen() {
   const insets = useSafeAreaInsets();
@@ -34,10 +35,10 @@ export default function MarketplaceDirectoryScreen() {
   const [category, setCategory] = useState<MarketplaceCategory>("all");
   const [toast, setToast] = useState<string | null>(null);
 
-  const data = useMemo(
-    () => filterAstrologers(APPROVED_ASTROLOGERS, category),
-    [category],
-  );
+  const data = useMemo(() => {
+    const listed = listMarketplaceAstrologers();
+    return filterAstrologers(listed, category);
+  }, [category]);
 
   const greetingName = session?.user.displayName?.trim() || "";
 

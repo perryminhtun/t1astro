@@ -7,17 +7,36 @@ import type {
   ChatMessage,
   PayoutHistoryRow,
 } from "./types";
+import { REGISTRATION_RENEW_WINDOW_DAYS } from "./types";
 
 /** Mock identity for approved fixture `dev-ast-ok`. */
 export const MOCK_ASTROLOGER_USER_ID = "dev-ast-ok";
 
+function daysFromNow(days: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+}
+
+function isNearExpiry(expiresAt: string | null): boolean {
+  if (!expiresAt) return false;
+  const ms = Date.parse(expiresAt) - Date.now();
+  if (Number.isNaN(ms) || ms <= 0) return true;
+  return ms <= REGISTRATION_RENEW_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+
 const PROFILE: AstrologerOwnProfile = {
   userId: MOCK_ASTROLOGER_USER_ID,
   displayName: "Saya Approved",
+  phoneE164: "+959781234567",
+  email: "saya.approved@example.com",
+  cityRegion: "Yangon",
+  avatarUrl: null,
   bio: "မြန်မာရိုးရာ ဗေဒင်နှင့် KP အခြေခံ ဟောစာ — အချစ်၊ အလုပ်၊ ယတြာ။",
   specialties: ["love", "career", "remedies"],
   languages: ["my", "en"],
   experienceYears: 12,
+  proofNotes: null,
   consultationFeeMmk: 45000,
   commissionBp: 1000,
   capacityLimit: 20,
@@ -25,8 +44,19 @@ const PROFILE: AstrologerOwnProfile = {
   availabilityNote: "Mon–Sat · 10:00–18:00 (Asia/Yangon)",
   bannerFeatured: true,
   registrationFeeStatus: "paid",
+  registrationFeeMmk: 10000,
+  registrationPaidAt: "2026-01-15T00:00:00.000Z",
+  /** Within renew window so Overview shows Renew banner in demos. */
+  registrationExpiresAt: daysFromNow(14),
   profileCompletenessPct: 92,
   verificationLabel: "verified",
+  payout: {
+    method: "kbzpay",
+    accountName: "Saya Approved",
+    accountNumber: "09xxxxxxxxx",
+    qrUrl: null,
+    verified: false,
+  },
 };
 
 const CLIENTS: AssignedClient[] = [
@@ -234,6 +264,8 @@ export function buildDashboardBundle(
       capacityLimit: PROFILE.capacityLimit,
       monthPayoutMmk: PAYOUTS[0]!.netMmk,
       bannerFeatured: PROFILE.bannerFeatured,
+      registrationExpiresAt: PROFILE.registrationExpiresAt,
+      registrationNearExpiry: isNearExpiry(PROFILE.registrationExpiresAt),
     },
     clients: CLIENTS,
     readings: READINGS,

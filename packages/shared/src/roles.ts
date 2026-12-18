@@ -98,4 +98,7 @@ export type AuthSessionUser = {
   dobYear?: number | null;
   birthTime?: string | null;
   birthCity?: string | null;
+  /** Prefill for astrologer registration (phone OTP / Google email). */
+  phoneE164?: string | null;
+  email?: string | null;
 };

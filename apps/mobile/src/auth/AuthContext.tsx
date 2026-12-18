@@ -1,6 +1,7 @@
 import {
   resolvePrimaryRole,
   type AppRole,
+  type AstrologerStatus,
   type AuthProvider as AuthMethod,
   type AuthSessionUser,
 } from "@t1astro/shared";
@@ -31,6 +32,10 @@ export type ProfileUpdate = {
   birthTime?: string | null;
   birthCity?: string | null;
   onboardingComplete?: boolean;
+  phoneE164?: string | null;
+  email?: string | null;
+  /** Set after registerAstrologer → pending (or admin actions later). */
+  astrologerStatus?: AstrologerStatus | null;
 };
 
 type AuthContextValue = {

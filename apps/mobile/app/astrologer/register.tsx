@@ -1,0 +1,678 @@
+import { Redirect, router } from "expo-router";
+import { useMemo, useState } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+
+import type {
+  AstrologerLang,
+  AstrologerRegistrationDraft,
+  AstrologerSpecialty,
+  PayoutMethod,
+  RegistrationPaymentMethod,
+} from "@/astrologer/types";
+import {
+  ANNUAL_REGISTRATION_FEE_MMK,
+  ASTROLOGER_LANGS,
+  ASTROLOGER_SPECIALTIES,
+  PAYOUT_METHODS,
+  REGISTRATION_PAYMENT_METHODS,
+} from "@/astrologer/types";
+import { useAuth } from "@/auth/AuthContext";
+import { AstroScreenChrome } from "@/components/astrologer/AstroScreenChrome";
+import { AstroSectionCard } from "@/components/astrologer/AstroSectionCard";
+import { useLocale } from "@/i18n/LocaleContext";
+import { useAstrologerCopy } from "@/i18n/astrologerStrings";
+import { formatMmk } from "@/marketplace/formatMmk";
+import {
+  registerAstrologer,
+  validateRegistrationStep,
+} from "@/services/astrologerService";
+import { colors } from "@/theme/colors";
+
+type Step = 1 | 2 | 3;
+
+function emptyDraft(
+  displayName: string,
+  phone: string,
+  email: string,
+): AstrologerRegistrationDraft {
+  return {
+    displayName,
+    phoneE164: phone,
+    email,
+    cityRegion: "",
+    avatarUrl: "",
+    bio: "",
+    specialties: [],
+    languages: [],
+    experienceYears: 0,
+    proofNotes: "",
+    consultationFeeMmk: 30000,
+    capacityLimit: 10,
+    registrationPaymentMethod: "kbzpay",
+    payoutMethod: "kbzpay",
+    payoutAccountName: "",
+    payoutAccountNumber: "",
+    payoutQrUrl: "",
+    acceptedTermsAndCommission: false,
+  };
+}
+
+export default function AstrologerRegisterScreen() {
+  const { session, updateProfile } = useAuth();
+  const { locale } = useLocale();
+  const a = useAstrologerCopy(locale);
+  const status = session?.user.astrologerStatus ?? "none";
+
+  const [step, setStep] = useState<Step>(1);
+  const [draft, setDraft] = useState<AstrologerRegistrationDraft>(() =>
+    emptyDraft(
+      session?.user.displayName ?? "",
+      session?.user.phoneE164 ?? "",
+      session?.user.email ?? "",
+    ),
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const specialtyLabel = useMemo(
+    () =>
+      ({
+        mahabote: a.specialtyMahabote,
+        kp: a.specialtyKp,
+        horoscope: a.specialtyHoroscope,
+        remedies: a.specialtyRemedies,
+        love: a.specialtyLove,
+        career: a.specialtyCareer,
+        education: a.specialtyEducation,
+        health: a.specialtyHealth,
+      }) satisfies Record<AstrologerSpecialty, string>,
+    [a],
+  );
+
+  const langLabel = useMemo(
+    () =>
+      ({
+        my: a.langMy,
+        en: a.langEn,
+        zh: a.langZh,
+      }) satisfies Record<AstrologerLang, string>,
+    [a],
+  );
+
+  if (!session) {
+    return <Redirect href="/login" />;
+  }
+
+  if (status === "approved" || status === "pending" || status === "suspended") {
+    return <Redirect href="/astrologer" />;
+  }
+
+  function patch(partial: Partial<AstrologerRegistrationDraft>) {
+    setDraft((prev) => ({ ...prev, ...partial }));
+    setError(null);
+  }
+
+  function toggleSpecialty(key: AstrologerSpecialty) {
+    setDraft((prev) => {
+      const has = prev.specialties.includes(key);
+      return {
+        ...prev,
+        specialties: has
+          ? prev.specialties.filter((s) => s !== key)
+          : [...prev.specialties, key],
+      };
+    });
+    setError(null);
+  }
+
+  function toggleLang(key: AstrologerLang) {
+    setDraft((prev) => {
+      const has = prev.languages.includes(key);
+      return {
+        ...prev,
+        languages: has
+          ? prev.languages.filter((l) => l !== key)
+          : [...prev.languages, key],
+      };
+    });
+    setError(null);
+  }
+
+  async function onNext() {
+    const v = validateRegistrationStep(step, draft);
+    if (!v.ok) {
+      setError(a.validationError);
+      return;
+    }
+    if (step < 3) {
+      setStep((step + 1) as Step);
+      return;
+    }
+    const userId = session?.user.id;
+    if (!userId) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await registerAstrologer(userId, draft);
+      updateProfile({
+        astrologerStatus: "pending",
+        displayName: draft.displayName.trim(),
+        phoneE164: draft.phoneE164.trim() || null,
+        email: draft.email.trim() || null,
+      });
+      router.replace("/astrologer/pending");
+    } catch {
+      setError(a.loadError);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function onBack() {
+    setError(null);
+    if (step === 1) return;
+    setStep((step - 1) as Step);
+  }
+
+  const stepTitle =
+    step === 1 ? a.stepProfile : step === 2 ? a.stepSkills : a.stepFeesPayout;
+
+  return (
+    <AstroScreenChrome
+      title={a.registerTitle}
+      subtitle={`${a.registerStep(step)} · ${stepTitle}`}
+      showLogout
+    >
+      <ProgressBar step={step} />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        {step === 1 ? (
+          <AstroSectionCard title={a.stepProfile}>
+            <Field
+              label={a.displayName}
+              value={draft.displayName}
+              onChange={(v) => patch({ displayName: v })}
+            />
+            <Field
+              label={a.phone}
+              value={draft.phoneE164}
+              onChange={(v) => patch({ phoneE164: v })}
+              keyboardType="phone-pad"
+            />
+            <Field
+              label={a.email}
+              value={draft.email}
+              onChange={(v) => patch({ email: v })}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+            <Field
+              label={a.cityRegion}
+              value={draft.cityRegion}
+              onChange={(v) => patch({ cityRegion: v })}
+            />
+            <Field
+              label={a.avatarUrl}
+              value={draft.avatarUrl}
+              onChange={(v) => patch({ avatarUrl: v })}
+              placeholder={a.avatarPlaceholder}
+              autoCapitalize="none"
+            />
+            <Field
+              label={a.bio}
+              value={draft.bio}
+              onChange={(v) => patch({ bio: v })}
+              multiline
+            />
+          </AstroSectionCard>
+        ) : null}
+
+        {step === 2 ? (
+          <View style={styles.stack}>
+            <AstroSectionCard title={a.specialties}>
+              <View style={styles.chipRow}>
+                {ASTROLOGER_SPECIALTIES.map((key) => {
+                  const on = draft.specialties.includes(key);
+                  return (
+                    <Pressable
+                      key={key}
+                      accessibilityRole="button"
+                      onPress={() => toggleSpecialty(key)}
+                      style={[styles.chip, on && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                        {specialtyLabel[key]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </AstroSectionCard>
+            <AstroSectionCard title={a.languages}>
+              <View style={styles.chipRow}>
+                {ASTROLOGER_LANGS.map((key) => {
+                  const on = draft.languages.includes(key);
+                  return (
+                    <Pressable
+                      key={key}
+                      accessibilityRole="button"
+                      onPress={() => toggleLang(key)}
+                      style={[styles.chip, on && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                        {langLabel[key]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </AstroSectionCard>
+            <AstroSectionCard title={a.experience}>
+              <Field
+                label={a.experienceYears}
+                value={String(draft.experienceYears || "")}
+                onChange={(v) =>
+                  patch({ experienceYears: Number.parseInt(v, 10) || 0 })
+                }
+                keyboardType="number-pad"
+              />
+              <Field
+                label={a.proofNotes}
+                value={draft.proofNotes}
+                onChange={(v) => patch({ proofNotes: v })}
+                placeholder={a.proofNotesHint}
+                multiline
+              />
+            </AstroSectionCard>
+          </View>
+        ) : null}
+
+        {step === 3 ? (
+          <View style={styles.stack}>
+            <AstroSectionCard
+              title={a.consultationFee}
+              hint={a.consultationFeeHint}
+            >
+              <Field
+                label={`${a.consultationFee} (MMK)`}
+                value={String(draft.consultationFeeMmk || "")}
+                onChange={(v) =>
+                  patch({ consultationFeeMmk: Number.parseInt(v, 10) || 0 })
+                }
+                keyboardType="number-pad"
+              />
+              <Text style={styles.note}>{a.monetizationNote}</Text>
+              <Field
+                label={a.capacityLimit}
+                value={String(draft.capacityLimit || "")}
+                onChange={(v) =>
+                  patch({ capacityLimit: Number.parseInt(v, 10) || 0 })
+                }
+                keyboardType="number-pad"
+              />
+            </AstroSectionCard>
+
+            <AstroSectionCard
+              title={a.annualRegistrationFee}
+              hint={a.annualRegistrationNote}
+            >
+              <Text style={styles.feeAmount}>
+                {formatMmk(ANNUAL_REGISTRATION_FEE_MMK, locale)} MMK
+              </Text>
+              <Text style={styles.metricLabel}>{a.regPaymentPlaceholder}</Text>
+              <View style={styles.chipRow}>
+                {REGISTRATION_PAYMENT_METHODS.map((method) => {
+                  const on = draft.registrationPaymentMethod === method;
+                  return (
+                    <Pressable
+                      key={method}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        patch({
+                          registrationPaymentMethod:
+                            method as RegistrationPaymentMethod,
+                        })
+                      }
+                      style={[styles.chip, on && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                        {methodLabel(method)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </AstroSectionCard>
+
+            <AstroSectionCard title={a.payoutSection}>
+              <Text style={styles.metricLabel}>{a.payoutMethod}</Text>
+              <View style={styles.chipRow}>
+                {PAYOUT_METHODS.map((method) => {
+                  const on = draft.payoutMethod === method;
+                  return (
+                    <Pressable
+                      key={method}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        patch({ payoutMethod: method as PayoutMethod })
+                      }
+                      style={[styles.chip, on && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                        {methodLabel(method)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Field
+                label={a.payoutAccountName}
+                value={draft.payoutAccountName}
+                onChange={(v) => patch({ payoutAccountName: v })}
+              />
+              <Field
+                label={a.payoutAccountNumber}
+                value={draft.payoutAccountNumber}
+                onChange={(v) => patch({ payoutAccountNumber: v })}
+                keyboardType="phone-pad"
+              />
+              <Field
+                label={a.payoutQrUpload}
+                value={draft.payoutQrUrl}
+                onChange={(v) => patch({ payoutQrUrl: v })}
+                placeholder={a.payoutQrPlaceholder}
+                autoCapitalize="none"
+              />
+            </AstroSectionCard>
+
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{
+                checked: draft.acceptedTermsAndCommission,
+              }}
+              onPress={() =>
+                patch({
+                  acceptedTermsAndCommission: !draft.acceptedTermsAndCommission,
+                })
+              }
+              style={styles.termsRow}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  draft.acceptedTermsAndCommission && styles.checkboxOn,
+                ]}
+              >
+                {draft.acceptedTermsAndCommission ? (
+                  <Text style={styles.checkboxMark}>✓</Text>
+                ) : null}
+              </View>
+              <Text style={styles.termsText}>{a.termsCheckbox}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+
+        <View style={styles.navRow}>
+          {step > 1 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={onBack}
+              style={styles.secondaryBtn}
+              disabled={submitting}
+            >
+              <Text style={styles.secondaryBtnText}>{a.back}</Text>
+            </Pressable>
+          ) : (
+            <View />
+          )}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void onNext()}
+            style={[styles.primaryBtn, submitting && styles.primaryBtnDisabled]}
+            disabled={submitting}
+          >
+            <Text style={styles.primaryBtnText}>
+              {submitting
+                ? a.submitting
+                : step === 3
+                  ? a.submitRegister
+                  : a.next}
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </AstroScreenChrome>
+  );
+}
+
+function ProgressBar({ step }: { step: Step }) {
+  return (
+    <View style={styles.progressTrack} accessibilityRole="progressbar">
+      {[1, 2, 3].map((n) => (
+        <View
+          key={n}
+          style={[styles.progressSeg, n <= step && styles.progressSegOn]}
+        />
+      ))}
+    </View>
+  );
+}
+
+function methodLabel(method: string): string {
+  switch (method) {
+    case "kbzpay":
+      return "KBZPay";
+    case "wavepay":
+      return "WavePay";
+    case "ayapay":
+      return "AYAPay";
+    case "mmqr":
+      return "MMQR";
+    case "bank":
+      return "Bank";
+    default:
+      return method;
+  }
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+  multiline,
+  keyboardType,
+  autoCapitalize,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  multiline?: boolean;
+  keyboardType?: "default" | "phone-pad" | "email-address" | "number-pad";
+  autoCapitalize?: "none" | "sentences";
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.metricLabel}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor={colors.muted}
+        multiline={multiline}
+        keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        style={[styles.input, multiline && styles.inputMulti]}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  progressTrack: {
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+  },
+  progressSeg: {
+    flex: 1,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#D9DFE8",
+  },
+  progressSegOn: {
+    backgroundColor: colors.gold,
+  },
+  scroll: {
+    padding: 16,
+    paddingBottom: 40,
+    gap: 12,
+  },
+  stack: {
+    gap: 12,
+  },
+  field: {
+    gap: 4,
+  },
+  metricLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+    color: colors.muted,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: colors.ink,
+    backgroundColor: "#FBFCFF",
+    fontSize: 15,
+  },
+  inputMulti: {
+    minHeight: 88,
+    textAlignVertical: "top",
+  },
+  chipRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: "#EEF1F6",
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  chipOn: {
+    backgroundColor: colors.navy,
+    borderColor: colors.gold,
+  },
+  chipText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.muted,
+  },
+  chipTextOn: {
+    color: colors.gold,
+  },
+  note: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.muted,
+  },
+  feeAmount: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: colors.gold,
+  },
+  termsRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    padding: 12,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: colors.navy,
+    marginTop: 2,
+  },
+  checkboxOn: {
+    backgroundColor: colors.gold,
+    borderColor: colors.navy,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxMark: {
+    color: colors.navy,
+    fontWeight: "900",
+    fontSize: 14,
+    lineHeight: 16,
+  },
+  termsText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.ink,
+    fontWeight: "600",
+  },
+  error: {
+    color: "#9B1C1C",
+    fontWeight: "700",
+    fontSize: 13,
+  },
+  navRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 4,
+  },
+  secondaryBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    backgroundColor: "#EEF1F6",
+  },
+  secondaryBtnText: {
+    fontWeight: "800",
+    color: colors.navy,
+  },
+  primaryBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 8,
+    backgroundColor: colors.navy,
+  },
+  primaryBtnDisabled: {
+    opacity: 0.6,
+  },
+  primaryBtnText: {
+    fontWeight: "800",
+    color: colors.gold,
+  },
+});

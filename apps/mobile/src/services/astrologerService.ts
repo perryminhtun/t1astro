@@ -2,6 +2,9 @@
  * Astrologer Mode mock service.
  * Returns ONLY own bookings, assigned clients, messages, and payouts.
  * Never investor financials, opex, or other astrologers' private data.
+ *
+ * registerAstrologer → status pending + registration transaction (10_000 MMK
+ * gross revenue). Payout fields stay private (own-scope store only).
  */
 
 import {
@@ -10,11 +13,23 @@ import {
   PENDING_APPLICATION,
   SUSPENDED_NOTICE,
 } from "@/astrologer/fixtures";
+import { assertNoPayoutLeak, stripPrivatePayoutFields } from "@/astrologer/privacy";
 import type {
   AstrologerDashboardBundle,
   AstrologerReadingNote,
+  AstrologerRegistrationDraft,
+  AstrologerRegistrationResult,
   ChatMessage,
+  PayoutMethod,
   ReadingPeriod,
+  RegistrationPaymentMethod,
+} from "@/astrologer/types";
+import {
+  ANNUAL_REGISTRATION_FEE_MMK,
+  ASTROLOGER_LANGS,
+  ASTROLOGER_SPECIALTIES,
+  PAYOUT_METHODS,
+  REGISTRATION_PAYMENT_METHODS,
 } from "@/astrologer/types";
 
 const LATENCY_MS = 280;
@@ -25,6 +40,40 @@ function delay(ms = LATENCY_MS): Promise<void> {
 
 /** In-memory reading edits for the session (mock). */
 const readingStore = new Map<string, AstrologerReadingNote>();
+
+/** Private registration + payout store (never returned by marketplace). */
+type PrivateRegistrationRecord = {
+  userId: string;
+  draft: AstrologerRegistrationDraft;
+  status: "pending";
+  registrationFeeMmk: number;
+  registrationPaidAt: string;
+  registrationExpiresAt: string;
+  payout: {
+    method: PayoutMethod;
+    accountName: string;
+    accountNumber: string;
+    qrUrl: string | null;
+    verified: false;
+  };
+};
+
+const privateRegistrations = new Map<string, PrivateRegistrationRecord>();
+
+/** Gross-revenue transactions (investor sees aggregates, not payout rails). */
+export type MockTransaction = {
+  id: string;
+  userId: string;
+  type: "astrologer_registration";
+  amountMmk: number;
+  currency: "MMK";
+  paymentMethod: RegistrationPaymentMethod;
+  status: "captured";
+  countsInGrossRevenue: true;
+  createdAt: string;
+};
+
+const transactions: MockTransaction[] = [];
 
 function seedReadings(bundle: AstrologerDashboardBundle) {
   if (readingStore.size === 0) {
@@ -134,6 +183,192 @@ export async function upsertReadingNote(
   };
   readingStore.set(id, next);
   return next;
+}
+
+export type StepValidation =
+  | { ok: true }
+  | { ok: false; message: string };
+
+export function validateRegistrationStep(
+  step: 1 | 2 | 3,
+  draft: AstrologerRegistrationDraft,
+): StepValidation {
+  if (step === 1) {
+    if (!draft.displayName.trim()) {
+      return { ok: false, message: "display_name_required" };
+    }
+    if (!draft.phoneE164.trim() && !draft.email.trim()) {
+      return { ok: false, message: "contact_required" };
+    }
+    if (!draft.cityRegion.trim()) {
+      return { ok: false, message: "city_required" };
+    }
+    if (!draft.bio.trim() || draft.bio.trim().length < 20) {
+      return { ok: false, message: "bio_required" };
+    }
+    return { ok: true };
+  }
+  if (step === 2) {
+    if (draft.specialties.length === 0) {
+      return { ok: false, message: "specialties_required" };
+    }
+    for (const s of draft.specialties) {
+      if (!(ASTROLOGER_SPECIALTIES as readonly string[]).includes(s)) {
+        return { ok: false, message: "specialties_invalid" };
+      }
+    }
+    if (draft.languages.length === 0) {
+      return { ok: false, message: "languages_required" };
+    }
+    for (const lang of draft.languages) {
+      if (!(ASTROLOGER_LANGS as readonly string[]).includes(lang)) {
+        return { ok: false, message: "languages_invalid" };
+      }
+    }
+    if (
+      !Number.isFinite(draft.experienceYears) ||
+      draft.experienceYears < 0 ||
+      draft.experienceYears > 80
+    ) {
+      return { ok: false, message: "experience_invalid" };
+    }
+    return { ok: true };
+  }
+  // step 3
+  if (
+    !Number.isFinite(draft.consultationFeeMmk) ||
+    draft.consultationFeeMmk < 0
+  ) {
+    return { ok: false, message: "fee_invalid" };
+  }
+  if (
+    !Number.isFinite(draft.capacityLimit) ||
+    draft.capacityLimit < 1 ||
+    draft.capacityLimit > 500
+  ) {
+    return { ok: false, message: "capacity_invalid" };
+  }
+  if (
+    !(REGISTRATION_PAYMENT_METHODS as readonly string[]).includes(
+      draft.registrationPaymentMethod,
+    )
+  ) {
+    return { ok: false, message: "reg_payment_invalid" };
+  }
+  if (!(PAYOUT_METHODS as readonly string[]).includes(draft.payoutMethod)) {
+    return { ok: false, message: "payout_method_invalid" };
+  }
+  if (!draft.payoutAccountName.trim()) {
+    return { ok: false, message: "payout_name_required" };
+  }
+  if (!draft.payoutAccountNumber.trim()) {
+    return { ok: false, message: "payout_account_required" };
+  }
+  if (!draft.acceptedTermsAndCommission) {
+    return { ok: false, message: "terms_required" };
+  }
+  return { ok: true };
+}
+
+/**
+ * Submit registration → pending. Creates astrologer_registration transaction
+ * (10_000 MMK) counted in gross revenue. Stores payout privately.
+ */
+export async function registerAstrologer(
+  userId: string,
+  draft: AstrologerRegistrationDraft,
+): Promise<AstrologerRegistrationResult> {
+  await delay(400);
+  for (const step of [1, 2, 3] as const) {
+    const v = validateRegistrationStep(step, draft);
+    if (!v.ok) {
+      throw new Error(`VALIDATION:${v.message}`);
+    }
+  }
+
+  const paidAt = new Date();
+  const expires = new Date(paidAt);
+  expires.setUTCFullYear(expires.getUTCFullYear() + 1);
+  const paidAtIso = paidAt.toISOString();
+  const expiresIso = expires.toISOString();
+  const txId = `txn-reg-${Date.now()}`;
+
+  const tx: MockTransaction = {
+    id: txId,
+    userId,
+    type: "astrologer_registration",
+    amountMmk: ANNUAL_REGISTRATION_FEE_MMK,
+    currency: "MMK",
+    paymentMethod: draft.registrationPaymentMethod,
+    status: "captured",
+    countsInGrossRevenue: true,
+    createdAt: paidAtIso,
+  };
+  transactions.push(tx);
+
+  const record: PrivateRegistrationRecord = {
+    userId,
+    draft: { ...draft },
+    status: "pending",
+    registrationFeeMmk: ANNUAL_REGISTRATION_FEE_MMK,
+    registrationPaidAt: paidAtIso,
+    registrationExpiresAt: expiresIso,
+    payout: {
+      method: draft.payoutMethod,
+      accountName: draft.payoutAccountName.trim(),
+      accountNumber: draft.payoutAccountNumber.trim(),
+      qrUrl: draft.payoutQrUrl.trim() || null,
+      verified: false,
+    },
+  };
+  privateRegistrations.set(userId, record);
+
+  // Public/investor-safe projection must not leak payout rails.
+  const publicSafe = stripPrivatePayoutFields({
+    userId,
+    status: "pending",
+    displayName: draft.displayName,
+    registrationFeeMmk: ANNUAL_REGISTRATION_FEE_MMK,
+    // deliberately omit payout*
+  });
+  assertNoPayoutLeak(publicSafe);
+  assertNoPayoutLeak({
+    stream: "astrologer_registration",
+    grossMmk: ANNUAL_REGISTRATION_FEE_MMK,
+  });
+
+  return {
+    status: "pending",
+    registrationFeeMmk: ANNUAL_REGISTRATION_FEE_MMK,
+    registrationPaidAt: paidAtIso,
+    registrationExpiresAt: expiresIso,
+    transactionId: txId,
+  };
+}
+
+/** Own-scope only — returns null for other users. */
+export function getPrivateRegistration(userId: string) {
+  return privateRegistrations.get(userId) ?? null;
+}
+
+export function listRegistrationTransactions(): MockTransaction[] {
+  return [...transactions];
+}
+
+/** Investor-facing aggregate: sum registration fees, no payout PII. */
+export function investorAstrologerRegistrationGross(): {
+  stream: "astrologer_registration";
+  grossMmk: number;
+} {
+  const grossMmk = transactions
+    .filter((t) => t.type === "astrologer_registration" && t.countsInGrossRevenue)
+    .reduce((sum, t) => sum + t.amountMmk, 0);
+  const payload = {
+    stream: "astrologer_registration" as const,
+    grossMmk,
+  };
+  assertNoPayoutLeak(payload);
+  return payload;
 }
 
 export function getPendingApplicationSnapshot() {

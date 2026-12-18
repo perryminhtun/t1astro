@@ -1,10 +1,31 @@
+import { assertNoPayoutLeak } from "@/astrologer/privacy";
+
 import type { MarketplaceAstrologer } from "./types";
 
+function isoDaysFromNow(days: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+}
+
+function isoDaysAgo(days: number): string {
+  return isoDaysFromNow(-days);
+}
+
 /**
- * Mock approved-astrologer directory for Phase 2 UI.
- * Pending/rejected profiles are intentionally omitted.
+ * Internal mock store (includes non-listable rows for filter tests).
+ * Public marketplace must never receive payout_* fields.
  */
-export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] = [
+type MarketplaceRow = MarketplaceAstrologer & {
+  /** Intentionally poisoned private keys — filters must strip these. */
+  payout_method?: string;
+  payout_account_name?: string;
+  payout_account_number?: string;
+  payout_qr_url?: string;
+  payout_verified?: boolean;
+};
+
+const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-001",
     name: "Saya Min Htet",
@@ -17,6 +38,12 @@ export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] = [
     sessionPriceMmk: 45000,
     badges: ["featured"],
     status: "approved",
+    registrationExpiresAt: isoDaysFromNow(200),
+    // Poison: must be stripped before public return
+    payout_method: "kbzpay",
+    payout_account_name: "SECRET",
+    payout_account_number: "09SECRET",
+    payout_verified: false,
   },
   {
     id: "ast-002",
@@ -30,6 +57,7 @@ export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] = [
     sessionPriceMmk: 38000,
     badges: ["boosted"],
     status: "approved",
+    registrationExpiresAt: isoDaysFromNow(120),
   },
   {
     id: "ast-003",
@@ -43,6 +71,7 @@ export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] = [
     sessionPriceMmk: 50000,
     badges: ["featured", "boosted"],
     status: "approved",
+    registrationExpiresAt: isoDaysFromNow(90),
   },
   {
     id: "ast-004",
@@ -56,6 +85,7 @@ export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] = [
     sessionPriceMmk: 32000,
     badges: [],
     status: "approved",
+    registrationExpiresAt: isoDaysFromNow(60),
   },
   {
     id: "ast-005",
@@ -69,6 +99,7 @@ export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] = [
     sessionPriceMmk: 40000,
     badges: [],
     status: "approved",
+    registrationExpiresAt: isoDaysFromNow(30),
   },
   {
     id: "ast-006",
@@ -82,8 +113,75 @@ export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] = [
     sessionPriceMmk: 35000,
     badges: ["boosted"],
     status: "approved",
+    registrationExpiresAt: isoDaysFromNow(45),
   },
-] as const;
+  /** Expired registration — must NOT appear in directory. */
+  {
+    id: "ast-expired",
+    name: "Saya Expired",
+    verified: true,
+    specialties: ["love"],
+    experienceYears: 5,
+    languages: ["my"],
+    rating: 4.0,
+    reviewCount: 10,
+    sessionPriceMmk: 25000,
+    badges: [],
+    status: "approved",
+    registrationExpiresAt: isoDaysAgo(3),
+  },
+  /** Pending — must NOT appear. */
+  {
+    id: "ast-pending",
+    name: "Saya Pending Dir",
+    verified: false,
+    specialties: ["career"],
+    experienceYears: 3,
+    languages: ["my"],
+    rating: 0,
+    reviewCount: 0,
+    sessionPriceMmk: 20000,
+    badges: [],
+    status: "pending",
+    registrationExpiresAt: isoDaysFromNow(365),
+  },
+];
+
+/**
+ * Legacy export — prefer listMarketplaceAstrologers() which applies
+ * status + registration_expires_at filter and strips payout leaks.
+ */
+export const APPROVED_ASTROLOGERS: readonly MarketplaceAstrologer[] =
+  listMarketplaceAstrologers();
+
+/** Public directory: status=approved AND registration_expires_at > now. */
+export function listMarketplaceAstrologers(
+  now: Date = new Date(),
+): MarketplaceAstrologer[] {
+  const nowMs = now.getTime();
+  const rows = MARKETPLACE_STORE.filter(
+    (a) =>
+      a.status === "approved" &&
+      Date.parse(a.registrationExpiresAt) > nowMs,
+  ).map((row) => {
+    const {
+      payout_method: _m,
+      payout_account_name: _n,
+      payout_account_number: _num,
+      payout_qr_url: _q,
+      payout_verified: _v,
+      ...publicRow
+    } = row;
+    void _m;
+    void _n;
+    void _num;
+    void _q;
+    void _v;
+    return publicRow;
+  });
+  assertNoPayoutLeak(rows);
+  return rows;
+}
 
 export function filterAstrologers(
   list: readonly MarketplaceAstrologer[],
@@ -95,4 +193,22 @@ export function filterAstrologers(
   return list.filter((a) =>
     a.specialties.includes(category as MarketplaceAstrologer["specialties"][number]),
   );
+}
+
+/**
+ * Investor revenue aggregate for registration fees — totals only.
+ * Must never include payout account details.
+ */
+export function investorRegistrationRevenueAggregate(): {
+  stream: "astrologer_registration";
+  grossMmk: number;
+  note: string;
+} {
+  const payload = {
+    stream: "astrologer_registration" as const,
+    grossMmk: 0,
+    note: "Aggregate only — no astrologer payout rails or PII",
+  };
+  assertNoPayoutLeak(payload);
+  return payload;
 }
