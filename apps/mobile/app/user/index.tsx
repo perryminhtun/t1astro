@@ -15,6 +15,7 @@ import {
   calculatePhase1Stub,
   type Phase1CalcResult,
 } from "@/calc/phase1Stub";
+import { Phase2BottomNav } from "@/components/Phase2BottomNav";
 import { useLocale } from "@/i18n/LocaleContext";
 import { UI_LOCALES, weekdayName, type UiLocale } from "@/i18n/strings";
 import { colors } from "@/theme/colors";
@@ -261,8 +262,15 @@ export default function UserCalculatorHomeScreen() {
           </View>
         ) : null}
 
-        <Text style={styles.phase2}>{t.phase2Hook}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/user/marketplace" as Href)}
+          style={styles.phase2Btn}
+        >
+          <Text style={styles.phase2}>{t.phase2Hook}</Text>
+        </Pressable>
       </ScrollView>
+      <Phase2BottomNav />
     </View>
   );
 }
@@ -311,7 +319,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: "rgba(201,162,39,0.35)",
+    borderColor: "rgba(200,157,76,0.35)",
   },
   langBtnActive: {
     backgroundColor: colors.gold,
@@ -343,7 +351,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingTop: 20,
-    paddingBottom: 40,
+    paddingBottom: 24,
     gap: 8,
   },
   greeting: {
@@ -484,11 +492,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.success,
   },
-  phase2: {
+  phase2Btn: {
     marginTop: 28,
+    alignSelf: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  phase2: {
     textAlign: "center",
-    fontSize: 12,
-    color: colors.muted,
-    opacity: 0.85,
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.navy,
+    opacity: 0.75,
   },
 });

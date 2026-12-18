@@ -1,4 +1,28 @@
 {
   "appName": "T1 Astro",
-  "tagline": "Stub — 文案后续里程碑补充"
+  "tagline": "Stub — 文案后续里程碑补充",
+  "marketplace": {
+    "title": "占星师市场",
+    "subtitle": "仅显示已认证占星师 — 聊天 / 预约",
+    "categories": {
+      "all": "全部",
+      "love": "爱情",
+      "career": "事业",
+      "education": "学业",
+      "remedies": "化解",
+      "health": "健康",
+      "family": "家庭"
+    },
+    "badgeVerified": "已认证",
+    "badgeFeatured": "精选",
+    "badgeBoosted": "推广",
+    "ctaChat": "聊天",
+    "ctaBook": "预约",
+    "perSession": "/ 次咨询"
+  },
+  "nav": {
+    "calculator": "速算",
+    "marketplace": "市场",
+    "profile": "资料"
+  }
 }

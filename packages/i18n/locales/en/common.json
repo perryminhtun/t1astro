@@ -1,4 +1,28 @@
 {
   "appName": "T1 Astro",
-  "tagline": "Stub — strings expand in later milestones"
+  "tagline": "Stub — strings expand in later milestones",
+  "marketplace": {
+    "title": "Astrologer Marketplace",
+    "subtitle": "Approved astrologers only — Chat / Book",
+    "categories": {
+      "all": "All",
+      "love": "Love",
+      "career": "Career",
+      "education": "Education",
+      "remedies": "Remedies",
+      "health": "Health",
+      "family": "Family"
+    },
+    "badgeVerified": "Verified",
+    "badgeFeatured": "Featured",
+    "badgeBoosted": "Boosted",
+    "ctaChat": "Chat",
+    "ctaBook": "Book",
+    "perSession": "/ session"
+  },
+  "nav": {
+    "calculator": "Calculator",
+    "marketplace": "Marketplace",
+    "profile": "Profile"
+  }
 }
