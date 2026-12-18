@@ -139,6 +139,7 @@ export default function AstrologerDashboardScreen() {
       params: {
         threadId: booking.chatThreadId,
         clientName: booking.clientName,
+        clientId: booking.clientId,
       },
     });
   }

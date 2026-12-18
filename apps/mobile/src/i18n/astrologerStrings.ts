@@ -60,6 +60,20 @@ export type AstrologerDict = {
   chatEmpty: string;
   chatPlaceholder: string;
   chatSend: string;
+  chatSnippets: string;
+  chatClientDetails: string;
+  chatHideDetails: string;
+  micStart: string;
+  micStop: string;
+  listening: string;
+  speechLangMy: string;
+  speechLangEn: string;
+  speechLangZh: string;
+  micPermissionDenied: string;
+  openSettings: string;
+  useTypingFallback: string;
+  speechErrorKeepDraft: string;
+  networkErrorKeepDraft: string;
   earningsTitle: string;
   consultationFee: string;
   platformCommission: string;
@@ -209,6 +223,23 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chatEmpty: "မက်ဆေ့ မရှိသေးပါ။",
     chatPlaceholder: "စာရိုက်ပါ…",
     chatSend: "ပို့မည်",
+    chatSnippets: "အမြန်စာကြောင်း",
+    chatClientDetails: "ကလိုင်းယင့် အချက်အလက်",
+    chatHideDetails: "ထပ်နှိပ်၍ ဖုံးနိုင်သည်",
+    micStart: "အသံစတင်",
+    micStop: "အသံရပ်",
+    listening: "နားထောင်နေသည်…",
+    speechLangMy: "my-MM",
+    speechLangEn: "en-US",
+    speechLangZh: "zh-CN",
+    micPermissionDenied:
+      "မိုက်ခရိုဖုန်း ခွင့်ပြုချက် မရပါ။ Settings တွင် ဖွင့်ပါ သို့မဟုတ် စာရိုက် / template သုံးပါ။",
+    openSettings: "Settings ဖွင့်မည်",
+    useTypingFallback: "စာရိုက် / template သုံးမည်",
+    speechErrorKeepDraft:
+      "အသံမှစာ မရနိုင်ပါ။ မူကြမ်း ထားရှိပြီး — ပြင်ပြီး ပို့နိုင်သည်။",
+    networkErrorKeepDraft:
+      "ကွန်ရက် ချို့ယွင်း — မူကြမ်း ထားရှိပြီး။ ထပ်ကြိုးစား သို့မဟုတ် စာရိုက်ပါ။",
     earningsTitle: "Consultation ဝင်ငွေ",
     consultationFee: "Consultation fee",
     platformCommission: "Platform ကော်မရှင်",
@@ -363,6 +394,23 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chatEmpty: "No messages yet.",
     chatPlaceholder: "Type a message…",
     chatSend: "Send",
+    chatSnippets: "Quick phrases",
+    chatClientDetails: "Client details",
+    chatHideDetails: "Tap header to collapse",
+    micStart: "Start voice",
+    micStop: "Stop voice",
+    listening: "Listening…",
+    speechLangMy: "my-MM",
+    speechLangEn: "en-US",
+    speechLangZh: "zh-CN",
+    micPermissionDenied:
+      "Microphone permission denied. Open Settings, or continue with typing and templates.",
+    openSettings: "Open Settings",
+    useTypingFallback: "Use typing / templates",
+    speechErrorKeepDraft:
+      "Speech recognition failed. Your draft was kept — edit and send when ready.",
+    networkErrorKeepDraft:
+      "Network error during speech. Draft kept — retry or type instead.",
     earningsTitle: "Consultation earnings",
     consultationFee: "Consultation fee",
     platformCommission: "Platform commission",
@@ -517,6 +565,21 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chatEmpty: "暂无消息。",
     chatPlaceholder: "输入消息…",
     chatSend: "发送",
+    chatSnippets: "快捷短语",
+    chatClientDetails: "客户资料",
+    chatHideDetails: "点按标题可收起",
+    micStart: "开始语音",
+    micStop: "停止语音",
+    listening: "正在聆听…",
+    speechLangMy: "my-MM",
+    speechLangEn: "en-US",
+    speechLangZh: "zh-CN",
+    micPermissionDenied:
+      "麦克风权限被拒绝。请在设置中开启，或改用打字与模板。",
+    openSettings: "打开设置",
+    useTypingFallback: "改用打字 / 模板",
+    speechErrorKeepDraft: "语音识别失败。草稿已保留——可编辑后发送。",
+    networkErrorKeepDraft: "语音网络错误。草稿已保留——可重试或改用打字。",
     earningsTitle: "咨询收益",
     consultationFee: "咨询费",
     platformCommission: "平台佣金",
