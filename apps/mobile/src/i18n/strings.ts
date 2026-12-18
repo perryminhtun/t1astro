@@ -132,7 +132,7 @@ export const strings: Record<UiLocale, Dict> = {
     categoryFamily: "မိသားစု",
     badgeVerified: "အတည်ပြုပြီး",
     badgeFeatured: "အထူးဖော်ပြ",
-    badgeBoosted: "Boosted",
+    badgeBoosted: "မြှင့်တင်",
     specialties: "အထူးပြု",
     experience: "အတွေ့အကြုံ",
     yearsExperience: (n) => `${n} နှစ်`,

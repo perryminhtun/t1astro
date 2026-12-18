@@ -379,13 +379,16 @@ const styles = StyleSheet.create({
   dobRow: {
     flexDirection: "row",
     gap: 8,
+    width: "100%",
   },
   dobBox: {
     width: 64,
+    flexShrink: 0,
     textAlign: "center",
   },
   dobYear: {
     flex: 1,
+    minWidth: 88,
     textAlign: "center",
   },
   expand: {

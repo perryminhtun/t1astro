@@ -48,45 +48,61 @@ export function CategoryChips({ selected, onSelect }: Props) {
   };
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
-    >
-      {MARKETPLACE_CATEGORIES.map((cat) => {
-        const active = cat === selected;
-        return (
-          <Pressable
-            key={cat}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            onPress={() => onSelect(cat)}
-            style={[styles.chip, active && styles.chipActive]}
-          >
-            <View style={styles.chipInner}>
-              <Text style={[styles.glyph, active && styles.glyphActive]}>
-                {CHIP_GLYPH[cat]}
-              </Text>
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {labelFor(cat)}
-              </Text>
-            </View>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+    <View style={styles.wrap}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.scroll}
+        contentContainerStyle={styles.row}
+      >
+        {MARKETPLACE_CATEGORIES.map((cat) => {
+          const active = cat === selected;
+          return (
+            <Pressable
+              key={cat}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => onSelect(cat)}
+              style={[styles.chip, active && styles.chipActive]}
+            >
+              <View style={styles.chipInner}>
+                <Text style={[styles.glyph, active && styles.glyphActive]}>
+                  {CHIP_GLYPH[cat]}
+                </Text>
+                <Text
+                  style={[styles.chipText, active && styles.chipTextActive]}
+                >
+                  {labelFor(cat)}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  /** Prevent FlatList sibling from collapsing this row on web. */
+  wrap: {
+    flexGrow: 0,
+    flexShrink: 0,
+    minHeight: 52,
+    justifyContent: "center",
+  },
+  scroll: {
+    flexGrow: 0,
+  },
   row: {
     paddingHorizontal: 16,
     gap: 8,
-    paddingVertical: 6,
+    paddingVertical: 8,
+    alignItems: "center",
   },
   chip: {
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1.5,
     borderColor: colors.border,

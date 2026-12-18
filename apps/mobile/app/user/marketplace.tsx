@@ -90,11 +90,14 @@ export default function MarketplaceDirectoryScreen() {
         <Text style={styles.subtitle}>{t.marketplaceSubtitle}</Text>
       </View>
 
-      <CategoryChips selected={category} onSelect={setCategory} />
+      <View style={styles.chipsSlot}>
+        <CategoryChips selected={category} onSelect={setCategory} />
+      </View>
 
       <FlatList
         data={data}
         keyExtractor={(item) => item.id}
+        style={styles.listFlex}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <Text style={styles.empty}>{t.emptyDirectory}</Text>
@@ -184,6 +187,8 @@ const styles = StyleSheet.create({
     color: colors.navyDeep,
   },
   headerBlock: {
+    flexGrow: 0,
+    flexShrink: 0,
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 4,
@@ -199,8 +204,18 @@ const styles = StyleSheet.create({
     color: colors.muted,
     lineHeight: 18,
   },
+  chipsSlot: {
+    flexGrow: 0,
+    flexShrink: 0,
+    zIndex: 2,
+    backgroundColor: colors.canvas,
+    paddingBottom: 4,
+  },
+  listFlex: {
+    flex: 1,
+  },
   list: {
-    paddingTop: 10,
+    paddingTop: 8,
     paddingBottom: 16,
   },
   empty: {
