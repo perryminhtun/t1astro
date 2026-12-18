@@ -85,6 +85,15 @@ export type AuthSessionUser = {
   /** Optional server-provided primary; client still verifies membership. */
   primaryRole?: AppRole | null;
   astrologerStatus?: AstrologerStatus | null;
-  /** When false, user stack should route through onboarding Step 1. */
+  /**
+   * When false/undefined without DOB, calculator home collects name+DOB
+   * inline (D52) — no separate menu hub / forced onboarding route.
+   */
   onboardingComplete?: boolean;
+  /** Saved DOB parts when known (prefill calculator). */
+  dobDay?: number | null;
+  dobMonth?: number | null;
+  dobYear?: number | null;
+  birthTime?: string | null;
+  birthCity?: string | null;
 };

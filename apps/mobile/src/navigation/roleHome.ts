@@ -4,6 +4,9 @@ import type { Href } from "expo-router";
 /**
  * Map server-verified primary role (+ astrologer_status) to the first route
  * in that role's stack.
+ *
+ * Users always land on calculator-first home (D52) — name/DOB collected
+ * inline when missing; no separate onboarding hub redirect.
  */
 export function homeHrefForRole(
   role: AppRole,
@@ -12,6 +15,7 @@ export function homeHrefForRole(
     astrologerStatus?: AstrologerStatus | null;
   },
 ): Href {
+  void opts?.onboardingComplete;
   switch (role) {
     case "admin":
       return "/admin";
@@ -25,9 +29,6 @@ export function homeHrefForRole(
     }
     case "user":
     default:
-      if (opts?.onboardingComplete === false) {
-        return "/user/onboarding-step1";
-      }
       return "/user";
   }
 }

@@ -23,6 +23,16 @@ export type AuthSession = {
   authMethod: AuthMethod | "dev_fixture";
 };
 
+export type ProfileUpdate = {
+  displayName?: string;
+  dobDay?: number | null;
+  dobMonth?: number | null;
+  dobYear?: number | null;
+  birthTime?: string | null;
+  birthCity?: string | null;
+  onboardingComplete?: boolean;
+};
+
 type AuthContextValue = {
   session: AuthSession | null;
   isReady: boolean;
@@ -34,6 +44,8 @@ type AuthContextValue = {
   signInWithPhoneOtp: (phoneE164: string) => Promise<void>;
   /** __DEV__ only — never call in production builds. */
   signInWithDevFixture: (id: DevFixtureId) => void;
+  /** Persist calculator / profile fields into the session user stub. */
+  updateProfile: (patch: ProfileUpdate) => void;
   completeOnboardingStep1: () => void;
   skipOnboardingStep2: () => void;
   logout: () => void;
@@ -61,6 +73,11 @@ function stubServerUser(displayName: string): AuthSessionUser {
     primaryRole: "user",
     onboardingComplete: false,
     astrologerStatus: "none",
+    dobDay: null,
+    dobMonth: null,
+    dobYear: null,
+    birthTime: null,
+    birthCity: null,
   };
 }
 
@@ -70,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     // Placeholder: real flow exchanges Google token with API, then trusts
-    // server-verified roles[] / primaryRole only.
+    // server-verified roles[] / primaryRole only. Google name autofills.
     setSession(toSession(stubServerUser("Google User"), "google"));
   }, []);
 
@@ -89,6 +106,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(toSession(fixture.user, "dev_fixture"));
   }, []);
 
+  const updateProfile = useCallback((patch: ProfileUpdate) => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        user: { ...prev.user, ...patch },
+      };
+    });
+  }, []);
+
   const completeOnboardingStep1 = useCallback(() => {
     setSession((prev) => {
       if (!prev) return prev;
@@ -100,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const skipOnboardingStep2 = useCallback(() => {
-    // Step 2 is optional; home is already unlocked after Step 1.
+    // Step 2 is optional; calculator home already collects time/city collapsed.
   }, []);
 
   const logout = useCallback(() => {
@@ -114,6 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signInWithPhoneOtp,
       signInWithDevFixture,
+      updateProfile,
       completeOnboardingStep1,
       skipOnboardingStep2,
       logout,
@@ -124,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signInWithPhoneOtp,
       signInWithDevFixture,
+      updateProfile,
       completeOnboardingStep1,
       skipOnboardingStep2,
       logout,

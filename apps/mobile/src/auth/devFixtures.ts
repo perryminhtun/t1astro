@@ -24,7 +24,7 @@ export type DevFixture = {
 export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
   {
     id: "user_needs_onboarding",
-    label: "User (needs onboarding)",
+    label: "User (needs DOB on calculator)",
     user: {
       id: "dev-user-onboard",
       displayName: "Maya",
@@ -32,11 +32,14 @@ export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
       primaryRole: "user",
       onboardingComplete: false,
       astrologerStatus: "none",
+      dobDay: null,
+      dobMonth: null,
+      dobYear: null,
     },
   },
   {
     id: "user_ready",
-    label: "User (calculator home)",
+    label: "User (calculator home + DOB)",
     user: {
       id: "dev-user-ready",
       displayName: "Ko Ko",
@@ -44,6 +47,9 @@ export const DEV_AUTH_FIXTURES: readonly DevFixture[] = [
       primaryRole: "user",
       onboardingComplete: true,
       astrologerStatus: "none",
+      dobDay: 15,
+      dobMonth: 3,
+      dobYear: 1995,
     },
   },
   {

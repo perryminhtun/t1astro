@@ -2,25 +2,29 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { AuthProvider } from "@/auth/AuthContext";
+import { LocaleProvider } from "@/i18n/LocaleContext";
 
 /**
  * Root navigator: AuthProvider + stack groups per role.
  * After login, `index` redirects into the stack matching server-verified
  * primary role (resolvePrimaryRole: admin > investor > astrologer > user).
+ * User first screen = calculator-first home (D52), not a menu hub.
  * Auth = Google + Phone OTP only (stubs); no production role picker.
  */
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="user" />
-        <Stack.Screen name="astrologer" />
-        <Stack.Screen name="investor" />
-        <Stack.Screen name="admin" />
-      </Stack>
+      <LocaleProvider>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="login" />
+          <Stack.Screen name="user" />
+          <Stack.Screen name="astrologer" />
+          <Stack.Screen name="investor" />
+          <Stack.Screen name="admin" />
+        </Stack>
+      </LocaleProvider>
     </AuthProvider>
   );
 }

@@ -78,6 +78,8 @@ pnpm --filter @t1astro/mobile start
 - After login, root redirects into a **role stack** from server-verified `roles[]` /
   `primaryRole`. Multi-role primary pick = **admin > investor > astrologer > user**
   (`packages/shared` `resolvePrimaryRole`).
+- **User first screen** = Phase 1 **Quick Calculator & Reading** (name + DOB inline,
+  optional birth time/city collapsed) — not a placeholder menu hub (D52).
 - `__DEV__` login fixtures simulate auth responses for each role (including
   astrologer_status + Investor **70/30** screens). Logout returns to Login.
 - Astrologer routing: `approved` → dashboard, `pending` → pending, `rejected`/`none` → apply.

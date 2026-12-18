@@ -1,15 +1,21 @@
 import { Stack } from "expo-router";
 
 import { RequireRole } from "@/navigation/RequireRole";
+import { colors } from "@/theme/colors";
 
 export default function UserStackLayout() {
   return (
     <RequireRole role="user">
-      <Stack screenOptions={{ headerShown: true, headerTintColor: "#0f6a5a" }}>
-        <Stack.Screen
-          name="index"
-          options={{ title: "UserCalculatorHomeScreen" }}
-        />
+      <Stack
+        screenOptions={{
+          headerShown: true,
+          headerTintColor: colors.gold,
+          headerStyle: { backgroundColor: colors.navy },
+          headerTitleStyle: { color: colors.gold, fontWeight: "700" },
+        }}
+      >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="profile" options={{ title: "Profile" }} />
         <Stack.Screen
           name="onboarding-step1"
           options={{ title: "Onboarding Step 1" }}
