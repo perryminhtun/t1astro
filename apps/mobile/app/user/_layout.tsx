@@ -31,6 +31,10 @@ export default function UserStackLayout() {
         <Stack.Screen name="result" options={{ title: "Result" }} />
         <Stack.Screen name="share-card" options={{ title: "Share Card" }} />
         <Stack.Screen name="phase2-hub" options={{ title: "Phase 2 Hub" }} />
+        <Stack.Screen
+          name="marketplace"
+          options={{ headerShown: false, title: "Marketplace" }}
+        />
       </Stack>
     </RequireRole>
   );

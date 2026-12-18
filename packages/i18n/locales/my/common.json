@@ -1,4 +1,28 @@
 {
   "appName": "T1 Astro",
-  "tagline": "Stub — နောက်မှ စာသားအပြည့်"
+  "tagline": "Stub — နောက်မှ စာသားအပြည့်",
+  "marketplace": {
+    "title": "ဗေဒင်ဆရာ ဈေးကွက်",
+    "subtitle": "အတည်ပြုပြီးသော ဆရာများသာ — Chat / Book",
+    "categories": {
+      "all": "အားလုံး",
+      "love": "အချစ်",
+      "career": "အလုပ်အကိုင်",
+      "education": "ပညာရေး",
+      "remedies": "ယတြာ",
+      "health": "ကျန်းမာရေး",
+      "family": "မိသားစု"
+    },
+    "badgeVerified": "အတည်ပြုပြီး",
+    "badgeFeatured": "အထူးဖော်ပြ",
+    "badgeBoosted": "မြှင့်တင်",
+    "ctaChat": "Chat",
+    "ctaBook": "Book",
+    "perSession": "/ session"
+  },
+  "nav": {
+    "calculator": "တွက်ချက်",
+    "marketplace": "ဈေးကွက်",
+    "profile": "ပရိုဖိုင်"
+  }
 }
