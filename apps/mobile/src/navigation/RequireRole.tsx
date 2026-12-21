@@ -1,9 +1,11 @@
 import type { AppRole } from "@t1astro/shared";
+import { evaluatePlatformAccess } from "@t1astro/shared";
 import { Redirect } from "expo-router";
 import type { ReactNode } from "react";
 
 import { useAuth } from "@/auth/AuthContext";
 import { homeHrefForRole } from "@/navigation/roleHome";
+import { useClientSurface } from "@/navigation/useClientSurface";
 
 /** Guard a role stack: logout -> login; wrong role -> that role's home. */
 export function RequireRole({
@@ -14,6 +16,7 @@ export function RequireRole({
   children: ReactNode;
 }) {
   const { session } = useAuth();
+  const surface = useClientSurface();
 
   if (!session) {
     return <Redirect href="/login" />;
@@ -28,6 +31,11 @@ export function RequireRole({
         })}
       />
     );
+  }
+
+  const access = evaluatePlatformAccess(session.primaryRole, surface);
+  if (!access.allowed) {
+    return <Redirect href="/use-mobile-app" />;
   }
 
   return <>{children}</>;

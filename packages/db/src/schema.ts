@@ -154,3 +154,36 @@ export const transactions = pgTable(
     ),
   ],
 );
+
+/**
+ * 1:1 astrologer ↔ client chat. Translation columns store the astrologer's
+ * original utterance plus the optional target-language preview that was sent.
+ */
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    threadId: uuid("thread_id").notNull(),
+    sender: varchar("sender", { length: 32 }).notNull(),
+    body: text("body").notNull(),
+    originalText: text("original_text").notNull(),
+    originalLang: varchar("original_lang", { length: 16 }).notNull(),
+    translatedText: text("translated_text"),
+    translatedLang: varchar("translated_lang", { length: 16 }),
+    sentAt: timestamp("sent_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "chat_messages_sender_check",
+      sql`${t.sender} in ('astrologer','client')`,
+    ),
+    check(
+      "chat_messages_original_lang_check",
+      sql`${t.originalLang} in ('my','en','zh-CN')`,
+    ),
+    check(
+      "chat_messages_translated_lang_check",
+      sql`${t.translatedLang} is null or ${t.translatedLang} in ('my','en','zh-CN')`,
+    ),
+  ],
+);

@@ -2,12 +2,14 @@ import { Redirect } from "expo-router";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { useAuth } from "@/auth/AuthContext";
-import { homeHrefForRole } from "@/navigation/roleHome";
+import { postLoginHref } from "@/navigation/postLoginHref";
+import { useClientSurface } from "@/navigation/useClientSurface";
 import { colors } from "@/theme/colors";
 
 /** Gate: unauthenticated -> login; else role home from server-verified session. */
 export default function Index() {
   const { session, isReady } = useAuth();
+  const surface = useClientSurface();
 
   if (!isReady) {
     return (
@@ -23,7 +25,7 @@ export default function Index() {
 
   return (
     <Redirect
-      href={homeHrefForRole(session.primaryRole, {
+      href={postLoginHref(session.primaryRole, surface, {
         onboardingComplete: session.user.onboardingComplete,
         astrologerStatus: session.user.astrologerStatus,
       })}

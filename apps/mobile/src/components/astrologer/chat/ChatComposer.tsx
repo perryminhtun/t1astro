@@ -9,11 +9,19 @@ import {
   View,
 } from "react-native";
 
+import type { ChatSendPayload } from "@/astrologer/types";
 import type { UiLocale } from "@/i18n/strings";
+import {
+  TRANSLATION_LANGS,
+  translateChatText,
+  translationLangFromClient,
+  translationProviderId,
+  type TranslateResult,
+  type TranslationLang,
+} from "@/services/translationService";
 import {
   SPEECH_LOCALE_OPTIONS,
   getVoiceToTextEngine,
-  speechLocaleFromApp,
   type SpeechLocaleTag,
   type VoiceSessionErrorCode,
 } from "@/services/voiceToTextService";
@@ -35,21 +43,27 @@ type Copy = {
   useTypingFallback: string;
   speechErrorKeepDraft: string;
   networkErrorKeepDraft: string;
+  translate: string;
+  translating: string;
+  translateTarget: string;
+  originalBurmese: string;
+  translationPreview: string;
+  stubTranslationNote: string;
+  liveTranslationNote: string;
 };
 
 type Props = {
   draft: string;
   onChangeDraft: (value: string) => void;
-  onSend: () => void;
+  onSend: (payload: ChatSendPayload) => void;
   sending: boolean;
   locale: UiLocale;
+  /** Client preferred language — default translation target. */
+  clientLang?: string | null;
   copy: Copy;
 };
 
-function speechLabel(
-  tag: SpeechLocaleTag,
-  copy: Copy,
-): string {
+function speechLabel(tag: SpeechLocaleTag, copy: Copy): string {
   switch (tag) {
     case "en-US":
       return copy.speechLangEn;
@@ -61,23 +75,33 @@ function speechLabel(
   }
 }
 
+function sourceLangFromSpeech(tag: SpeechLocaleTag): TranslationLang {
+  if (tag === "en-US") return "en";
+  if (tag === "zh-CN") return "zh-CN";
+  return "my";
+}
+
 /**
- * Composer with mic start/stop, speech language chips, and Send.
- * Voice transcript lands in draft only — never auto-sends.
+ * Composer with mic, Myanmar speech default, Translate preview, and Send.
+ * Voice transcript and translation stay in draft/preview — never auto-send.
  */
 export function ChatComposer({
   draft,
   onChangeDraft,
   onSend,
   sending,
-  locale,
+  locale: _locale,
+  clientLang,
   copy,
 }: Props) {
-  const [speechLocale, setSpeechLocale] = useState<SpeechLocaleTag>(() =>
-    speechLocaleFromApp(locale),
+  const [speechLocale, setSpeechLocale] = useState<SpeechLocaleTag>("my-MM");
+  const [targetLang, setTargetLang] = useState<TranslationLang>(() =>
+    translationLangFromClient(clientLang),
   );
   const [listening, setListening] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [translating, setTranslating] = useState(false);
+  const [preview, setPreview] = useState<TranslateResult | null>(null);
   const [banner, setBanner] = useState<{
     kind: "permission" | "speech" | "network";
     message: string;
@@ -87,10 +111,10 @@ export function ChatComposer({
   const listeningRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Keep speech locale in sync when app language changes (user can still override).
   useEffect(() => {
-    setSpeechLocale(speechLocaleFromApp(locale));
-  }, [locale]);
+    setTargetLang(translationLangFromClient(clientLang));
+    setPreview(null);
+  }, [clientLang]);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current) {
@@ -121,8 +145,8 @@ export function ChatComposer({
         ? `${base}${base.endsWith(" ") ? "" : " "}${transcript}`
         : transcript;
       onChangeDraft(next);
+      setPreview(null);
       if (isFinal) {
-        // Stay in composer — never auto-send.
         void stopListening();
       }
     },
@@ -135,7 +159,6 @@ export function ChatComposer({
       listeningRef.current = false;
       setListening(false);
       setElapsedSec(0);
-      // Keep whatever is already in the draft.
       if (code === "permission_denied") {
         setBanner({ kind: "permission", message: copy.micPermissionDenied });
       } else if (code === "network_error") {
@@ -198,7 +221,54 @@ export function ChatComposer({
     });
   }
 
-  const canSend = !!draft.trim() && !sending && !listening;
+  async function onTranslate() {
+    const text = draft.trim();
+    if (!text || translating || listening) return;
+    setTranslating(true);
+    try {
+      const result = await translateChatText({
+        text,
+        sourceLang: sourceLangFromSpeech(speechLocale),
+        targetLang,
+      });
+      setPreview(result);
+    } finally {
+      setTranslating(false);
+    }
+  }
+
+  function handleDraftChange(value: string) {
+    onChangeDraft(value);
+    setPreview(null);
+  }
+
+  function handleSend() {
+    const original = draft.trim();
+    if (!original) return;
+    const sourceLang = sourceLangFromSpeech(speechLocale);
+    if (preview) {
+      onSend({
+        body: preview.translatedText || original,
+        originalText: preview.originalText,
+        originalLang: preview.originalLang,
+        translatedText: preview.translatedText,
+        translatedLang: preview.translatedLang,
+      });
+    } else {
+      onSend({
+        body: original,
+        originalText: original,
+        originalLang: sourceLang,
+        translatedText: null,
+        translatedLang: null,
+      });
+    }
+    setPreview(null);
+  }
+
+  const canSend = !!draft.trim() && !sending && !listening && !translating;
+  const canTranslate = !!draft.trim() && !sending && !listening && !translating;
+  const provider = preview?.provider ?? translationProviderId();
 
   return (
     <View style={styles.root}>
@@ -225,6 +295,33 @@ export function ChatComposer({
                 style={[styles.langChipText, active && styles.langChipTextActive]}
               >
                 {speechLabel(opt.tag, copy)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={styles.langRow}>
+        <Text style={styles.targetLabel}>{copy.translateTarget}</Text>
+        {TRANSLATION_LANGS.map((lang) => {
+          const active = targetLang === lang;
+          return (
+            <Pressable
+              key={lang}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`translate-target-${lang}`}
+              disabled={listening || translating}
+              onPress={() => {
+                setTargetLang(lang);
+                setPreview(null);
+              }}
+              style={[styles.langChip, active && styles.langChipActive]}
+            >
+              <Text
+                style={[styles.langChipText, active && styles.langChipTextActive]}
+              >
+                {lang}
               </Text>
             </Pressable>
           );
@@ -274,6 +371,20 @@ export function ChatComposer({
         </View>
       ) : null}
 
+      {preview ? (
+        <View style={styles.preview}>
+          <Text style={styles.previewLabel}>{copy.originalBurmese}</Text>
+          <Text style={styles.previewText}>{preview.originalText}</Text>
+          <Text style={styles.previewLabel}>{copy.translationPreview}</Text>
+          <Text style={styles.previewText}>{preview.translatedText}</Text>
+          <Text style={styles.previewNote}>
+            {provider === "stub"
+              ? copy.stubTranslationNote
+              : copy.liveTranslationNote}
+          </Text>
+        </View>
+      ) : null}
+
       <View style={styles.composer}>
         <Pressable
           accessibilityRole="button"
@@ -287,7 +398,7 @@ export function ChatComposer({
         </Pressable>
         <TextInput
           value={draft}
-          onChangeText={onChangeDraft}
+          onChangeText={handleDraftChange}
           placeholder={copy.placeholder}
           placeholderTextColor={colors.muted}
           style={styles.input}
@@ -296,8 +407,19 @@ export function ChatComposer({
         />
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={copy.translate}
+          disabled={!canTranslate}
+          onPress={() => void onTranslate()}
+          style={[styles.translate, !canTranslate && styles.sendDisabled]}
+        >
+          <Text style={styles.translateText}>
+            {translating ? copy.translating : copy.translate}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
           disabled={!canSend}
-          onPress={onSend}
+          onPress={handleSend}
           style={[styles.send, !canSend && styles.sendDisabled]}
         >
           <Text style={styles.sendText}>{copy.send}</Text>
@@ -316,9 +438,17 @@ const styles = StyleSheet.create({
   },
   langRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
     gap: 6,
     paddingHorizontal: 16,
     paddingBottom: 8,
+  },
+  targetLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: colors.muted,
+    marginRight: 4,
   },
   langChip: {
     paddingHorizontal: 10,
@@ -387,8 +517,37 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 12,
   },
+  preview: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.canvas,
+    gap: 4,
+  },
+  previewLabel: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.muted,
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+  },
+  previewText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.ink,
+    marginBottom: 6,
+  },
+  previewNote: {
+    fontSize: 11,
+    lineHeight: 16,
+    color: colors.muted,
+  },
   composer: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "flex-end",
     gap: 8,
     paddingHorizontal: 16,
@@ -419,6 +578,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 140,
     minHeight: 44,
     maxHeight: 140,
     borderWidth: 1,
@@ -428,6 +588,20 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     color: colors.ink,
     textAlignVertical: "top",
+  },
+  translate: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.navy,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    minHeight: 44,
+    justifyContent: "center",
+  },
+  translateText: {
+    color: colors.navy,
+    fontWeight: "800",
+    fontSize: 12,
   },
   send: {
     backgroundColor: colors.navy,

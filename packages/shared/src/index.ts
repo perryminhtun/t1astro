@@ -16,6 +16,16 @@ export {
   type RolePermission,
   type RoleStatus,
 } from "./roles.js";
+export {
+  TABLET_SHORTEST_SIDE_DP,
+  USER_MOBILE_APP_ONLY_MESSAGE,
+  astrologerUsesSplitLayout,
+  detectClientSurface,
+  evaluatePlatformAccess,
+  type ClientSurface,
+  type DetectSurfaceInput,
+  type PlatformAccessDecision,
+} from "./platformAccess.js";
 
 /** Supported UI / reading locales (Phase 1). zh = Simplified; zh-CN alias later. */
 export const SUPPORTED_LANGS = ["my", "en", "zh"] as const;

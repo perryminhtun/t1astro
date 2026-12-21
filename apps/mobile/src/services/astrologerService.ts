@@ -16,11 +16,13 @@ import {
 import { assertNoPayoutLeak, stripPrivatePayoutFields } from "@/astrologer/privacy";
 import type {
   AssignedClient,
+  AstrologerBooking,
   AstrologerDashboardBundle,
   AstrologerReadingNote,
   AstrologerRegistrationDraft,
   AstrologerRegistrationResult,
   ChatMessage,
+  ChatSendPayload,
   PayoutMethod,
   ReadingPeriod,
   RegistrationPaymentMethod,
@@ -142,7 +144,7 @@ export async function fetchChatMessages(
 export async function sendChatMessage(
   astrologerUserId: string,
   threadId: string,
-  body: string,
+  payload: string | ChatSendPayload,
 ): Promise<ChatMessage> {
   await delay(120);
   const bundle = buildDashboardBundle(astrologerUserId);
@@ -152,16 +154,66 @@ export async function sendChatMessage(
   );
   if (!ownsThread) throw new Error("FORBIDDEN");
 
+  const normalized: ChatSendPayload =
+    typeof payload === "string"
+      ? {
+          body: payload.trim(),
+          originalText: payload.trim(),
+          originalLang: "my",
+          translatedText: null,
+          translatedLang: null,
+        }
+      : {
+          body: payload.body.trim(),
+          originalText: payload.originalText.trim(),
+          originalLang: payload.originalLang,
+          translatedText: payload.translatedText?.trim() || null,
+          translatedLang: payload.translatedLang,
+        };
+
   const msg: ChatMessage = {
     id: `m-${Date.now()}`,
     threadId,
     sender: "astrologer",
-    body: body.trim(),
+    body: normalized.body,
     sentAt: new Date().toISOString(),
+    originalText: normalized.originalText,
+    originalLang: normalized.originalLang,
+    translatedText: normalized.translatedText,
+    translatedLang: normalized.translatedLang,
   };
   const list = CHAT_MESSAGES[threadId] ?? (CHAT_MESSAGES[threadId] = []);
   list.push(msg);
   return msg;
+}
+
+export type ChatWorkspaceClient = {
+  client: AssignedClient;
+  booking: AstrologerBooking | null;
+  threadId: string | null;
+};
+
+/** Assigned clients + confirmed chat threads for the split workspace. */
+export async function fetchAstrologerChatWorkspace(
+  astrologerUserId: string,
+): Promise<ChatWorkspaceClient[]> {
+  await delay(120);
+  const bundle = buildDashboardBundle(astrologerUserId);
+  if (!bundle) throw new Error("FORBIDDEN");
+  return bundle.clients.map((client) => {
+    const booking =
+      bundle.bookings.find(
+        (b) =>
+          b.clientId === client.id &&
+          b.status === "confirmed" &&
+          b.chatThreadId,
+      ) ?? null;
+    return {
+      client,
+      booking,
+      threadId: booking?.chatThreadId ?? null,
+    };
+  });
 }
 
 export type ReadingDraft = {

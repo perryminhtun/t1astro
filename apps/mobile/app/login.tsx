@@ -11,7 +11,8 @@ import {
 
 import { useAuth } from "@/auth/AuthContext";
 import { DEV_AUTH_FIXTURES } from "@/auth/devFixtures";
-import { homeHrefForRole } from "@/navigation/roleHome";
+import { postLoginHref } from "@/navigation/postLoginHref";
+import { useClientSurface } from "@/navigation/useClientSurface";
 import { colors } from "@/theme/colors";
 
 /**
@@ -25,13 +26,14 @@ export default function LoginScreen() {
     signInWithPhoneOtp,
     signInWithDevFixture,
   } = useAuth();
+  const surface = useClientSurface();
   const [phone, setPhone] = useState("+959");
   const [busy, setBusy] = useState(false);
 
   if (session) {
     return (
       <Redirect
-        href={homeHrefForRole(session.primaryRole, {
+        href={postLoginHref(session.primaryRole, surface, {
           onboardingComplete: session.user.onboardingComplete,
           astrologerStatus: session.user.astrologerStatus,
         })}

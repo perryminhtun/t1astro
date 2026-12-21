@@ -74,6 +74,17 @@ export type AstrologerDict = {
   useTypingFallback: string;
   speechErrorKeepDraft: string;
   networkErrorKeepDraft: string;
+  chatTranslate: string;
+  chatTranslating: string;
+  chatTranslateTarget: string;
+  chatOriginalBurmese: string;
+  chatTranslationPreview: string;
+  chatStubTranslationNote: string;
+  chatLiveTranslationNote: string;
+  splitClients: string;
+  birthChart: string;
+  birthChartSummary: string;
+  clientLanguage: string;
   earningsTitle: string;
   consultationFee: string;
   platformCommission: string;
@@ -240,6 +251,18 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
       "အသံမှစာ မရနိုင်ပါ။ မူကြမ်း ထားရှိပြီး — ပြင်ပြီး ပို့နိုင်သည်။",
     networkErrorKeepDraft:
       "ကွန်ရက် ချို့ယွင်း — မူကြမ်း ထားရှိပြီး။ ထပ်ကြိုးစား သို့မဟုတ် စာရိုက်ပါ။",
+    chatTranslate: "ဘာသာပြန်",
+    chatTranslating: "ပြန်နေသည်…",
+    chatTranslateTarget: "ပို့မည့် ဘာသာ",
+    chatOriginalBurmese: "မူရင်း မြန်မာ",
+    chatTranslationPreview: "ဘာသာပြန် အကြိုကြည့်",
+    chatStubTranslationNote:
+      "ဒေသတွင်း stub ဘာသာပြန် — live API key မရှိသေးပါ။ ပို့ရန် Send ကို နှိပ်ပါ။",
+    chatLiveTranslationNote: "Live ဘာသာပြန်။ ပို့ရန် Send ကို နှိပ်ပါ။",
+    splitClients: "ကလိုင်းယင့် စာရင်း",
+    birthChart: "ဇာတာခွင်",
+    birthChartSummary: "မွေးနံ / အသက် / မွေးချိန် အကျဉ်း",
+    clientLanguage: "ကလိုင်းယင့် ဘာသာ",
     earningsTitle: "Consultation ဝင်ငွေ",
     consultationFee: "Consultation fee",
     platformCommission: "Platform ကော်မရှင်",
@@ -411,6 +434,18 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
       "Speech recognition failed. Your draft was kept — edit and send when ready.",
     networkErrorKeepDraft:
       "Network error during speech. Draft kept — retry or type instead.",
+    chatTranslate: "Translate",
+    chatTranslating: "Translating…",
+    chatTranslateTarget: "Target language",
+    chatOriginalBurmese: "Original Burmese",
+    chatTranslationPreview: "Translation preview",
+    chatStubTranslationNote:
+      "Local stub translation — no live API key is configured. Press Send to deliver.",
+    chatLiveTranslationNote: "Live translation. Press Send to deliver.",
+    splitClients: "Clients",
+    birthChart: "Birth chart",
+    birthChartSummary: "မွေးနံ, age, and birth facts",
+    clientLanguage: "Client language",
     earningsTitle: "Consultation earnings",
     consultationFee: "Consultation fee",
     platformCommission: "Platform commission",
@@ -580,6 +615,18 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     useTypingFallback: "改用打字 / 模板",
     speechErrorKeepDraft: "语音识别失败。草稿已保留——可编辑后发送。",
     networkErrorKeepDraft: "语音网络错误。草稿已保留——可重试或改用打字。",
+    chatTranslate: "翻译",
+    chatTranslating: "翻译中…",
+    chatTranslateTarget: "目标语言",
+    chatOriginalBurmese: "缅甸语原文",
+    chatTranslationPreview: "译文预览",
+    chatStubTranslationNote:
+      "本地 stub 翻译——尚未配置 live API key。请按发送才会发出。",
+    chatLiveTranslationNote: "在线翻译。请按发送才会发出。",
+    splitClients: "客户列表",
+    birthChart: "ဇာတာခွင်",
+    birthChartSummary: "出生曜日、年龄与出生资料",
+    clientLanguage: "客户语言",
     earningsTitle: "咨询收益",
     consultationFee: "咨询费",
     platformCommission: "平台佣金",

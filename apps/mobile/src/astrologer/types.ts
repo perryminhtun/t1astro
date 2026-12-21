@@ -106,6 +106,8 @@ export type AssignedClient = {
   /** Optional progressive fields. */
   birthTime: string | null;
   birthCity: string | null;
+  /** Client chat language; translation default target. */
+  preferredLang: "my" | "en" | "zh";
   assignedAt: string;
   assignmentSource: "auto" | "admin" | "user-choice";
 };
@@ -136,12 +138,27 @@ export type AstrologerBooking = {
   chatThreadId: string | null;
 };
 
+export type ChatLang = "my" | "en" | "zh-CN";
+
 export type ChatMessage = {
   id: string;
   threadId: string;
   sender: "astrologer" | "client";
+  /** Text shown in the thread (translated when a translation was sent). */
   body: string;
   sentAt: string;
+  originalText: string;
+  originalLang: ChatLang;
+  translatedText: string | null;
+  translatedLang: ChatLang | null;
+};
+
+export type ChatSendPayload = {
+  body: string;
+  originalText: string;
+  originalLang: ChatLang;
+  translatedText: string | null;
+  translatedLang: ChatLang | null;
 };
 
 export type PayoutHistoryRow = {
