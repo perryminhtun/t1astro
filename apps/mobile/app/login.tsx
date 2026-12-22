@@ -1,6 +1,6 @@
 import { Link, Redirect, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Image,
   Pressable,
@@ -22,6 +22,7 @@ import {
 import { LocaleSwitch } from "@/components/LocaleSwitch";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useLoginCopy } from "@/i18n/loginStrings";
+import { useSubscriptionCopy } from "@/i18n/subscriptionStrings";
 import { postLoginHref } from "@/navigation/postLoginHref";
 import { useClientSurface } from "@/navigation/useClientSurface";
 import { colors } from "@/theme/colors";
@@ -36,15 +37,32 @@ export default function LoginScreen() {
     signInWithGoogle,
     signInWithPhoneOtp,
     signInWithDevFixture,
+    astrologerRegisterIntent,
+    requestAstrologerRegister,
+    beginAstrologerApplication,
   } = useAuth();
   const surface = useClientSurface();
   const insets = useSafeAreaInsets();
   const { locale } = useLocale();
   const copy = useLoginCopy(locale);
+  const pay = useSubscriptionCopy(locale);
   const [phone, setPhone] = useState("+959");
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (session && astrologerRegisterIntent) {
+      beginAstrologerApplication();
+    }
+  }, [session, astrologerRegisterIntent, beginAstrologerApplication]);
+
   if (session) {
+    if (astrologerRegisterIntent) {
+      return (
+        <View style={styles.root}>
+          <Text style={styles.hint}>{pay.registerSignInHint}</Text>
+        </View>
+      );
+    }
     return (
       <Redirect
         href={postLoginHref(session.primaryRole, surface, {
@@ -133,6 +151,17 @@ export default function LoginScreen() {
         style={[styles.secondaryBtn, busy && styles.disabled]}
       >
         <Text style={styles.secondaryBtnText}>{copy.sendOtp}</Text>
+      </Pressable>
+
+      {astrologerRegisterIntent ? (
+        <Text style={styles.hint}>{pay.registerSignInHint}</Text>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        onPress={requestAstrologerRegister}
+        style={styles.registerBtn}
+      >
+        <Text style={styles.registerBtnText}>{pay.registerAsAstrologer}</Text>
       </Pressable>
 
       <View style={styles.legalRow}>
@@ -257,6 +286,22 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: colors.muted,
     marginTop: -2,
+  },
+  registerBtn: {
+    marginTop: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.gold,
+    backgroundColor: colors.navy,
+  },
+  registerBtnText: {
+    color: colors.gold,
+    fontWeight: "700",
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "center",
   },
   legalRow: {
     flexDirection: "row",

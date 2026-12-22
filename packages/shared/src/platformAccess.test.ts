@@ -28,17 +28,17 @@ test("detectClientSurface: native phone vs tablet", () => {
   );
 });
 
-test("user is allowed only on the native phone app", () => {
-  const phone = evaluatePlatformAccess("user", "phone");
-  assert.equal(phone.allowed, true);
+test("user is allowed on the phone app and web browser", () => {
+  for (const surface of ["phone", "web"] as const) {
+    const allowed = evaluatePlatformAccess("user", surface);
+    assert.equal(allowed.allowed, true, surface);
+  }
 
-  for (const surface of ["web", "tablet"] as const) {
-    const denied = evaluatePlatformAccess("user", surface);
-    assert.equal(denied.allowed, false);
-    if (!denied.allowed) {
-      assert.equal(denied.message, USER_MOBILE_APP_ONLY_MESSAGE);
-      assert.equal(denied.reason, "user_mobile_app_only");
-    }
+  const denied = evaluatePlatformAccess("user", "tablet");
+  assert.equal(denied.allowed, false);
+  if (!denied.allowed) {
+    assert.equal(denied.message, USER_MOBILE_APP_ONLY_MESSAGE);
+    assert.equal(denied.reason, "user_mobile_app_only");
   }
 });
 

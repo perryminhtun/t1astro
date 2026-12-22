@@ -149,6 +149,10 @@ export const transactions = pgTable(
     currency: varchar("currency", { length: 8 }).notNull().default("MMK"),
     /** Placeholder provider: kbzpay | wavepay | ayapay | mmqr | … */
     paymentMethod: varchar("payment_method", { length: 32 }),
+    /** User-entered wallet/bank transfer id. */
+    paymentTransactionId: varchar("payment_transaction_id", { length: 80 }),
+    /** Slip image stored privately; never a generated QR payload. */
+    paymentSlipMime: varchar("payment_slip_mime", { length: 32 }),
     status: varchar("status", { length: 32 }).notNull().default("pending"),
     /** When settled into gross revenue for investor aggregates. */
     countsInGrossRevenue: boolean("counts_in_gross_revenue").notNull().default(true),
@@ -158,6 +162,44 @@ export const transactions = pgTable(
     check(
       "transactions_type_check",
       sql`${t.type} in ('user_subscription','booking_fee','astrologer_registration','banner_featured','addon_course_sponsor')`,
+    ),
+  ],
+);
+
+/**
+ * User subscription purchases. Plans are monthly (1000 MMK) or yearly
+ * (10000 MMK) only — no weekly plan. Status stays pending_verification
+ * until an admin verifies the slip. Premium is not granted on submit.
+ */
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    plan: varchar("plan", { length: 16 }).notNull(),
+    amountMmk: integer("amount_mmk").notNull(),
+    status: varchar("status", { length: 32 })
+      .notNull()
+      .default("pending_verification"),
+    paymentMethod: varchar("payment_method", { length: 32 }),
+    paymentTransactionId: varchar("payment_transaction_id", { length: 80 }),
+    paymentSlipMime: varchar("payment_slip_mime", { length: 32 }),
+    receivingWallet: varchar("receiving_wallet", { length: 20 })
+      .notNull()
+      .default("09972992487"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "subscriptions_plan_check",
+      sql`${t.plan} in ('monthly','yearly')`,
+    ),
+    check(
+      "subscriptions_status_check",
+      sql`${t.status} in ('pending_verification','verified','rejected')`,
     ),
   ],
 );

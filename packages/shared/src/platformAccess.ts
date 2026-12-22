@@ -1,8 +1,9 @@
 /**
  * Platform Access Policy (owner requirement).
  *
- * - role `user`: native mobile phone app only. Web browser (and native tablet)
- *   must show "Please use the T1 Astro Mobile App".
+ * - role `user`: native phone app and web browser. Native tablet still shows
+ *   "Please use the T1 Astro Mobile App". Web is required so calculator,
+ *   profile, subscription, and astrologer registration work in a browser.
  * - role `astrologer`: phone, tablet, and web browser (astro.t1system.uk).
  *   Tablet + browser use a split workspace.
  * - `investor` and `admin`: unspecified by the owner — keep current access
@@ -60,7 +61,7 @@ export function evaluatePlatformAccess(
   surface: ClientSurface,
 ): PlatformAccessDecision {
   if (role === "user") {
-    if (surface === "phone") {
+    if (surface === "phone" || surface === "web") {
       return { allowed: true, astrologerLayout: "phone" };
     }
     return {

@@ -19,12 +19,7 @@ export default function AstrologerPendingScreen() {
     return <Redirect href="/astrologer" />;
   }
 
-  const feeLabel =
-    snap.registrationFeeStatus === "paid"
-      ? a.feePaid
-      : snap.registrationFeeStatus === "waived"
-        ? a.feeWaived
-        : a.feeUnpaid;
+  const feeLabel = a.feePendingVerification;
 
   return (
     <AstroScreenChrome title={a.pendingTitle} subtitle={a.pendingSubtitle}>

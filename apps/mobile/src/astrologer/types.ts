@@ -218,6 +218,9 @@ export type AstrologerRegistrationDraft = {
   payoutAccountNumber: string;
   payoutQrUrl: string;
   acceptedTermsAndCommission: boolean;
+  paymentTransactionId: string;
+  paymentSlipMime: string;
+  paymentSlipBase64: string;
 };
 
 export type AstrologerRegistrationResult = {

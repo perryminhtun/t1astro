@@ -11,8 +11,8 @@ import { useClientSurface } from "@/navigation/useClientSurface";
 import { colors } from "@/theme/colors";
 
 /**
- * Standard users may use the native phone app only.
- * Web browser (and native tablet) sessions land here.
+ * Standard users on a native tablet land here.
+ * Phone and web sessions continue into the user calculator.
  */
 export default function UseMobileAppScreen() {
   const { session, logout } = useAuth();
@@ -39,8 +39,8 @@ export default function UseMobileAppScreen() {
       <Text style={styles.brand}>T1 Astro</Text>
       <Text style={styles.title}>{USER_MOBILE_APP_ONLY_MESSAGE}</Text>
       <Text style={styles.body}>
-        Standard user accounts work in the T1 Astro mobile phone app. This
-        browser session cannot open the user calculator or marketplace.
+        Standard user accounts work in the T1 Astro mobile phone app and web
+        browser. This tablet session cannot open the user calculator.
       </Text>
       <Pressable
         accessibilityRole="button"

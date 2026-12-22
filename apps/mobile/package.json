@@ -9,7 +9,7 @@
     "ios": "expo start --ios",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo \"mobile lint stub\"",
-    "test": "pnpm --filter @t1astro/astro-engine build && node --import tsx --test src/services/translationService.test.ts src/astrologer/publicSlug.test.ts src/astrologer/qrMatrix.test.ts src/services/publicAstrologerService.test.ts src/config/api.test.ts src/auth/phoneNormalize.test.ts src/auth/displayName.test.ts src/auth/profileStorage.test.ts src/calc/phase1Stub.test.ts src/i18n/strings.test.ts"
+    "test": "pnpm --filter @t1astro/astro-engine build && node --import tsx --test src/services/translationService.test.ts src/astrologer/publicSlug.test.ts src/astrologer/qrMatrix.test.ts src/services/publicAstrologerService.test.ts src/config/api.test.ts src/auth/phoneNormalize.test.ts src/auth/displayName.test.ts src/auth/profileStorage.test.ts src/calc/phase1Stub.test.ts src/i18n/strings.test.ts src/i18n/subscriptionStrings.test.ts"
   },
   "dependencies": {
     "@expo/metro-runtime": "^6.1.2",
@@ -20,6 +20,7 @@
     "expo": "~54.0.0",
     "expo-build-properties": "~1.0.10",
     "expo-constants": "~18.0.14",
+    "expo-image-picker": "~17.0.11",
     "expo-linking": "~8.0.12",
     "expo-modules-core": "^3.0.30",
     "expo-router": "~6.0.24",

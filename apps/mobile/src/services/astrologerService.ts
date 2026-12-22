@@ -140,8 +140,8 @@ export type MockTransaction = {
   amountMmk: number;
   currency: "MMK";
   paymentMethod: RegistrationPaymentMethod;
-  status: "captured";
-  countsInGrossRevenue: true;
+  status: "pending_verification" | "captured";
+  countsInGrossRevenue: boolean;
   createdAt: string;
 };
 
@@ -352,12 +352,6 @@ export function validateRegistrationStep(
     if (!draft.cityRegion.trim()) {
       return { ok: false, message: "city_required" };
     }
-    if (!draft.bio.trim() || draft.bio.trim().length < 20) {
-      return { ok: false, message: "bio_required" };
-    }
-    return { ok: true };
-  }
-  if (step === 2) {
     if (draft.specialties.length === 0) {
       return { ok: false, message: "specialties_required" };
     }
@@ -381,21 +375,22 @@ export function validateRegistrationStep(
     ) {
       return { ok: false, message: "experience_invalid" };
     }
+    if (!draft.bio.trim() || draft.bio.trim().length < 20) {
+      return { ok: false, message: "bio_required" };
+    }
     return { ok: true };
   }
-  // step 3
-  if (
-    !Number.isFinite(draft.consultationFeeMmk) ||
-    draft.consultationFeeMmk < 0
-  ) {
-    return { ok: false, message: "fee_invalid" };
-  }
-  if (
-    !Number.isFinite(draft.capacityLimit) ||
-    draft.capacityLimit < 1 ||
-    draft.capacityLimit > 500
-  ) {
-    return { ok: false, message: "capacity_invalid" };
+  if (step === 2) {
+    if (!(PAYOUT_METHODS as readonly string[]).includes(draft.payoutMethod)) {
+      return { ok: false, message: "payout_method_invalid" };
+    }
+    if (!draft.payoutAccountName.trim()) {
+      return { ok: false, message: "payout_name_required" };
+    }
+    if (!draft.payoutAccountNumber.trim()) {
+      return { ok: false, message: "payout_account_required" };
+    }
+    return { ok: true };
   }
   if (
     !(REGISTRATION_PAYMENT_METHODS as readonly string[]).includes(
@@ -404,14 +399,11 @@ export function validateRegistrationStep(
   ) {
     return { ok: false, message: "reg_payment_invalid" };
   }
-  if (!(PAYOUT_METHODS as readonly string[]).includes(draft.payoutMethod)) {
-    return { ok: false, message: "payout_method_invalid" };
+  if (!draft.paymentTransactionId.trim()) {
+    return { ok: false, message: "transaction_id_required" };
   }
-  if (!draft.payoutAccountName.trim()) {
-    return { ok: false, message: "payout_name_required" };
-  }
-  if (!draft.payoutAccountNumber.trim()) {
-    return { ok: false, message: "payout_account_required" };
+  if (!draft.paymentSlipBase64.trim() || !draft.paymentSlipMime.trim()) {
+    return { ok: false, message: "payment_slip_required" };
   }
   if (!draft.acceptedTermsAndCommission) {
     return { ok: false, message: "terms_required" };
@@ -420,14 +412,13 @@ export function validateRegistrationStep(
 }
 
 /**
- * Submit registration → pending. Creates astrologer_registration transaction
- * (10_000 MMK) counted in gross revenue. Stores payout privately.
+ * Submit registration → pending. Payment stays pending_verification.
+ * Does not mark the fee captured and does not approve the astrologer.
  */
 export async function registerAstrologer(
   userId: string,
   draft: AstrologerRegistrationDraft,
 ): Promise<AstrologerRegistrationResult> {
-  await delay(400);
   for (const step of [1, 2, 3] as const) {
     const v = validateRegistrationStep(step, draft);
     if (!v.ok) {
@@ -435,33 +426,38 @@ export async function registerAstrologer(
     }
   }
 
-  const paidAt = new Date();
-  const expires = new Date(paidAt);
-  expires.setUTCFullYear(expires.getUTCFullYear() + 1);
-  const paidAtIso = paidAt.toISOString();
-  const expiresIso = expires.toISOString();
-  const txId = `txn-reg-${Date.now()}`;
-
-  const tx: MockTransaction = {
-    id: txId,
+  const { submitAstrologerRegistrationApi } = await import(
+    "@/services/paymentApi"
+  );
+  const submitted = await submitAstrologerRegistrationApi({
     userId,
-    type: "astrologer_registration",
-    amountMmk: ANNUAL_REGISTRATION_FEE_MMK,
-    currency: "MMK",
+    displayName: draft.displayName.trim(),
+    phoneE164: draft.phoneE164.trim(),
+    email: draft.email.trim(),
+    cityRegion: draft.cityRegion.trim(),
+    bio: draft.bio.trim(),
+    specialties: draft.specialties,
+    languages: draft.languages,
+    experienceYears: draft.experienceYears,
+    payoutMethod: draft.payoutMethod,
+    payoutAccountName: draft.payoutAccountName.trim(),
+    payoutAccountNumber: draft.payoutAccountNumber.trim(),
     paymentMethod: draft.registrationPaymentMethod,
-    status: "captured",
-    countsInGrossRevenue: true,
-    createdAt: paidAtIso,
-  };
-  transactions.push(tx);
+    paymentTransactionId: draft.paymentTransactionId.trim(),
+    paymentSlip: {
+      mimeType: draft.paymentSlipMime as "image/jpeg" | "image/png" | "image/webp",
+      base64: draft.paymentSlipBase64,
+    },
+    acceptedTermsAndCommission: draft.acceptedTermsAndCommission,
+  });
 
   const record: PrivateRegistrationRecord = {
     userId,
     draft: { ...draft },
     status: "pending",
     registrationFeeMmk: ANNUAL_REGISTRATION_FEE_MMK,
-    registrationPaidAt: paidAtIso,
-    registrationExpiresAt: expiresIso,
+    registrationPaidAt: "",
+    registrationExpiresAt: "",
     payout: {
       method: draft.payoutMethod,
       accountName: draft.payoutAccountName.trim(),
@@ -472,26 +468,20 @@ export async function registerAstrologer(
   };
   privateRegistrations.set(userId, record);
 
-  // Public/investor-safe projection must not leak payout rails.
   const publicSafe = stripPrivatePayoutFields({
     userId,
     status: "pending",
     displayName: draft.displayName,
     registrationFeeMmk: ANNUAL_REGISTRATION_FEE_MMK,
-    // deliberately omit payout*
   });
   assertNoPayoutLeak(publicSafe);
-  assertNoPayoutLeak({
-    stream: "astrologer_registration",
-    grossMmk: ANNUAL_REGISTRATION_FEE_MMK,
-  });
 
   return {
     status: "pending",
     registrationFeeMmk: ANNUAL_REGISTRATION_FEE_MMK,
-    registrationPaidAt: paidAtIso,
-    registrationExpiresAt: expiresIso,
-    transactionId: txId,
+    registrationPaidAt: "",
+    registrationExpiresAt: "",
+    transactionId: submitted.id,
   };
 }
 
