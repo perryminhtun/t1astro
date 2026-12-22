@@ -21,6 +21,8 @@ export type MarketplaceAstrologer = {
   id: string;
   /** Display name (stable across locales for fixtures). */
   name: string;
+  /** Unique public handle when approved; used by /a/{public_slug}. */
+  publicSlug: string | null;
   verified: boolean;
   /** Categories this astrologer covers (excluding `all`). */
   specialties: Exclude<MarketplaceCategory, "all">[];

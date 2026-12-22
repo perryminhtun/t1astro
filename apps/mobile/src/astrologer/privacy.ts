@@ -30,6 +30,7 @@ export function stripPrivatePayoutFields<T extends Record<string, unknown>>(
 export function toPublicAstrologerCard(profile: AstrologerOwnProfile): {
   id: string;
   name: string;
+  publicSlug: string | null;
   bio: string;
   specialties: string[];
   languages: string[];
@@ -41,6 +42,7 @@ export function toPublicAstrologerCard(profile: AstrologerOwnProfile): {
   return {
     id: profile.userId,
     name: profile.displayName,
+    publicSlug: profile.publicSlug,
     bio: profile.bio,
     specialties: [...profile.specialties],
     languages: [...profile.languages],

@@ -10,9 +10,11 @@
 import {
   buildDashboardBundle,
   CHAT_MESSAGES,
+  MOCK_ASTROLOGER_USER_ID,
   PENDING_APPLICATION,
   SUSPENDED_NOTICE,
 } from "@/astrologer/fixtures";
+import { allocatePublicSlug } from "@/astrologer/publicSlug";
 import { assertNoPayoutLeak, stripPrivatePayoutFields } from "@/astrologer/privacy";
 import type {
   AssignedClient,
@@ -34,6 +36,7 @@ import {
   PAYOUT_METHODS,
   REGISTRATION_PAYMENT_METHODS,
 } from "@/astrologer/types";
+import { listReservedPublicSlugs } from "@/marketplace/fixtures";
 
 const LATENCY_MS = 280;
 
@@ -62,6 +65,72 @@ type PrivateRegistrationRecord = {
 };
 
 const privateRegistrations = new Map<string, PrivateRegistrationRecord>();
+
+/**
+ * Mock approval store. Slugs are assigned only when status becomes approved.
+ * Pending registrations stay slug-less.
+ */
+type ApprovedAstrologerRecord = {
+  userId: string;
+  displayName: string;
+  publicSlug: string;
+  status: "approved";
+};
+
+const approvedAstrologers = new Map<string, ApprovedAstrologerRecord>([
+  [
+    MOCK_ASTROLOGER_USER_ID,
+    {
+      userId: MOCK_ASTROLOGER_USER_ID,
+      displayName: "Saya Approved",
+      publicSlug: "saya-approved",
+      status: "approved",
+    },
+  ],
+]);
+
+function takenPublicSlugs(): string[] {
+  const slugs = new Set<string>(listReservedPublicSlugs());
+  for (const row of approvedAstrologers.values()) {
+    slugs.add(row.publicSlug);
+  }
+  return [...slugs];
+}
+
+/**
+ * Assign a unique public_slug when an astrologer is approved.
+ * Idempotent: an existing slug is kept.
+ */
+export function assignPublicSlugOnApproval(
+  userId: string,
+  displayName: string,
+): string {
+  const existing = approvedAstrologers.get(userId);
+  if (existing) return existing.publicSlug;
+  const publicSlug = allocatePublicSlug(displayName, takenPublicSlugs());
+  approvedAstrologers.set(userId, {
+    userId,
+    displayName,
+    publicSlug,
+    status: "approved",
+  });
+  return publicSlug;
+}
+
+export function getApprovedPublicSlug(userId: string): string | null {
+  return approvedAstrologers.get(userId)?.publicSlug ?? null;
+}
+
+/** Test helper — reset mock approvals except the seeded approved fixture. */
+export function resetApprovedAstrologerSlugs(): void {
+  approvedAstrologers.clear();
+  approvedAstrologers.set(MOCK_ASTROLOGER_USER_ID, {
+    userId: MOCK_ASTROLOGER_USER_ID,
+    displayName: "Saya Approved",
+    publicSlug: "saya-approved",
+    status: "approved",
+  });
+}
 
 /** Gross-revenue transactions (investor sees aggregates, not payout rails). */
 export type MockTransaction = {
@@ -96,8 +165,14 @@ export async function fetchAstrologerDashboard(
     throw new Error("NO_OWN_DATA");
   }
   seedReadings(bundle);
+  const publicSlug =
+    getApprovedPublicSlug(astrologerUserId) ?? bundle.profile.publicSlug;
   return {
     ...bundle,
+    profile: {
+      ...bundle.profile,
+      publicSlug,
+    },
     readings: Array.from(readingStore.values()),
   };
 }

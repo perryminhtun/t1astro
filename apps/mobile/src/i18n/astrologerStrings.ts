@@ -172,6 +172,19 @@ export type AstrologerDict = {
   logout: string;
   lang: string;
   noTodayBookings: string;
+  myQrShare: string;
+  qrShareHint: string;
+  availableOnT1Astro: string;
+  verifiedBadge: string;
+  downloadQrOnly: string;
+  saveShareCard: string;
+  copyLink: string;
+  linkCopied: string;
+  qrActionFailed: string;
+  publicProfileTitle: string;
+  publicProfileMissing: string;
+  openedFromQr: string;
+  backToApp: string;
 };
 
 export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
@@ -357,6 +370,19 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     logout: "ထွက်မည်",
     lang: "ဘာသာ",
     noTodayBookings: "ယနေ့ booking မရှိပါ။",
+    myQrShare: "ကျွန်ုပ်၏ QR နှင့် မျှဝေရန်",
+    qrShareHint: "ကလိုင်းယင့်များထံ ဤလင့်ခ်ကို မျှဝေပါ။",
+    availableOnT1Astro: "T1 Astro တွင် ရရှိနိုင်သည်",
+    verifiedBadge: "အတည်ပြုပြီး",
+    downloadQrOnly: "QR သီးသန့် ဒေါင်းလုဒ်",
+    saveShareCard: "ကတ် သိမ်း / မျှဝေ",
+    copyLink: "လင့်ခ် ကူးယူ",
+    linkCopied: "လင့်ခ် ကူးပြီးပါပြီ",
+    qrActionFailed: "လုပ်ဆောင်၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    publicProfileTitle: "ဗေဒင်ဆရာ ပရိုဖိုင်",
+    publicProfileMissing: "ဤပရိုဖိုင်ကို မတွေ့ပါ။",
+    openedFromQr: "QR မှ ဖွင့်ထားသည်",
+    backToApp: "အက်ပ်သို့ ပြန်မည်",
   },
   en: {
     astroBrand: "T1 Astro",
@@ -540,6 +566,19 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     logout: "Log out",
     lang: "Language",
     noTodayBookings: "No bookings today.",
+    myQrShare: "My QR & Share",
+    qrShareHint: "Share this link with clients.",
+    availableOnT1Astro: "Available on T1 Astro",
+    verifiedBadge: "Verified",
+    downloadQrOnly: "Download QR Only",
+    saveShareCard: "Save / Share Card",
+    copyLink: "Copy Link",
+    linkCopied: "Link copied",
+    qrActionFailed: "Could not complete that action. Try again.",
+    publicProfileTitle: "Astrologer profile",
+    publicProfileMissing: "This profile was not found.",
+    openedFromQr: "Opened from QR",
+    backToApp: "Back to app",
   },
   zh: {
     astroBrand: "T1 Astro",
@@ -715,6 +754,19 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     logout: "退出登录",
     lang: "语言",
     noTodayBookings: "今日无预约。",
+    myQrShare: "我的二维码与分享",
+    qrShareHint: "将此链接分享给客户。",
+    availableOnT1Astro: "可在 T1 Astro 使用",
+    verifiedBadge: "已认证",
+    downloadQrOnly: "仅下载二维码",
+    saveShareCard: "保存 / 分享卡片",
+    copyLink: "复制链接",
+    linkCopied: "链接已复制",
+    qrActionFailed: "无法完成该操作，请重试。",
+    publicProfileTitle: "占星师资料",
+    publicProfileMissing: "未找到该资料。",
+    openedFromQr: "通过二维码打开",
+    backToApp: "返回应用",
   },
 };
 

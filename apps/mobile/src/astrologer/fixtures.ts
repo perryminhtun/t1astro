@@ -28,6 +28,7 @@ function isNearExpiry(expiresAt: string | null): boolean {
 const PROFILE: AstrologerOwnProfile = {
   userId: MOCK_ASTROLOGER_USER_ID,
   displayName: "Saya Approved",
+  publicSlug: "saya-approved",
   phoneE164: "+959781234567",
   email: "saya.approved@example.com",
   cityRegion: "Yangon",

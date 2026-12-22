@@ -70,6 +70,7 @@ export const authIdentities = pgTable("auth_identities", {
  * Astrologer marketplace profile (Phase 2 stub).
  * Public directory may project non-payout columns only when
  * status = 'approved' AND registration_expires_at > now().
+ * public_slug is unique and assigned on approval for the personal QR link.
  */
 export const astrologerProfiles = pgTable(
   "astrologer_profiles",
@@ -81,6 +82,12 @@ export const astrologerProfiles = pgTable(
     /** none|pending|approved|rejected|suspended — app-level lifecycle. */
     status: varchar("status", { length: 32 }).notNull().default("pending"),
     displayName: varchar("display_name", { length: 120 }).notNull(),
+    /**
+     * Unique public handle assigned when status becomes `approved`.
+     * Used in https://astro.t1system.uk/a/{public_slug}?src=qr
+     * Null until approval. Collisions get a numeric suffix (saya-min-htet-2).
+     */
+    publicSlug: varchar("public_slug", { length: 80 }).unique(),
     phoneE164: varchar("phone_e164", { length: 20 }),
     email: varchar("email", { length: 255 }),
     cityRegion: varchar("city_region", { length: 120 }),
