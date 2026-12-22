@@ -2,6 +2,12 @@ export type UiLocale = "my" | "en" | "zh";
 
 export const UI_LOCALES: readonly UiLocale[] = ["my", "en", "zh"] as const;
 
+/** Visible top-right switcher labels. Locale codes stay my / en / zh. */
+export function localeSwitchLabel(code: UiLocale): string {
+  if (code === "zh") return "中文";
+  return code.toUpperCase();
+}
+
 type Dict = {
   greeting: (name: string) => string;
   nameLabel: string;
@@ -93,7 +99,10 @@ export function weekdayName(locale: UiLocale, dayIndex: number): string {
 
 export const strings: Record<UiLocale, Dict> = {
   my: {
-    greeting: (name) => `မင်္ဂလာပါ ${name || "ဧည့်သည်"}…`,
+    greeting: (name) => {
+      const real = name.trim();
+      return real ? `မင်္ဂလာပါ ${real}…` : "မင်္ဂလာပါ";
+    },
     nameLabel: "နာမည်",
     namePlaceholder: "နာမည် ထည့်ပါ",
     dobLabel: "မွေးသက္ကရာဇ်",
@@ -113,7 +122,7 @@ export const strings: Record<UiLocale, Dict> = {
     readingStub: (name) =>
       `${name} အတွက် ဟောစာတမ်း — နေ့နံနှင့် မွေးသက္ကရာဇ်အရ သင့်လျော်သော အကြံပြုချက်များကို ဤနေရာတွင် ဖော်ပြပါမည်။`,
     shareCard: "Share Card",
-    phase2Hook: "ဗေဒင်ဆရာ ဈေးကွက်ကြည့်ရန် →",
+    phase2Hook: "ဗေဒင်ဆရာများ ကြည့်ရန် →",
     profileTitle: "Profile",
     profileHint: "Birth time/city နှင့် mode ကို နောက်မှ ဤနေရာမှ ပြင်မည်။",
     logout: "ထွက်မည်",
@@ -125,9 +134,9 @@ export const strings: Record<UiLocale, Dict> = {
     luckyPending: "မကြာမီ",
     rulesPending: "ကံကောင်းအရောင်နှင့် ဂဏန်း စည်းမျဉ်းကို ဗေဒင်ဆရာ အတည်ပြုရန် ကျန်သေးသည်။",
     navCalculator: "တွက်ချက်",
-    navMarketplace: "ဈေးကွက်",
+    navMarketplace: "ဆရာများ",
     navProfile: "ပရိုဖိုင်",
-    marketplaceTitle: "ဗေဒင်ဆရာ ဈေးကွက်",
+    marketplaceTitle: "ဗေဒင်ဆရာများ",
     marketplaceSubtitle: "အတည်ပြုပြီးသော ဆရာများသာ — Chat / Book",
     categoryAll: "အားလုံး",
     categoryLove: "အချစ်",
@@ -156,9 +165,12 @@ export const strings: Record<UiLocale, Dict> = {
     openMarketplace: "ဗေဒင်ဆရာ ဈေးကွက် ဖွင့်ရန်",
   },
   en: {
-    greeting: (name) => `Hello ${name || "friend"}…`,
+    greeting: (name) => {
+      const real = name.trim();
+      return real ? `Hello ${real}…` : "Hello";
+    },
     nameLabel: "Name",
-    namePlaceholder: "Your name",
+    namePlaceholder: "Enter name",
     dobLabel: "Date of birth",
     day: "DD",
     month: "MM",
@@ -219,7 +231,10 @@ export const strings: Record<UiLocale, Dict> = {
     openMarketplace: "Open astrologer marketplace",
   },
   zh: {
-    greeting: (name) => `你好，${name || "朋友"}…`,
+    greeting: (name) => {
+      const real = name.trim();
+      return real ? `你好，${real}…` : "你好";
+    },
     nameLabel: "姓名",
     namePlaceholder: "输入姓名",
     dobLabel: "出生日期",

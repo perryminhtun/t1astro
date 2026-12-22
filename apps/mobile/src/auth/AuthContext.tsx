@@ -14,7 +14,14 @@ import {
   type ReactNode,
 } from "react";
 
+import { realDisplayName } from "./displayName";
 import { DEV_AUTH_FIXTURES, type DevFixtureId } from "./devFixtures";
+import {
+  loadUserProfile,
+  mergeSavedProfile,
+  profileFromSessionUser,
+  saveUserProfile,
+} from "./profileStorage";
 
 export type AuthSession = {
   user: AuthSessionUser;
@@ -69,11 +76,14 @@ function toSession(
   };
 }
 
-/** Default stub user returned by Google / Phone until real API exists. */
-function stubServerUser(displayName: string): AuthSessionUser {
+/** Stable stub identity until real Google / Phone auth exists. */
+function stubServerUser(
+  identityId: string,
+  extras?: Partial<AuthSessionUser>,
+): AuthSessionUser {
   return {
-    id: `stub-${Date.now()}`,
-    displayName,
+    id: identityId,
+    displayName: "",
     roles: ["user"],
     primaryRole: "user",
     onboardingComplete: false,
@@ -83,7 +93,16 @@ function stubServerUser(displayName: string): AuthSessionUser {
     dobYear: null,
     birthTime: null,
     birthCity: null,
+    ...extras,
   };
+}
+
+async function sessionWithSavedProfile(
+  user: AuthSessionUser,
+  authMethod: AuthSession["authMethod"],
+): Promise<AuthSession> {
+  const saved = await loadUserProfile(user.id);
+  return toSession(mergeSavedProfile(user, saved), authMethod);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -92,12 +111,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     // Placeholder: real flow exchanges Google token with API, then trusts
-    // server-verified roles[] / primaryRole only. Google name autofills.
-    setSession(toSession(stubServerUser("Google User"), "google"));
+    // server-verified roles[] / primaryRole only. Do not autofill a fake name.
+    setSession(
+      await sessionWithSavedProfile(
+        stubServerUser("identity:google"),
+        "google",
+      ),
+    );
   }, []);
 
-  const signInWithPhoneOtp = useCallback(async (_phoneE164: string) => {
-    setSession(toSession(stubServerUser("Phone User"), "phone"));
+  const signInWithPhoneOtp = useCallback(async (phoneE164: string) => {
+    const identityId = `identity:phone:${phoneE164 || "unknown"}`;
+    setSession(
+      await sessionWithSavedProfile(
+        stubServerUser(identityId, { phoneE164: phoneE164 || null }),
+        "phone",
+      ),
+    );
   }, []);
 
   const signInWithDevFixture = useCallback((id: DevFixtureId) => {
@@ -108,15 +138,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!fixture) {
       throw new Error(`Unknown fixture: ${id}`);
     }
-    setSession(toSession(fixture.user, "dev_fixture"));
+    void sessionWithSavedProfile(fixture.user, "dev_fixture").then(setSession);
   }, []);
 
   const updateProfile = useCallback((patch: ProfileUpdate) => {
     setSession((prev) => {
       if (!prev) return prev;
+      const nextUser = {
+        ...prev.user,
+        ...patch,
+        displayName:
+          patch.displayName !== undefined
+            ? realDisplayName(patch.displayName)
+            : realDisplayName(prev.user.displayName),
+      };
+      void saveUserProfile(prev.user.id, profileFromSessionUser(nextUser));
       return {
         ...prev,
-        user: { ...prev.user, ...patch },
+        user: nextUser,
       };
     });
   }, []);
