@@ -12,8 +12,8 @@ Source of truth: plan §5 / §14. Astro shares droplet `t1-api-sg` with T1 POS. 
 6. Add nginx `default_server`, edit `nginx.conf` / POS server blocks, or use certbot / `/etc/letsencrypt`.
 7. Touch root’s PM2 (`t1pos-api`). Astro uses **systemd** only (`t1-astro-*`).
 8. Reboot or trigger reboot (`reboot`, `shutdown`, `systemctl reboot`).
-9. Configure Cloudflare DNS / SSL / WAF from this repo’s M0 scripts (deferred; owner-operated later).
-10. Apply VPS changes without human review: **`--apply` is blocked in M0** and must never be run against the live VPS without an explicit later milestone + approval.
+9. Configure Cloudflare DNS / SSL / WAF from this repo’s scripts (owner-operated later).
+10. Apply VPS changes without human review. `--apply` stays refused unless the owner passes `--i-approve-owner-apply` **and** records a fresh snapshot (`--snapshot-id`, `--snapshot-recorded-at`). Scripts never SSH. Live writes also need `--on-shared-vps` on the droplet. This checkout must not run apply against any remote host.
 
 ## Allowlisted paths (when apply is eventually enabled)
 
@@ -36,13 +36,17 @@ Source of truth: plan §5 / §14. Astro shares droplet `t1-api-sg` with T1 POS. 
 
 No `postgresql.conf` / `ALTER SYSTEM` / extension that needs restart. Backups = `pg_dump -Fc t1_astro` only.
 
-## Scripts in this repo (M0)
+## Scripts in this repo
 
 | Script | Safe modes |
 |---|---|
-| `infra/scripts/setup-vps.sh --check` | Read-only / dry-run report |
+| `infra/scripts/setup-vps.sh --check` | Read-only / dry-run report + rendered nginx preview |
 | `infra/scripts/setup-vps.sh --dry-run` | Same as `--check` |
+| `infra/scripts/deploy.sh --check` | Local deploy plan |
+| `infra/scripts/rollback.sh --check` | Local rollback plan |
+| `infra/scripts/uninstall.sh --check` | Local kill-switch plan |
 | `infra/scripts/pos-isolation-checklist.sh` | Local checklist (no remote) |
-| `setup-vps.sh --apply` | **Refused in M0** — exits non-zero |
+| `infra/scripts/test-pos-isolation.sh` | Refusal tests for POS paths/commands and apply gates |
+| `* --apply` | Refused unless approval flag **and** fresh snapshot record; still never SSH; live `/` needs `--on-shared-vps` |
 
-Do **not** point these at the live VPS. Cloudflare and public URLs are deferred.
+Do **not** point these at the live VPS from CI or from an agent machine. Later apply order: [vps-deploy-runbook.md](vps-deploy-runbook.md).
