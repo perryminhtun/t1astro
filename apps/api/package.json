@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "pnpm --filter @t1astro/shared build && pnpm --filter @t1astro/astro-engine build && node --import tsx --test src/calculations.test.ts src/payments.test.ts"
+    "test": "pnpm --filter @t1astro/shared build && pnpm --filter @t1astro/astro-engine build && node --import tsx --test src/calculations.test.ts src/payments.test.ts src/payouts.test.ts"
   },
   "dependencies": {
     "@t1astro/astro-engine": "workspace:*",

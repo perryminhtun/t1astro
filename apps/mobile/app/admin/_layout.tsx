@@ -11,6 +11,10 @@ export default function AdminStackLayout() {
           name="astrologer-approvals"
           options={{ title: "Astrologer approvals" }}
         />
+        <Stack.Screen
+          name="weekly-payouts"
+          options={{ title: "Weekly Payout Queue" }}
+        />
         <Stack.Screen name="opex-entry" options={{ title: "Opex entry" }} />
         <Stack.Screen name="metrics" options={{ title: "Key metrics" }} />
       </Stack>

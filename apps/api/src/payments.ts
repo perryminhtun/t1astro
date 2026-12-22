@@ -221,6 +221,15 @@ export async function reviewAstrologerRegistration(
     reviewedAt: new Date().toISOString(),
   });
   if (!next) return fail(404, "not_found");
+  if (decision === "approved") {
+    await store.upsertAstrologerPayout({
+      astrologerId: next.userId,
+      displayName: next.displayName,
+      payoutMethod: next.payoutMethod,
+      payoutAccountName: next.payoutAccountName,
+      payoutAccountNumber: next.payoutAccountNumber,
+    });
+  }
   return { status: 200, body: adminRegistration(next) };
 }
 

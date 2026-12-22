@@ -167,6 +167,38 @@ export async function fetchAstrologerDashboard(
   seedReadings(bundle);
   const publicSlug =
     getApprovedPublicSlug(astrologerUserId) ?? bundle.profile.publicSlug;
+
+  let upcomingMondayPayout = bundle.upcomingMondayPayout;
+  let payouts = bundle.payouts;
+  try {
+    const { fetchAstrologerPayouts } = await import("@/services/payoutApi");
+    const view = await fetchAstrologerPayouts(astrologerUserId);
+    upcomingMondayPayout = view.upcomingMonday
+      ? {
+          status: "payout_pending",
+          weekStartDate: view.upcomingMonday.weekStartDate,
+          weekEndDate: view.upcomingMonday.weekEndDate,
+          netPayout90pctMmk: view.upcomingMonday.netPayout90pctMmk,
+          estimated: view.upcomingMonday.estimated,
+        }
+      : null;
+    if (view.history.length > 0) {
+      payouts = view.history.map((row) => ({
+        id: row.id,
+        periodKey: `${row.weekStartDate} – ${row.weekEndDate}`,
+        weekStartDate: row.weekStartDate,
+        weekEndDate: row.weekEndDate,
+        grossMmk: row.totalGrossMmk,
+        commissionMmk: row.commission10pctMmk,
+        netMmk: row.netPayout90pctMmk,
+        status: "paid_out",
+        transferRef: row.transferRef,
+      }));
+    }
+  } catch {
+    // Dashboard still loads fixture bookings if the payout API is unreachable.
+  }
+
   return {
     ...bundle,
     profile: {
@@ -174,6 +206,8 @@ export async function fetchAstrologerDashboard(
       publicSlug,
     },
     readings: Array.from(readingStore.values()),
+    payouts,
+    upcomingMondayPayout,
   };
 }
 
