@@ -6,7 +6,7 @@ Monorepo for the T1 Astro (ဗေဒင်) mobile app and API. Cloudflare DNS, 
 
 ```
 apps/mobile     Expo (expo-router) stub
-apps/web        Vite React SPA stub (landing + admin later)
+apps/web        Vite React landing page (Burmese first, English available)
 apps/api        Fastify + TypeScript stub (loopback :4010)
 packages/*      shared, i18n, db, astro-engine, astro-rules, astro-content, finance-config, config
 infra/          env example, nginx/systemd templates, POS-safe scripts
@@ -63,12 +63,17 @@ pnpm dev:api
 # GET http://127.0.0.1:4010/healthz
 ```
 
-### Web stub
+### Web landing
 
 ```bash
 pnpm dev:web
 # http://127.0.0.1:5173
+
+pnpm --filter @t1astro/web build
+# static files: apps/web/dist
 ```
+
+The public site is a landing page only. It does not include a user calculator or a web login. Users should use the T1 Astro mobile app. Support: `support@t1system.uk`.
 
 ### Mobile (role-based navigation)
 
