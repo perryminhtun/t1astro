@@ -7,18 +7,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/AuthContext";
 import { DEV_AUTH_FIXTURES } from "@/auth/devFixtures";
-import {
-  normalizeMyanmarPhone,
-  phoneForOtpSubmit,
-  sanitizePhoneDraft,
-} from "@/auth/phoneNormalize";
 import { LocaleSwitch } from "@/components/LocaleSwitch";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useLoginCopy } from "@/i18n/loginStrings";
@@ -28,14 +23,13 @@ import { useClientSurface } from "@/navigation/useClientSurface";
 import { colors } from "@/theme/colors";
 
 /**
- * Login: Google + Phone OTP only.
+ * Login: Google Sign-In only.
  * DEV fixture list is behind `__DEV__` — never a production role picker.
  */
 export default function LoginScreen() {
   const {
     session,
     signInWithGoogle,
-    signInWithPhoneOtp,
     signInWithDevFixture,
     astrologerRegisterIntent,
     requestAstrologerRegister,
@@ -43,10 +37,10 @@ export default function LoginScreen() {
   } = useAuth();
   const surface = useClientSurface();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const { locale } = useLocale();
   const copy = useLoginCopy(locale);
   const pay = useSubscriptionCopy(locale);
-  const [phone, setPhone] = useState("+959");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -82,87 +76,59 @@ export default function LoginScreen() {
     }
   }
 
-  async function onPhone() {
-    const e164 = phoneForOtpSubmit(phone);
-    setPhone(normalizeMyanmarPhone(phone) || "+959");
-    setBusy(true);
-    try {
-      await signInWithPhoneOtp(e164);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <ScrollView
+      style={styles.scroll}
       contentContainerStyle={[
         styles.root,
-        { paddingTop: Math.max(insets.top, 12) + 8 },
+        {
+          minHeight: windowHeight,
+          paddingTop: Math.max(insets.top, 12) + 8,
+          paddingBottom: Math.max(insets.bottom, 16) + 16,
+        },
       ]}
       keyboardShouldPersistTaps="handled"
     >
       <StatusBar style="dark" />
       <View style={styles.topBar}>
-        <View style={styles.topBarSpacer} />
         <LocaleSwitch />
       </View>
 
-      <View style={styles.logoWrap}>
-        <Image
-          accessibilityLabel="T1 ASTRO ASTROLOGY"
-          source={require("../assets/t1-astro-logo.png")}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+      <View style={styles.main}>
+        <View style={styles.header}>
+          <View style={styles.logoWrap}>
+            <Image
+              accessibilityLabel="T1 ASTRO ASTROLOGY"
+              source={require("../assets/t1-astro-logo.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+          <Text style={styles.title}>{copy.title}</Text>
+          <Text style={styles.body}>{copy.helper}</Text>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={onGoogle}
+          style={[styles.primaryBtn, busy && styles.disabled]}
+        >
+          <Text style={styles.primaryBtnText}>{copy.continueGoogle}</Text>
+        </Pressable>
+
+        {astrologerRegisterIntent ? (
+          <Text style={styles.hint}>{pay.registerSignInHint}</Text>
+        ) : null}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={requestAstrologerRegister}
+          style={styles.registerBtn}
+        >
+          <Text style={styles.registerBtnText}>{copy.registerAsAstrologer}</Text>
+        </Pressable>
       </View>
-
-      <Text style={styles.title}>{copy.title}</Text>
-      <Text style={styles.body}>{copy.helper}</Text>
-
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={onGoogle}
-        style={[styles.primaryBtn, busy && styles.disabled]}
-      >
-        <Text style={styles.primaryBtnText}>{copy.continueGoogle}</Text>
-      </Pressable>
-
-      <Text style={styles.label}>{copy.phoneLabel}</Text>
-      <TextInput
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="phone-pad"
-        onBlur={() => {
-          const next = normalizeMyanmarPhone(phone);
-          if (next) setPhone(next);
-        }}
-        onChangeText={(value) => setPhone(sanitizePhoneDraft(value))}
-        placeholder={copy.phonePlaceholder}
-        placeholderTextColor={colors.muted}
-        style={styles.input}
-        value={phone}
-      />
-      <Text style={styles.hint}>{copy.phoneHint}</Text>
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={onPhone}
-        style={[styles.secondaryBtn, busy && styles.disabled]}
-      >
-        <Text style={styles.secondaryBtnText}>{copy.sendOtp}</Text>
-      </Pressable>
-
-      {astrologerRegisterIntent ? (
-        <Text style={styles.hint}>{pay.registerSignInHint}</Text>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        onPress={requestAstrologerRegister}
-        style={styles.registerBtn}
-      >
-        <Text style={styles.registerBtnText}>{pay.registerAsAstrologer}</Text>
-      </Pressable>
 
       <View style={styles.legalRow}>
         <Link href={"/legal/terms" as Href} asChild>
@@ -202,12 +168,14 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+    backgroundColor: colors.canvas,
+  },
   root: {
     flexGrow: 1,
     paddingHorizontal: 24,
-    paddingBottom: 32,
     backgroundColor: colors.canvas,
-    gap: 8,
   },
   topBar: {
     flexDirection: "row",
@@ -215,13 +183,24 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     minHeight: 28,
   },
-  topBarSpacer: {
-    flex: 1,
+  main: {
+    flexGrow: 1,
+    justifyContent: "center",
+    alignItems: "stretch",
+    paddingVertical: 28,
+    gap: 16,
+  },
+  header: {
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 8,
   },
   logoWrap: {
+    width: 140,
+    height: 140,
     alignItems: "center",
-    marginTop: 4,
-    marginBottom: 4,
+    justifyContent: "center",
+    overflow: "hidden",
   },
   logo: {
     width: 140,
@@ -238,14 +217,13 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.muted,
     textAlign: "center",
-    marginBottom: 4,
   },
   primaryBtn: {
     backgroundColor: colors.brand,
-    paddingVertical: 14,
+    height: 48,
     paddingHorizontal: 16,
     borderRadius: 10,
-    marginTop: 4,
+    justifyContent: "center",
   },
   primaryBtnText: {
     color: "#fff",
@@ -253,53 +231,25 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: "center",
   },
-  secondaryBtn: {
-    backgroundColor: colors.ink,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-  },
-  secondaryBtnText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 16,
-    textAlign: "center",
-  },
-  label: {
-    marginTop: 10,
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.muted,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#c9d0d8",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 16,
-    backgroundColor: "#fff",
-    color: colors.ink,
-  },
   hint: {
     fontSize: 12,
     lineHeight: 16,
     color: colors.muted,
-    marginTop: -2,
+    textAlign: "center",
   },
   registerBtn: {
-    marginTop: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    height: 48,
+    paddingHorizontal: 16,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.gold,
     backgroundColor: colors.navy,
+    justifyContent: "center",
   },
   registerBtnText: {
     color: colors.gold,
     fontWeight: "700",
-    fontSize: 14,
+    fontSize: 16,
     lineHeight: 20,
     textAlign: "center",
   },
@@ -309,7 +259,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexWrap: "wrap",
     gap: 8,
-    marginTop: 8,
+    paddingTop: 8,
+    paddingBottom: 4,
   },
   legalLink: {
     fontSize: 12,
