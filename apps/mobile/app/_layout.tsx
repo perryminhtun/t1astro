@@ -19,6 +19,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="login" />
+          <Stack.Screen name="use-mobile-app" />
           <Stack.Screen name="user" />
           <Stack.Screen name="astrologer" />
           <Stack.Screen name="investor" />
