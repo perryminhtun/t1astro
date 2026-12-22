@@ -1,7 +1,114 @@
 {
   "version": "lucky.v1",
-  "status": "stub",
+  "status": "draft - pending astrologer sign-off",
   "signOffRequired": true,
-  "notes": "Rule table values land after astrologer sign-off. Do not invent numbers here.",
-  "weekdays": []
+  "source": "user-supplied starting values",
+  "selection": {
+    "number": {
+      "method": "age_parity",
+      "evenIndex": 0,
+      "oddIndex": 1
+    }
+  },
+  "days": {
+    "sun": {
+      "dow": 0,
+      "enabled": true,
+      "name": { "my": "တနင်္ဂနွေ", "zh": "星期日", "en": "Sunday" },
+      "color": {
+        "hex": "#DC2626",
+        "name": {
+          "my": { "primary": "အနီရောင်", "alt": "လိမ္မော်ရောင်" },
+          "zh": { "primary": "红色", "alt": "橙红色" },
+          "en": { "primary": "Red", "alt": "Orange" }
+        }
+      },
+      "numbers": [1, 6]
+    },
+    "mon": {
+      "dow": 1,
+      "enabled": true,
+      "name": { "my": "တနင်္လာ", "zh": "星期一", "en": "Monday" },
+      "color": {
+        "hex": "#F3F4F6",
+        "name": {
+          "my": { "primary": "အဖြူရောင်", "alt": "ခရင်မ်ရောင်" },
+          "zh": { "primary": "白色", "alt": "米白色" },
+          "en": { "primary": "White", "alt": "Cream" }
+        }
+      },
+      "numbers": [2, 7]
+    },
+    "tue": {
+      "dow": 2,
+      "enabled": true,
+      "name": { "my": "အင်္ဂါ", "zh": "星期二", "en": "Tuesday" },
+      "color": {
+        "hex": "#E11D48",
+        "name": {
+          "my": { "primary": "ပန်းရောင်", "alt": "အနီဖျော့" },
+          "zh": { "primary": "粉红色", "alt": "浅红色" },
+          "en": { "primary": "Pink", "alt": "Light red" }
+        }
+      },
+      "numbers": [3, 8]
+    },
+    "wed": {
+      "dow": 3,
+      "enabled": true,
+      "defaultVariant": "wed_am",
+      "name": { "my": "ဗုဒ္ဓဟူး", "zh": "星期三", "en": "Wednesday" },
+      "color": {
+        "hex": "#16A34A",
+        "name": {
+          "my": { "primary": "အစိမ်းရောင်" },
+          "zh": { "primary": "绿色" },
+          "en": { "primary": "Green" }
+        }
+      },
+      "numbers": [4, 5]
+    },
+    "thu": {
+      "dow": 4,
+      "enabled": true,
+      "name": { "my": "ကြာသပတေး", "zh": "星期四", "en": "Thursday" },
+      "color": {
+        "hex": "#EAB308",
+        "name": {
+          "my": { "primary": "အဝါရောင်", "alt": "ရွှေရောင်" },
+          "zh": { "primary": "黄色", "alt": "金色" },
+          "en": { "primary": "Yellow", "alt": "Gold" }
+        }
+      },
+      "numbers": [5, 1]
+    },
+    "fri": {
+      "dow": 5,
+      "enabled": true,
+      "name": { "my": "သောကြာ", "zh": "星期五", "en": "Friday" },
+      "color": {
+        "hex": "#0284C7",
+        "name": {
+          "my": { "primary": "ပြာဖျော့ (ကောင်းကင်ပြာ)" },
+          "zh": { "primary": "浅蓝色" },
+          "en": { "primary": "Light blue" }
+        }
+      },
+      "numbers": [6, 3]
+    },
+    "sat": {
+      "dow": 6,
+      "enabled": true,
+      "name": { "my": "စနေ", "zh": "星期六", "en": "Saturday" },
+      "color": {
+        "hex": "#1E3A8A",
+        "name": {
+          "my": { "primary": "အပြာရင့်", "alt": "မီးခိုးရင့်" },
+          "zh": { "primary": "深蓝色", "alt": "深灰色" },
+          "en": { "primary": "Dark blue", "alt": "Dark gray" }
+        }
+      },
+      "numbers": [7, 4]
+    }
+  }
 }

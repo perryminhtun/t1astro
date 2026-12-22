@@ -163,6 +163,31 @@ export const transactions = pgTable(
 );
 
 /**
+ * Cached Phase 1 readings. Text keeps `{name}` (and optional lucky placeholders).
+ * Fallback templates are not stored here.
+ */
+export const cachedReadings = pgTable(
+  "cached_readings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cacheKey: varchar("cache_key", { length: 120 }).notNull().unique(),
+    language: varchar("language", { length: 16 }).notNull(),
+    dayOfWeek: integer("day_of_week").notNull(),
+    age: integer("age").notNull(),
+    periodKey: varchar("period_key", { length: 16 }).notNull(),
+    readingText: text("reading_text").notNull(),
+    aiModel: varchar("ai_model", { length: 80 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "cached_readings_day_of_week_check",
+      sql`${t.dayOfWeek} between 0 and 6`,
+    ),
+  ],
+);
+
+/**
  * 1:1 astrologer ↔ client chat. Translation columns store the astrologer's
  * original utterance plus the optional target-language preview that was sent.
  */

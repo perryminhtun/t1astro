@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "pnpm -r --if-present run build",
-    "typecheck": "pnpm --filter @t1astro/shared --filter @t1astro/db --filter @t1astro/astro-engine --filter @t1astro/i18n run build && pnpm -r --if-present run typecheck",
+    "typecheck": "pnpm --filter @t1astro/shared --filter @t1astro/db --filter @t1astro/astro-rules --filter @t1astro/astro-content --filter @t1astro/astro-engine --filter @t1astro/i18n run build && pnpm -r --if-present run typecheck",
     "lint": "pnpm -r --if-present run lint",
     "dev:api": "pnpm --filter @t1astro/api dev",
     "dev:web": "pnpm --filter @t1astro/web dev",

@@ -1,0 +1,15 @@
+{
+  "version": "fallback.v1",
+  "language": "zh",
+  "signOffRequired": true,
+  "source": "existing calculator readingStub strings; expert weekday templates were not in the repo",
+  "weekdays": {
+    "0": "{name} 的专属解读将根据星期与出生信息显示在此处。",
+    "1": "{name} 的专属解读将根据星期与出生信息显示在此处。",
+    "2": "{name} 的专属解读将根据星期与出生信息显示在此处。",
+    "3": "{name} 的专属解读将根据星期与出生信息显示在此处。",
+    "4": "{name} 的专属解读将根据星期与出生信息显示在此处。",
+    "5": "{name} 的专属解读将根据星期与出生信息显示在此处。",
+    "6": "{name} 的专属解读将根据星期与出生信息显示在此处。"
+  }
+}
