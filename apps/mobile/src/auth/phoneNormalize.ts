@@ -65,3 +65,8 @@ export function phoneForOtpSubmit(raw: string): string {
   }
   return "+959000000000";
 }
+
+/** Myanmar mobile in E.164: +959 plus 7–10 subscriber digits. */
+export function isValidMyanmarMobile(raw: string): boolean {
+  return /^\+959\d{7,10}$/.test(normalizeMyanmarPhone(raw));
+}

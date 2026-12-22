@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  isValidMyanmarMobile,
   normalizeMyanmarPhone,
   phoneForOtpSubmit,
   sanitizePhoneDraft,
@@ -30,4 +31,12 @@ test("OTP submit falls back only when the field is empty or prefix-only", () => 
   assert.equal(phoneForOtpSubmit(""), "+959000000000");
   assert.equal(phoneForOtpSubmit("+959"), "+959000000000");
   assert.equal(phoneForOtpSubmit("09123456789"), "+959123456789");
+});
+
+test("Myanmar mobile validation accepts E.164 and local forms", () => {
+  assert.equal(isValidMyanmarMobile("+959791112802"), true);
+  assert.equal(isValidMyanmarMobile("09791112802"), true);
+  assert.equal(isValidMyanmarMobile(""), false);
+  assert.equal(isValidMyanmarMobile("+959"), false);
+  assert.equal(isValidMyanmarMobile("123"), false);
 });
