@@ -68,6 +68,11 @@ export type AstrologerPayoutDetails = {
 export type AstrologerOwnProfile = {
   userId: string;
   displayName: string;
+  /**
+   * Unique public handle. Present only after approval.
+   * Used for https://astro.t1system.uk/a/{public_slug}?src=qr
+   */
+  publicSlug: string | null;
   phoneE164: string | null;
   email: string | null;
   cityRegion: string | null;

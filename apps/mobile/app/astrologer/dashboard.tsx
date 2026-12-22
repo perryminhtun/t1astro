@@ -26,6 +26,7 @@ import {
   type AstrologerTabId,
 } from "@/components/astrologer/AstrologerTabBar";
 import { ClientDetailModal } from "@/components/astrologer/ClientDetailModal";
+import { QrShareSection } from "@/components/astrologer/QrShareSection";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useAstrologerCopy } from "@/i18n/astrologerStrings";
 import { formatMmk } from "@/marketplace/formatMmk";
@@ -345,7 +346,12 @@ export default function AstrologerDashboardScreen() {
           ) : null}
 
           {tab === "earnings" ? (
-            <EarningsTab data={load.data} a={a} locale={locale} />
+            <EarningsTab
+              data={load.data}
+              a={a}
+              locale={locale}
+              status={session?.user.astrologerStatus}
+            />
           ) : null}
         </ScrollView>
       ) : null}
@@ -456,10 +462,12 @@ function EarningsTab({
   data,
   a,
   locale,
+  status,
 }: {
   data: AstrologerDashboardBundle;
   a: ReturnType<typeof useAstrologerCopy>;
   locale: "my" | "en" | "zh";
+  status: string | null | undefined;
 }) {
   const p = data.profile;
   const commissionPct = p.commissionBp / 100;
@@ -504,6 +512,13 @@ function EarningsTab({
           value={`${a.capacityValue(p.currentActive, p.capacityLimit)} · ${p.availabilityNote}`}
         />
       </AstroSectionCard>
+      <QrShareSection
+        status={status}
+        displayName={p.displayName}
+        publicSlug={p.publicSlug}
+        verified={p.verificationLabel === "verified"}
+        locale={locale}
+      />
       <Text style={styles.note}>{a.monetizationNote}</Text>
     </View>
   );

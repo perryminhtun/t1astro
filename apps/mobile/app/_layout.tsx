@@ -20,6 +20,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="login" />
           <Stack.Screen name="use-mobile-app" />
+          <Stack.Screen name="a/[publicSlug]" />
           <Stack.Screen name="user" />
           <Stack.Screen name="astrologer" />
           <Stack.Screen name="investor" />

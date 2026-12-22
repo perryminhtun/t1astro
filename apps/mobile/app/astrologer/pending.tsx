@@ -28,7 +28,7 @@ export default function AstrologerPendingScreen() {
 
   return (
     <AstroScreenChrome title={a.pendingTitle} subtitle={a.pendingSubtitle}>
-      <View style={styles.stack}>
+      <View style={styles.stack} testID="pending-no-qr">
         <AstroSectionCard title={a.pendingVerification}>
           <Text style={styles.value}>{a.pendingVerificationDone}</Text>
         </AstroSectionCard>

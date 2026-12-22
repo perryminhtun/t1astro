@@ -29,6 +29,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-001",
     name: "Saya Min Htet",
+    publicSlug: "saya-min-htet",
     verified: true,
     specialties: ["love", "family", "remedies"],
     experienceYears: 18,
@@ -48,6 +49,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-002",
     name: "Daw Khin Su",
+    publicSlug: "daw-khin-su",
     verified: true,
     specialties: ["career", "education"],
     experienceYears: 12,
@@ -62,6 +64,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-003",
     name: "U Aung Kyaw",
+    publicSlug: "u-aung-kyaw",
     verified: true,
     specialties: ["remedies", "health", "family"],
     experienceYears: 22,
@@ -76,6 +79,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-004",
     name: "Ma Thandar Oo",
+    publicSlug: "ma-thandar-oo",
     verified: true,
     specialties: ["love", "career"],
     experienceYears: 8,
@@ -90,6 +94,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-005",
     name: "Saya Win Naing",
+    publicSlug: "saya-win-naing",
     verified: true,
     specialties: ["education", "career", "health"],
     experienceYears: 15,
@@ -104,6 +109,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-006",
     name: "Daw Aye Aye Moe",
+    publicSlug: "daw-aye-aye-moe",
     verified: true,
     specialties: ["love", "remedies"],
     experienceYears: 10,
@@ -119,6 +125,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-expired",
     name: "Saya Expired",
+    publicSlug: "saya-expired",
     verified: true,
     specialties: ["love"],
     experienceYears: 5,
@@ -134,6 +141,7 @@ const MARKETPLACE_STORE: MarketplaceRow[] = [
   {
     id: "ast-pending",
     name: "Saya Pending Dir",
+    publicSlug: null,
     verified: false,
     specialties: ["career"],
     experienceYears: 3,
@@ -181,6 +189,26 @@ export function listMarketplaceAstrologers(
   });
   assertNoPayoutLeak(rows);
   return rows;
+}
+
+/** Every assigned public slug, including non-listable rows. */
+export function listReservedPublicSlugs(): string[] {
+  return MARKETPLACE_STORE.map((row) => row.publicSlug).filter(
+    (slug): slug is string => Boolean(slug),
+  );
+}
+
+/** Directory-eligible row by public slug, or null. */
+export function findMarketplaceAstrologerBySlug(
+  publicSlug: string,
+  now: Date = new Date(),
+): MarketplaceAstrologer | null {
+  const slug = publicSlug.trim().toLowerCase();
+  if (!slug) return null;
+  return (
+    listMarketplaceAstrologers(now).find((row) => row.publicSlug === slug) ??
+    null
+  );
 }
 
 export function filterAstrologers(
