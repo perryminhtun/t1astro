@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { recordPublicProfileVisit } from "@/astrologer/profileVisit";
 import { useAuth } from "@/auth/AuthContext";
 import { useLocale } from "@/i18n/LocaleContext";
-import { UI_LOCALES } from "@/i18n/strings";
+import { localeSwitchLabel, UI_LOCALES } from "@/i18n/strings";
 import { useAstrologerCopy } from "@/i18n/astrologerStrings";
 import { formatMmk } from "@/marketplace/formatMmk";
 import { homeHrefForRole } from "@/navigation/roleHome";
@@ -79,7 +79,7 @@ export default function PublicAstrologerProfileScreen() {
                   locale === code && styles.langTextActive,
                 ]}
               >
-                {code}
+                {localeSwitchLabel(code)}
               </Text>
             </Pressable>
           ))}

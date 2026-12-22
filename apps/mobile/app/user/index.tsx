@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/AuthContext";
+import { realDisplayName } from "@/auth/displayName";
 import {
   calculatePhase1Stub,
   checkDob,
@@ -22,7 +23,12 @@ import {
   usePhase2BottomNavInset,
 } from "@/components/Phase2BottomNav";
 import { useLocale } from "@/i18n/LocaleContext";
-import { UI_LOCALES, weekdayName, type UiLocale } from "@/i18n/strings";
+import {
+  localeSwitchLabel,
+  UI_LOCALES,
+  weekdayName,
+  type UiLocale,
+} from "@/i18n/strings";
 import { colors } from "@/theme/colors";
 
 /**
@@ -37,7 +43,7 @@ export default function UserCalculatorHomeScreen() {
   const { locale, setLocale, t } = useLocale();
   const user = session?.user;
 
-  const [name, setName] = useState(user?.displayName ?? "");
+  const [name, setName] = useState(realDisplayName(user?.displayName));
   const [day, setDay] = useState(
     user?.dobDay != null ? String(user.dobDay).padStart(2, "0") : "",
   );
@@ -49,13 +55,16 @@ export default function UserCalculatorHomeScreen() {
   );
   const [birthTime, setBirthTime] = useState(user?.birthTime ?? "");
   const [birthCity, setBirthCity] = useState(user?.birthCity ?? "");
-  const [birthOpen, setBirthOpen] = useState(false);
+  const [birthOpen, setBirthOpen] = useState(
+    Boolean(user?.birthTime || user?.birthCity),
+  );
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Phase1CalcResult | null>(null);
   const [readingText, setReadingText] = useState<string | null>(null);
   const [sharedFlash, setSharedFlash] = useState(false);
 
-  const greetingName = name.trim() || user?.displayName || "";
+  const greetingName =
+    realDisplayName(name) || realDisplayName(user?.displayName);
 
   const dobParts = useMemo(
     () => ({
@@ -153,7 +162,7 @@ export default function UserCalculatorHomeScreen() {
                     locale === code && styles.langTextActive,
                   ]}
                 >
-                  {code}
+                  {localeSwitchLabel(code)}
                 </Text>
               </Pressable>
             ))}

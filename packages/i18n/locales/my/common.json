@@ -2,7 +2,7 @@
   "appName": "T1 Astro",
   "tagline": "Stub — နောက်မှ စာသားအပြည့်",
   "marketplace": {
-    "title": "ဗေဒင်ဆရာ ဈေးကွက်",
+    "title": "ဗေဒင်ဆရာများ",
     "subtitle": "အတည်ပြုပြီးသော ဆရာများသာ — Chat / Book",
     "categories": {
       "all": "အားလုံး",
@@ -22,7 +22,7 @@
   },
   "nav": {
     "calculator": "တွက်ချက်",
-    "marketplace": "ဈေးကွက်",
+    "marketplace": "ဆရာများ",
     "profile": "ပရိုဖိုင်"
   }
 }

@@ -16,8 +16,9 @@ import {
   usePhase2BottomNavInset,
 } from "@/components/Phase2BottomNav";
 import { useAuth } from "@/auth/AuthContext";
+import { realDisplayName } from "@/auth/displayName";
 import { useLocale } from "@/i18n/LocaleContext";
-import { UI_LOCALES } from "@/i18n/strings";
+import { localeSwitchLabel, UI_LOCALES } from "@/i18n/strings";
 import {
   filterAstrologers,
   listMarketplaceAstrologers,
@@ -44,7 +45,7 @@ export default function MarketplaceDirectoryScreen() {
     return filterAstrologers(listed, category);
   }, [category]);
 
-  const greetingName = session?.user.displayName?.trim() || "";
+  const greetingName = realDisplayName(session?.user.displayName);
 
   function flash(message: string) {
     setToast(message);
@@ -80,7 +81,7 @@ export default function MarketplaceDirectoryScreen() {
                   locale === code && styles.langTextActive,
                 ]}
               >
-                {code}
+                {localeSwitchLabel(code)}
               </Text>
             </Pressable>
           ))}

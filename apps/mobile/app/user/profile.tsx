@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/AuthContext";
+import { realDisplayName } from "@/auth/displayName";
 import {
   Phase2BottomNav,
   usePhase2BottomNavInset,
@@ -25,7 +26,7 @@ export default function ProfileScreen() {
         <Text style={styles.title}>{t.profileTitle}</Text>
         <Text style={styles.hint}>{t.profileHint}</Text>
         <Text style={styles.meta}>
-          {user?.displayName}
+          {realDisplayName(user?.displayName)}
           {user?.dobDay != null
             ? ` · ${String(user.dobDay).padStart(2, "0")}/${String(user.dobMonth).padStart(2, "0")}/${user.dobYear}`
             : ""}

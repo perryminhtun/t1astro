@@ -1,14 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useLocale } from "@/i18n/LocaleContext";
-import { UI_LOCALES } from "@/i18n/strings";
+import { localeSwitchLabel, UI_LOCALES } from "@/i18n/strings";
 import { colors } from "@/theme/colors";
 
 type Props = {
   tone?: "onLight" | "onDark";
 };
 
-/** Same MY / EN / ZH control other screens use. */
+/** Same MY / EN / 中文 control other screens use. */
 export function LocaleSwitch({ tone = "onLight" }: Props) {
   const { locale, setLocale } = useLocale();
   const onDark = tone === "onDark";
@@ -36,7 +36,7 @@ export function LocaleSwitch({ tone = "onLight" }: Props) {
                 active && (onDark ? styles.langTextActiveOnDark : styles.langTextActiveOnLight),
               ]}
             >
-              {code}
+              {localeSwitchLabel(code)}
             </Text>
           </Pressable>
         );

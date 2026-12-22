@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/AuthContext";
 import { useLocale } from "@/i18n/LocaleContext";
-import { UI_LOCALES } from "@/i18n/strings";
+import { localeSwitchLabel, UI_LOCALES } from "@/i18n/strings";
 import { useAstrologerCopy } from "@/i18n/astrologerStrings";
 import { colors } from "@/theme/colors";
 
@@ -58,7 +58,7 @@ export function AstroScreenChrome({
                   locale === code && styles.langTextActive,
                 ]}
               >
-                {code}
+                {localeSwitchLabel(code)}
               </Text>
             </Pressable>
           ))}
