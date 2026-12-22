@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
 
@@ -26,11 +26,7 @@ const ORDER: AstrologerTabId[] = [
 export function AstrologerTabBar({ active, labels, onChange }: Props) {
   return (
     <View style={styles.wrap}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator
-        contentContainerStyle={styles.row}
-      >
+      <View style={styles.row}>
         {ORDER.map((id) => {
           const selected = id === active;
           return (
@@ -47,7 +43,7 @@ export function AstrologerTabBar({ active, labels, onChange }: Props) {
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -59,8 +55,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     paddingHorizontal: 12,
-    paddingRight: 28,
     paddingVertical: 10,
     gap: 8,
     alignItems: "center",
@@ -70,6 +67,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 18,
     backgroundColor: "#EEF1F6",
+    flexShrink: 0,
+    maxWidth: "100%",
   },
   chipActive: {
     backgroundColor: colors.navy,
