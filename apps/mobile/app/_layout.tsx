@@ -1,8 +1,10 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 
 import { AuthProvider } from "@/auth/AuthContext";
 import { LocaleProvider } from "@/i18n/LocaleContext";
+import { pingApiHealth } from "@/services/apiHealth";
 
 /**
  * Root navigator: AuthProvider + stack groups per role.
@@ -12,6 +14,12 @@ import { LocaleProvider } from "@/i18n/LocaleContext";
  * Auth = Google + Phone OTP only (stubs); no production role picker.
  */
 export default function RootLayout() {
+  useEffect(() => {
+    void pingApiHealth().catch(() => {
+      // Launch continues if the API is unreachable; screens stay on local stubs.
+    });
+  }, []);
+
   return (
     <AuthProvider>
       <LocaleProvider>
