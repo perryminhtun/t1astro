@@ -1,6 +1,6 @@
 {
   "name": "@t1astro/mobile",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -18,10 +18,12 @@
     "@t1astro/astro-engine": "workspace:*",
     "@t1astro/shared": "workspace:*",
     "expo": "~54.0.0",
+    "expo-build-properties": "~1.0.10",
     "expo-constants": "~18.0.14",
     "expo-linking": "~8.0.12",
     "expo-modules-core": "^3.0.30",
     "expo-router": "~6.0.24",
+    "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",
     "qrcode": "^1.5.4",
     "react": "19.1.0",

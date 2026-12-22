@@ -31,11 +31,13 @@ coverage/
 
 # Native
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
 *.mobileprovision
 *.orig.*
+credentials.json
 android/
 ios/
 
