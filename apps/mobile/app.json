@@ -10,6 +10,13 @@
     "plugins": ["expo-router"],
     "experiments": {
       "typedRoutes": true
+    },
+    "android": {
+      "package": "uk.t1system.t1astro",
+      "versionCode": 1
+    },
+    "extra": {
+      "apiUrl": "https://api-astro.t1system.uk"
     }
   }
 }
