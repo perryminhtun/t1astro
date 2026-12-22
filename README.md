@@ -81,6 +81,8 @@ The public site is a landing page only. It does not include a user calculator or
 pnpm --filter @t1astro/mobile start
 ```
 
+Android package `uk.t1system.t1astro`, starting version `1.0.0` (`versionCode` 1). Play Store upload-key setup lives outside the repo; see [docs/android-play-release.md](docs/android-play-release.md).
+
 - Auth stubs: **Google** + **Phone OTP** only (no production role picker).
 - After login, root redirects into a **role stack** from server-verified `roles[]` /
   `primaryRole`. Multi-role primary pick = **admin > investor > astrologer > user**
