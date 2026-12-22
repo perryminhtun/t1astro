@@ -1,0 +1,7 @@
+{
+  "version": "age.v1",
+  "method": "western_completed_years",
+  "timezone": "Asia/Yangon",
+  "minYear": 1900,
+  "leapDayConvention": "march_1_in_non_leap_year"
+}

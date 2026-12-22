@@ -4,11 +4,27 @@
   "private": true,
   "type": "module",
   "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
     "./lucky.v1.json": "./lucky.v1.json",
+    "./age.v1.json": "./age.v1.json",
     "./package.json": "./package.json"
   },
   "files": [
+    "dist",
     "*.json",
     "CHANGELOG.md"
-  ]
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "@t1astro/config": "workspace:*"
+  }
 }

@@ -13,8 +13,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/auth/AuthContext";
 import {
   calculatePhase1Stub,
+  checkDob,
   type Phase1CalcResult,
 } from "@/calc/phase1Stub";
+import { loadCalculatorReading, localFallbackReading } from "@/calc/reading";
 import {
   Phase2BottomNav,
   usePhase2BottomNavInset,
@@ -50,6 +52,7 @@ export default function UserCalculatorHomeScreen() {
   const [birthOpen, setBirthOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Phase1CalcResult | null>(null);
+  const [readingText, setReadingText] = useState<string | null>(null);
   const [sharedFlash, setSharedFlash] = useState(false);
 
   const greetingName = name.trim() || user?.displayName || "";
@@ -63,14 +66,27 @@ export default function UserCalculatorHomeScreen() {
     [day, month, year],
   );
 
-  function onCalculate() {
+  async function onCalculate() {
     setSharedFlash(false);
+    setReadingText(null);
     if (!name.trim()) {
       setError(t.validationName);
       setResult(null);
       return;
     }
-    const calc = calculatePhase1Stub(dobParts);
+    const dobCheck = checkDob(dobParts);
+    if (!dobCheck.ok) {
+      setError(
+        dobCheck.reason === "impossible"
+          ? t.validationDobImpossible
+          : dobCheck.reason === "future"
+            ? t.validationDobFuture
+            : t.validationDob,
+      );
+      setResult(null);
+      return;
+    }
+    const calc = calculatePhase1Stub(dobCheck.dob, locale as UiLocale);
     if (!calc) {
       setError(t.validationDob);
       setResult(null);
@@ -87,6 +103,28 @@ export default function UserCalculatorHomeScreen() {
       onboardingComplete: true,
     });
     setResult(calc);
+    setReadingText(
+      localFallbackReading({
+        lang: locale as UiLocale,
+        dayOfWeek: calc.weekdayIndex,
+        name: name.trim(),
+        luckyColor: calc.luckyColorName,
+        luckyNumber: calc.luckyNumber,
+      }).text,
+    );
+    const reading = await loadCalculatorReading({
+      lang: locale as UiLocale,
+      dayOfWeek: calc.weekdayIndex,
+      age: calc.age,
+      periodKey: calc.periodKey,
+      name: name.trim(),
+      luckyColor: calc.luckyColorName,
+      luckyNumber: calc.luckyNumber,
+      birthDay: dobCheck.dob.day,
+      birthMonth: dobCheck.dob.month,
+      birthYear: dobCheck.dob.year,
+    });
+    setReadingText(reading.text);
   }
 
   function onShareStub() {
@@ -232,27 +270,26 @@ export default function UserCalculatorHomeScreen() {
                 <View
                   style={[
                     styles.swatch,
-                    {
-                      backgroundColor: result.luckyColorHex ?? colors.border,
-                    },
+                    { backgroundColor: result.luckyColorHex },
                   ]}
                 />
                 <Text style={styles.resultValue}>
-                  {result.luckyColorName ?? t.luckyPending}
+                  {result.luckyColorAlt
+                    ? `${result.luckyColorName} / ${result.luckyColorAlt}`
+                    : result.luckyColorName}
                 </Text>
               </View>
             </View>
             <ResultRow
               label={t.luckyNumber}
-              value={
-                result.luckyNumber != null
-                  ? String(result.luckyNumber)
-                  : t.luckyPending
-              }
+              value={String(result.luckyNumber)}
             />
+            {result.signOffRequired ? (
+              <Text style={styles.rulesNote}>{t.rulesPending}</Text>
+            ) : null}
             <Text style={styles.readingLabel}>{t.reading}</Text>
             <Text style={styles.readingBody}>
-              {t.readingStub(name.trim() || greetingName)}
+              {readingText ?? ""}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -492,6 +529,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: colors.ink,
+  },
+  rulesNote: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.muted,
   },
   shareBtn: {
     marginTop: 10,

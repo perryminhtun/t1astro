@@ -4,11 +4,32 @@
   "private": true,
   "type": "module",
   "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
+    "./fallback.my.json": "./fallback.my.json",
+    "./fallback.en.json": "./fallback.en.json",
+    "./fallback.zh.json": "./fallback.zh.json",
     "./package.json": "./package.json"
   },
   "files": [
+    "dist",
     "fallback",
+    "fallback.my.json",
+    "fallback.en.json",
+    "fallback.zh.json",
     "prompts",
     "README.md"
-  ]
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "@t1astro/config": "workspace:*"
+  }
 }

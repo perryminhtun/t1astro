@@ -1,0 +1,15 @@
+{
+  "version": "fallback.v1",
+  "language": "en",
+  "signOffRequired": true,
+  "source": "existing calculator readingStub strings; expert weekday templates were not in the repo",
+  "weekdays": {
+    "0": "A personalized reading for {name} will appear here based on weekday and birth details.",
+    "1": "A personalized reading for {name} will appear here based on weekday and birth details.",
+    "2": "A personalized reading for {name} will appear here based on weekday and birth details.",
+    "3": "A personalized reading for {name} will appear here based on weekday and birth details.",
+    "4": "A personalized reading for {name} will appear here based on weekday and birth details.",
+    "5": "A personalized reading for {name} will appear here based on weekday and birth details.",
+    "6": "A personalized reading for {name} will appear here based on weekday and birth details."
+  }
+}

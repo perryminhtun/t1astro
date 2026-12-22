@@ -1,0 +1,9 @@
+{
+  "extends": "../config/tsconfig.node.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": ".",
+    "composite": true
+  },
+  "include": ["src/**/*", "lucky.v1.json", "age.v1.json"]
+}

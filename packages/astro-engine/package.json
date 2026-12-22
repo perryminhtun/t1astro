@@ -6,16 +6,24 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "react-native": "./dist/index.js",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "pnpm --filter @t1astro/astro-rules --filter @t1astro/astro-content build && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm build && node --import tsx --test src/engine.test.ts",
     "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@t1astro/astro-content": "workspace:*",
+    "@t1astro/astro-rules": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.2",
+    "tsx": "^4.23.16",
     "@t1astro/config": "workspace:*"
   }
 }

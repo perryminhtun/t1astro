@@ -1,60 +1,73 @@
 /**
- * Phase 1 client stub math: Western completed-years age + calendar weekday.
- * Lucky color/number stay placeholders until astro-rules sign-off (do not invent).
+ * Phase 1 calculator helpers. Age uses Western completed years in Asia/Yangon.
+ * Lucky color/number come from lucky.v1 (sign-off still pending).
  */
 
-export type DobInput = {
-  day: number;
-  month: number;
-  year: number;
-};
+import {
+  calculatePhase1,
+  isValidDob as engineIsValidDob,
+  validateDob,
+  weekdayIndexFromDob as engineWeekdayIndexFromDob,
+  westernCompletedAge as engineWesternCompletedAge,
+  yangonDateParts,
+  type DobInvalidReason,
+  type DobParts,
+  type Phase1MathResult,
+} from "@t1astro/astro-engine";
+
+export type DobInput = DobParts;
 
 export type Phase1CalcResult = {
   age: number;
-  /** 0 = Sunday … 6 = Saturday (JS Date). */
+  /** 0 = Sunday … 6 = Saturday. */
   weekdayIndex: number;
-  luckyColorName: string | null;
-  luckyColorHex: string | null;
-  luckyNumber: number | null;
+  weekdayName: string;
+  luckyColorName: string;
+  luckyColorAlt: string | null;
+  luckyColorHex: string;
+  luckyNumber: number;
+  periodKey: string;
+  rulesVersion: string;
+  signOffRequired: boolean;
 };
 
+export type DobCheck =
+  | { ok: true; dob: DobInput }
+  | { ok: false; reason: DobInvalidReason };
+
 export function isValidDob(dob: DobInput): boolean {
-  const { day, month, year } = dob;
-  if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year)) {
-    return false;
-  }
-  if (year < 1900 || year > 2100) return false;
-  if (month < 1 || month > 12) return false;
-  if (day < 1 || day > 31) return false;
-  const d = new Date(year, month - 1, day);
-  return (
-    d.getFullYear() === year &&
-    d.getMonth() === month - 1 &&
-    d.getDate() === day
-  );
+  return engineIsValidDob(dob);
 }
 
-/** Western completed years as of "today" (device local; Asia/Yangon later). */
+export function checkDob(dob: DobInput): DobCheck {
+  return validateDob(dob);
+}
+
+/** Western completed years as of the Asia/Yangon calendar date. */
 export function westernCompletedAge(dob: DobInput, today = new Date()): number {
-  let age = today.getFullYear() - dob.year;
-  const beforeBirthday =
-    today.getMonth() + 1 < dob.month ||
-    (today.getMonth() + 1 === dob.month && today.getDate() < dob.day);
-  if (beforeBirthday) age -= 1;
-  return Math.max(0, age);
+  return engineWesternCompletedAge(dob, yangonDateParts(today));
 }
 
 export function weekdayIndexFromDob(dob: DobInput): number {
-  return new Date(dob.year, dob.month - 1, dob.day).getDay();
+  return engineWeekdayIndexFromDob(dob);
 }
 
-export function calculatePhase1Stub(dob: DobInput): Phase1CalcResult | null {
-  if (!isValidDob(dob)) return null;
+export function calculatePhase1Stub(
+  dob: DobInput,
+  lang: "my" | "en" | "zh" = "my",
+): Phase1CalcResult | null {
+  const result: Phase1MathResult | null = calculatePhase1(dob, { lang });
+  if (!result) return null;
   return {
-    age: westernCompletedAge(dob),
-    weekdayIndex: weekdayIndexFromDob(dob),
-    luckyColorName: null,
-    luckyColorHex: null,
-    luckyNumber: null,
+    age: result.age,
+    weekdayIndex: result.weekdayIndex,
+    weekdayName: result.weekdayName,
+    luckyColorName: result.luckyColorName,
+    luckyColorAlt: result.luckyColorAlt,
+    luckyColorHex: result.luckyColorHex,
+    luckyNumber: result.luckyNumber,
+    periodKey: result.periodKey,
+    rulesVersion: result.rulesVersion,
+    signOffRequired: result.signOffRequired,
   };
 }

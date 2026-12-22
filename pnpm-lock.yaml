@@ -14,6 +14,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@t1astro/astro-engine':
+        specifier: workspace:*
+        version: link:../../packages/astro-engine
       '@t1astro/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -45,6 +48,12 @@ importers:
       '@expo/metro-runtime':
         specifier: ^6.1.2
         version: 6.1.2(expo@54.0.38)(react-dom@19.1.0(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.20)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)
+      '@t1astro/astro-content':
+        specifier: workspace:*
+        version: link:../../packages/astro-content
+      '@t1astro/astro-engine':
+        specifier: workspace:*
+        version: link:../../packages/astro-engine
       '@t1astro/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -129,9 +138,7 @@ importers:
         specifier: ^7.1.5
         version: 7.3.8(@types/node@22.20.8)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
-  packages/astro-content: {}
-
-  packages/astro-engine:
+  packages/astro-content:
     devDependencies:
       '@t1astro/config':
         specifier: workspace:*
@@ -140,7 +147,33 @@ importers:
         specifier: ^5.9.2
         version: 5.9.3
 
-  packages/astro-rules: {}
+  packages/astro-engine:
+    dependencies:
+      '@t1astro/astro-content':
+        specifier: workspace:*
+        version: link:../astro-content
+      '@t1astro/astro-rules':
+        specifier: workspace:*
+        version: link:../astro-rules
+    devDependencies:
+      '@t1astro/config':
+        specifier: workspace:*
+        version: link:../config
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/astro-rules:
+    devDependencies:
+      '@t1astro/config':
+        specifier: workspace:*
+        version: link:../config
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
 
   packages/config: {}
 

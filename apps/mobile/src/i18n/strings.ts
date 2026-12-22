@@ -29,7 +29,10 @@ type Dict = {
   lang: string;
   validationName: string;
   validationDob: string;
+  validationDobImpossible: string;
+  validationDobFuture: string;
   luckyPending: string;
+  rulesPending: string;
   // Phase 2 marketplace + bottom nav
   navCalculator: string;
   navMarketplace: string;
@@ -117,7 +120,10 @@ export const strings: Record<UiLocale, Dict> = {
     lang: "ဘာသာ",
     validationName: "နာမည် ထည့်ပါ",
     validationDob: "မွေးသက္ကရာဇ် မှန်ကန်အောင် ထည့်ပါ",
+    validationDobImpossible: "ရက် သို့မဟုတ် လ မမှန်ကန်ပါ။ ပြက္ခဒိန်တွင် မရှိသော ရက်ကို လက်မခံပါ။",
+    validationDobFuture: "မွေးသက္ကရာဇ်သည် အနာဂတ် ရက်စွဲ မဖြစ်ရပါ။",
     luckyPending: "မကြာမီ",
+    rulesPending: "ကံကောင်းအရောင်နှင့် ဂဏန်း စည်းမျဉ်းကို ဗေဒင်ဆရာ အတည်ပြုရန် ကျန်သေးသည်။",
     navCalculator: "တွက်ချက်",
     navMarketplace: "ဈေးကွက်",
     navProfile: "ပရိုဖိုင်",
@@ -177,7 +183,10 @@ export const strings: Record<UiLocale, Dict> = {
     lang: "Language",
     validationName: "Please enter a name",
     validationDob: "Enter a valid date of birth",
+    validationDobImpossible: "That day or month is not a real calendar date.",
+    validationDobFuture: "Date of birth cannot be in the future.",
     luckyPending: "Coming soon",
+    rulesPending: "Lucky color and number rules still need astrologer sign-off.",
     navCalculator: "Calculator",
     navMarketplace: "Marketplace",
     navProfile: "Profile",
@@ -237,7 +246,10 @@ export const strings: Record<UiLocale, Dict> = {
     lang: "语言",
     validationName: "请输入姓名",
     validationDob: "请输入有效出生日期",
+    validationDobImpossible: "日或月不是有效的日历日期。",
+    validationDobFuture: "出生日期不能是未来的日期。",
     luckyPending: "即将推出",
+    rulesPending: "幸运色与幸运数字规则仍待占星师确认。",
     navCalculator: "速算",
     navMarketplace: "市场",
     navProfile: "资料",
