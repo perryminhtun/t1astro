@@ -153,7 +153,7 @@ export type AstrologerDict = {
   capacityLimit: string;
   annualRegistrationFee: string;
   annualRegistrationNote: string;
-  regPaymentPlaceholder: string;
+  regPaymentMethod: string;
   payoutSection: string;
   payoutMethod: string;
   payoutAccountName: string;
@@ -336,13 +336,13 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     annualRegistrationFee: "နှစ်စဉ် မှတ်ပုံတင်ကြေး ၁၀,၀၀၀ ကျပ် / နှစ်",
     annualRegistrationNote:
       "KBZPay / WavePay / AYAPay / MMQR ဖြင့် ပေးချေနိုင်သည်",
-    regPaymentPlaceholder: "ငွေပေးချေနည်း ရွေးပါ",
+    regPaymentMethod: "ငွေပေးချေနည်း",
     payoutSection: "Payout အကောင့် (ကိုယ်ပိုင် — marketplace မပြ)",
     payoutMethod: "Payout နည်း",
     payoutAccountName: "အကောင့်နာမည်",
     payoutAccountNumber: "ဖုန်း / အကောင့်နံပါတ်",
     payoutQrUpload: "QR ပုံ",
-    payoutQrPlaceholder: "QR ပုံ URL (optional)",
+    payoutQrPlaceholder: "QR ပုံ URL",
     termsCheckbox:
       "Terms နှင့် platform commission ၁၀% ကို လက်ခံပါသည်။",
     back: "နောက်သို့",
@@ -519,13 +519,13 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     annualRegistrationFee: "Annual registration fee 10,000 Ks / year",
     annualRegistrationNote:
       "Pay with KBZPay, WavePay, AYAPay, or MMQR",
-    regPaymentPlaceholder: "Choose payment method",
+    regPaymentMethod: "Payment method",
     payoutSection: "Payout account (private — never shown in marketplace)",
     payoutMethod: "Payout method",
     payoutAccountName: "Account name",
     payoutAccountNumber: "Phone / account number",
     payoutQrUpload: "QR image",
-    payoutQrPlaceholder: "QR image URL (optional)",
+    payoutQrPlaceholder: "QR image URL",
     termsCheckbox:
       "I accept the Terms and the 10% platform commission.",
     back: "Back",
@@ -696,13 +696,13 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     annualRegistrationFee: "年注册费 10,000 缅元 / 年",
     annualRegistrationNote:
       "可通过 KBZPay / WavePay / AYAPay / MMQR 支付",
-    regPaymentPlaceholder: "选择支付方式",
+    regPaymentMethod: "支付方式",
     payoutSection: "收款账户（私密 — 不在市场展示）",
     payoutMethod: "收款方式",
     payoutAccountName: "账户名",
     payoutAccountNumber: "手机 / 账号",
     payoutQrUpload: "收款码",
-    payoutQrPlaceholder: "二维码 URL（可选）",
+    payoutQrPlaceholder: "二维码 URL",
     termsCheckbox: "我接受条款及平台 10% 佣金。",
     back: "上一步",
     next: "下一步",

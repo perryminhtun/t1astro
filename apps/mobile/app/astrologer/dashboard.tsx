@@ -160,6 +160,7 @@ export default function AstrologerDashboardScreen() {
 
       {load.status === "ready" ? (
         <ScrollView
+          style={styles.scrollFlex}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
         >
@@ -550,9 +551,12 @@ function Field({
 }
 
 const styles = StyleSheet.create({
+  scrollFlex: {
+    flex: 1,
+  },
   scroll: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 28,
     gap: 12,
   },
   stack: {

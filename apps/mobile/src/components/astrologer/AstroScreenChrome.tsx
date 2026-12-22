@@ -76,7 +76,13 @@ export function AstroScreenChrome({
         <Pressable
           accessibilityRole="button"
           onPress={logout}
-          style={[styles.logout, { marginBottom: Math.max(insets.bottom, 12) }]}
+          style={[
+            styles.logout,
+            {
+              marginBottom: Math.max(insets.bottom, 12),
+              marginTop: 8,
+            },
+          ]}
         >
           <Text style={styles.logoutText}>{a.logout}</Text>
         </Pressable>

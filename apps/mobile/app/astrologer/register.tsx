@@ -192,6 +192,7 @@ export default function AstrologerRegisterScreen() {
     >
       <ProgressBar step={step} />
       <ScrollView
+        style={styles.scrollFlex}
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
       >
@@ -328,7 +329,7 @@ export default function AstrologerRegisterScreen() {
               <Text style={styles.feeAmount}>
                 {formatMmk(ANNUAL_REGISTRATION_FEE_MMK, locale)} MMK
               </Text>
-              <Text style={styles.metricLabel}>{a.regPaymentPlaceholder}</Text>
+              <Text style={styles.metricLabel}>{a.regPaymentMethod}</Text>
               <View style={styles.chipRow}>
                 {REGISTRATION_PAYMENT_METHODS.map((method) => {
                   const on = draft.registrationPaymentMethod === method;
@@ -540,9 +541,12 @@ const styles = StyleSheet.create({
   progressSegOn: {
     backgroundColor: colors.gold,
   },
+  scrollFlex: {
+    flex: 1,
+  },
   scroll: {
     padding: 16,
-    paddingBottom: 40,
+    paddingBottom: 28,
     gap: 12,
   },
   stack: {
