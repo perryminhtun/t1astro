@@ -1,6 +1,8 @@
-import { Redirect } from "expo-router";
+import { Link, Redirect, type Href } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,15 +10,24 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/AuthContext";
 import { DEV_AUTH_FIXTURES } from "@/auth/devFixtures";
+import {
+  normalizeMyanmarPhone,
+  phoneForOtpSubmit,
+  sanitizePhoneDraft,
+} from "@/auth/phoneNormalize";
+import { LocaleSwitch } from "@/components/LocaleSwitch";
+import { useLocale } from "@/i18n/LocaleContext";
+import { useLoginCopy } from "@/i18n/loginStrings";
 import { postLoginHref } from "@/navigation/postLoginHref";
 import { useClientSurface } from "@/navigation/useClientSurface";
 import { colors } from "@/theme/colors";
 
 /**
- * Login: Google + Phone OTP stubs only.
+ * Login: Google + Phone OTP only.
  * DEV fixture list is behind `__DEV__` — never a production role picker.
  */
 export default function LoginScreen() {
@@ -27,6 +38,9 @@ export default function LoginScreen() {
     signInWithDevFixture,
   } = useAuth();
   const surface = useClientSurface();
+  const insets = useSafeAreaInsets();
+  const { locale } = useLocale();
+  const copy = useLoginCopy(locale);
   const [phone, setPhone] = useState("+959");
   const [busy, setBusy] = useState(false);
 
@@ -51,22 +65,41 @@ export default function LoginScreen() {
   }
 
   async function onPhone() {
+    const e164 = phoneForOtpSubmit(phone);
+    setPhone(normalizeMyanmarPhone(phone) || "+959");
     setBusy(true);
     try {
-      await signInWithPhoneOtp(phone.trim() || "+959000000000");
+      await signInWithPhoneOtp(e164);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.root}>
-      <Text style={styles.brand}>T1 Astro</Text>
-      <Text style={styles.title}>Sign in</Text>
-      <Text style={styles.body}>
-        Google Sign-In or Phone OTP only. Role comes from the server — there is
-        no client-side role picker in production.
-      </Text>
+    <ScrollView
+      contentContainerStyle={[
+        styles.root,
+        { paddingTop: Math.max(insets.top, 12) + 8 },
+      ]}
+      keyboardShouldPersistTaps="handled"
+    >
+      <StatusBar style="dark" />
+      <View style={styles.topBar}>
+        <View style={styles.topBarSpacer} />
+        <LocaleSwitch />
+      </View>
+
+      <View style={styles.logoWrap}>
+        <Image
+          accessibilityLabel="T1 ASTRO ASTROLOGY"
+          source={require("../assets/t1-astro-logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      </View>
+
+      <Text style={styles.title}>{copy.title}</Text>
+      <Text style={styles.body}>{copy.helper}</Text>
 
       <Pressable
         accessibilityRole="button"
@@ -74,25 +107,47 @@ export default function LoginScreen() {
         onPress={onGoogle}
         style={[styles.primaryBtn, busy && styles.disabled]}
       >
-        <Text style={styles.primaryBtnText}>Continue with Google (stub)</Text>
+        <Text style={styles.primaryBtnText}>{copy.continueGoogle}</Text>
       </Pressable>
 
-      <Text style={styles.label}>Phone (E.164)</Text>
+      <Text style={styles.label}>{copy.phoneLabel}</Text>
       <TextInput
         autoCapitalize="none"
+        autoCorrect={false}
         keyboardType="phone-pad"
-        onChangeText={setPhone}
+        onBlur={() => {
+          const next = normalizeMyanmarPhone(phone);
+          if (next) setPhone(next);
+        }}
+        onChangeText={(value) => setPhone(sanitizePhoneDraft(value))}
+        placeholder={copy.phonePlaceholder}
+        placeholderTextColor={colors.muted}
         style={styles.input}
         value={phone}
       />
+      <Text style={styles.hint}>{copy.phoneHint}</Text>
       <Pressable
         accessibilityRole="button"
         disabled={busy}
         onPress={onPhone}
         style={[styles.secondaryBtn, busy && styles.disabled]}
       >
-        <Text style={styles.secondaryBtnText}>Send Phone OTP (stub)</Text>
+        <Text style={styles.secondaryBtnText}>{copy.sendOtp}</Text>
       </Pressable>
+
+      <View style={styles.legalRow}>
+        <Link href={"/legal/terms" as Href} asChild>
+          <Pressable accessibilityRole="link">
+            <Text style={styles.legalLink}>{copy.terms}</Text>
+          </Pressable>
+        </Link>
+        <Text style={styles.legalSep}>·</Text>
+        <Link href={"/legal/privacy" as Href} asChild>
+          <Pressable accessibilityRole="link">
+            <Text style={styles.legalLink}>{copy.privacy}</Text>
+          </Pressable>
+        </Link>
+      </View>
 
       {__DEV__ ? (
         <View style={styles.devBox}>
@@ -121,34 +176,47 @@ const styles = StyleSheet.create({
   root: {
     flexGrow: 1,
     paddingHorizontal: 24,
-    paddingTop: 72,
-    paddingBottom: 48,
+    paddingBottom: 32,
     backgroundColor: colors.canvas,
-    gap: 10,
+    gap: 8,
   },
-  brand: {
-    fontSize: 36,
-    fontWeight: "800",
-    color: colors.brand,
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    minHeight: 28,
+  },
+  topBarSpacer: {
+    flex: 1,
+  },
+  logoWrap: {
+    alignItems: "center",
+    marginTop: 4,
+    marginBottom: 4,
+  },
+  logo: {
+    width: 140,
+    height: 140,
   },
   title: {
     fontSize: 22,
     fontWeight: "700",
     color: colors.ink,
-    marginTop: 8,
+    textAlign: "center",
   },
   body: {
     fontSize: 15,
     lineHeight: 22,
     color: colors.muted,
-    marginBottom: 12,
+    textAlign: "center",
+    marginBottom: 4,
   },
   primaryBtn: {
     backgroundColor: colors.brand,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 10,
-    marginTop: 8,
+    marginTop: 4,
   },
   primaryBtnText: {
     color: "#fff",
@@ -169,7 +237,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   label: {
-    marginTop: 16,
+    marginTop: 10,
     fontSize: 13,
     fontWeight: "600",
     color: colors.muted,
@@ -184,11 +252,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     color: colors.ink,
   },
+  hint: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.muted,
+    marginTop: -2,
+  },
+  legalRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 8,
+  },
+  legalLink: {
+    fontSize: 12,
+    color: colors.navy,
+    textDecorationLine: "underline",
+    fontWeight: "600",
+  },
+  legalSep: {
+    fontSize: 12,
+    color: colors.muted,
+  },
   disabled: {
     opacity: 0.5,
   },
   devBox: {
-    marginTop: 32,
+    marginTop: 24,
     padding: 14,
     borderRadius: 10,
     borderWidth: 1,

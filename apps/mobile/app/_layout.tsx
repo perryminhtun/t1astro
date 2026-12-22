@@ -27,6 +27,8 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="login" />
+          <Stack.Screen name="legal/terms" />
+          <Stack.Screen name="legal/privacy" />
           <Stack.Screen name="use-mobile-app" />
           <Stack.Screen name="a/[publicSlug]" />
           <Stack.Screen name="user" />
