@@ -15,7 +15,10 @@ import {
   calculatePhase1Stub,
   type Phase1CalcResult,
 } from "@/calc/phase1Stub";
-import { Phase2BottomNav } from "@/components/Phase2BottomNav";
+import {
+  Phase2BottomNav,
+  usePhase2BottomNavInset,
+} from "@/components/Phase2BottomNav";
 import { useLocale } from "@/i18n/LocaleContext";
 import { UI_LOCALES, weekdayName, type UiLocale } from "@/i18n/strings";
 import { colors } from "@/theme/colors";
@@ -27,6 +30,7 @@ import { colors } from "@/theme/colors";
  */
 export default function UserCalculatorHomeScreen() {
   const insets = useSafeAreaInsets();
+  const tabInset = usePhase2BottomNavInset();
   const { session, updateProfile } = useAuth();
   const { locale, setLocale, t } = useLocale();
   const user = session?.user;
@@ -127,7 +131,8 @@ export default function UserCalculatorHomeScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: tabInset }]}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.greeting}>{t.greeting(greetingName)}</Text>
@@ -294,6 +299,11 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.canvas,
+    overflow: "hidden",
+    position: "relative",
+  },
+  scroll: {
+    flex: 1,
   },
   topBar: {
     flexDirection: "row",
@@ -357,7 +367,6 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingTop: 20,
-    paddingBottom: 24,
     gap: 8,
   },
   greeting: {

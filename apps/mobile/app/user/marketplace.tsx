@@ -11,7 +11,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AstrologerCard } from "@/components/AstrologerCard";
 import { CategoryChips } from "@/components/CategoryChips";
-import { Phase2BottomNav } from "@/components/Phase2BottomNav";
+import {
+  Phase2BottomNav,
+  usePhase2BottomNavInset,
+} from "@/components/Phase2BottomNav";
 import { useAuth } from "@/auth/AuthContext";
 import { useLocale } from "@/i18n/LocaleContext";
 import { UI_LOCALES } from "@/i18n/strings";
@@ -30,6 +33,7 @@ import { colors } from "@/theme/colors";
  */
 export default function MarketplaceDirectoryScreen() {
   const insets = useSafeAreaInsets();
+  const tabInset = usePhase2BottomNavInset();
   const { session } = useAuth();
   const { locale, setLocale, t } = useLocale();
   const [category, setCategory] = useState<MarketplaceCategory>("all");
@@ -99,7 +103,7 @@ export default function MarketplaceDirectoryScreen() {
         data={data}
         keyExtractor={(item) => item.id}
         style={styles.listFlex}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: tabInset }]}
         ListEmptyComponent={
           <Text style={styles.empty}>{t.emptyDirectory}</Text>
         }
@@ -113,7 +117,7 @@ export default function MarketplaceDirectoryScreen() {
       />
 
       {toast ? (
-        <View style={styles.toast}>
+        <View style={[styles.toast, { bottom: tabInset }]}>
           <Text style={styles.toastText}>{toast}</Text>
         </View>
       ) : null}
@@ -127,6 +131,8 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.canvas,
+    overflow: "hidden",
+    position: "relative",
   },
   topBar: {
     flexDirection: "row",
@@ -217,7 +223,6 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingTop: 8,
-    paddingBottom: 16,
   },
   empty: {
     textAlign: "center",
@@ -229,7 +234,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 24,
     right: 24,
-    bottom: 100,
     backgroundColor: colors.navy,
     borderWidth: 1,
     borderColor: colors.gold,

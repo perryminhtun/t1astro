@@ -18,10 +18,28 @@ const TABS: { id: TabId; href: Href; match: string; glyph: string }[] = [
   { id: "profile", href: "/user/profile" as Href, match: "/user/profile", glyph: "◎" },
 ];
 
+/** Pill bar only: wrap pad, bar pad/border, tab pad, glyph, gap, Myanmar-safe label. */
+const TAB_BAR_BODY = 6 + 12 + 2 + 16 + 18 + 2 + 22;
+const SCROLL_GAP = 16;
+
+/**
+ * Reserved space so the last scroll content clears the fixed tab bar.
+ * Includes the bar body, safe-area (or min) padding, and a small gap.
+ */
+export function phase2BottomNavInset(bottomSafeArea: number): number {
+  return TAB_BAR_BODY + Math.max(bottomSafeArea, 10) + SCROLL_GAP;
+}
+
+export function usePhase2BottomNavInset(): number {
+  const insets = useSafeAreaInsets();
+  return phase2BottomNavInset(insets.bottom);
+}
+
 /**
  * Light Phase 2 bottom nav stub (Calculator / Marketplace / Profile).
  * Floating pill concept from marketplace reference — T1 navy/gold restyle.
  * Does not replace calculator-first home.
+ * Pinned to the screen bottom so scrolling cannot clip or cover the tabs.
  */
 export function Phase2BottomNav() {
   const insets = useSafeAreaInsets();
@@ -47,6 +65,7 @@ export function Phase2BottomNav() {
 
   return (
     <View
+      pointerEvents="box-none"
       style={[
         styles.wrap,
         { paddingBottom: Math.max(insets.bottom, 10) },
@@ -70,7 +89,10 @@ export function Phase2BottomNav() {
               <Text style={[styles.glyph, active && styles.glyphActive]}>
                 {tab.glyph}
               </Text>
-              <Text style={[styles.label, active && styles.labelActive]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.label, active && styles.labelActive]}
+              >
                 {labels[tab.id]}
               </Text>
             </Pressable>
@@ -83,9 +105,15 @@ export function Phase2BottomNav() {
 
 const styles = StyleSheet.create({
   wrap: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
     paddingHorizontal: 16,
     paddingTop: 6,
-    backgroundColor: "transparent",
+    backgroundColor: colors.canvas,
+    overflow: "visible",
   },
   bar: {
     flexDirection: "row",
@@ -94,19 +122,23 @@ const styles = StyleSheet.create({
     padding: 6,
     borderWidth: 1,
     borderColor: "rgba(24,40,89,0.08)",
+    overflow: "visible",
   },
   tab: {
     flex: 1,
     alignItems: "center",
+    justifyContent: "center",
     gap: 2,
     paddingVertical: 8,
     borderRadius: 22,
+    overflow: "visible",
   },
   tabActive: {
     backgroundColor: colors.navy,
   },
   glyph: {
     fontSize: 14,
+    lineHeight: 18,
     color: colors.muted,
   },
   glyphActive: {
@@ -114,7 +146,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
-    lineHeight: 18,
+    lineHeight: 22,
     fontWeight: "600",
     color: colors.muted,
   },
