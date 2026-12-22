@@ -1,11 +1,11 @@
 import { Stack } from "expo-router";
 
-import { RequireRole } from "@/navigation/RequireRole";
+import { RequireAstrologerArea } from "@/navigation/RequireAstrologerArea";
 import { colors } from "@/theme/colors";
 
 export default function AstrologerStackLayout() {
   return (
-    <RequireRole role="astrologer">
+    <RequireAstrologerArea>
       <Stack
         screenOptions={{
           headerShown: true,
@@ -40,6 +40,6 @@ export default function AstrologerStackLayout() {
           options={{ title: "Chat", headerShown: false }}
         />
       </Stack>
-    </RequireRole>
+    </RequireAstrologerArea>
   );
 }

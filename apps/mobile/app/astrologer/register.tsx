@@ -394,64 +394,67 @@ export default function AstrologerRegisterScreen() {
             <Text style={styles.note}>
               {pay.walletLabel}: {T1_ASTRO_RECEIVING_WALLET}
             </Text>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{
-                checked: draft.acceptedTermsAndCommission,
-              }}
-              onPress={() =>
-                patch({
-                  acceptedTermsAndCommission: !draft.acceptedTermsAndCommission,
-                })
-              }
-              style={styles.termsRow}
-            >
-              <View
-                style={[
-                  styles.checkbox,
-                  draft.acceptedTermsAndCommission && styles.checkboxOn,
-                ]}
-              >
-                {draft.acceptedTermsAndCommission ? (
-                  <Text style={styles.checkboxMark}>✓</Text>
-                ) : null}
-              </View>
-              <Text style={styles.termsText}>{a.termsCheckbox}</Text>
-            </Pressable>
           </View>
         ) : null}
+      </ScrollView>
 
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+      {step === 3 ? (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{
+            checked: draft.acceptedTermsAndCommission,
+          }}
+          onPress={() =>
+            patch({
+              acceptedTermsAndCommission: !draft.acceptedTermsAndCommission,
+            })
+          }
+          style={styles.termsRow}
+        >
+          <View
+            style={[
+              styles.checkbox,
+              draft.acceptedTermsAndCommission && styles.checkboxOn,
+            ]}
+          >
+            {draft.acceptedTermsAndCommission ? (
+              <Text style={styles.checkboxMark}>✓</Text>
+            ) : null}
+          </View>
+          <Text style={styles.termsText}>{a.termsCheckbox}</Text>
+        </Pressable>
+      ) : null}
 
-        <View style={styles.navRow}>
-          {step > 1 ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={onBack}
-              style={styles.secondaryBtn}
-              disabled={submitting}
-            >
-              <Text style={styles.secondaryBtnText}>{a.back}</Text>
-            </Pressable>
-          ) : (
-            <View />
-          )}
+      {error ? <Text style={styles.errorFooter}>{error}</Text> : null}
+
+      <View style={styles.navRow}>
+        {step > 1 ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => void onNext()}
-            style={[styles.primaryBtn, submitting && styles.primaryBtnDisabled]}
+            onPress={onBack}
+            style={styles.secondaryBtn}
             disabled={submitting}
           >
-            <Text style={styles.primaryBtnText}>
-              {submitting
-                ? a.submitting
-                : step === 3
-                  ? a.submitRegister
-                  : a.next}
-            </Text>
+            <Text style={styles.secondaryBtnText}>{a.back}</Text>
           </Pressable>
-        </View>
-      </ScrollView>
+        ) : (
+          <View />
+        )}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void onNext()}
+          style={[styles.primaryBtn, submitting && styles.primaryBtnDisabled]}
+          disabled={submitting}
+        >
+          <Text style={styles.primaryBtnText}>
+            {submitting
+              ? a.submitting
+              : step === 3
+                ? a.submitRegister
+                : a.next}
+          </Text>
+        </Pressable>
+      </View>
     </AstroScreenChrome>
   );
 }
@@ -545,7 +548,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: 16,
-    paddingBottom: 28,
+    paddingBottom: 24,
     gap: 12,
   },
   stack: {
@@ -617,6 +620,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 10,
+    marginHorizontal: 16,
+    marginTop: 8,
     padding: 12,
     backgroundColor: colors.surface,
     borderRadius: 12,
@@ -655,12 +660,22 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 13,
   },
+  errorFooter: {
+    color: "#9B1C1C",
+    fontWeight: "700",
+    fontSize: 13,
+    marginHorizontal: 16,
+    marginTop: 8,
+  },
   navRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     gap: 12,
-    marginTop: 4,
+    marginTop: 8,
+    marginHorizontal: 16,
+    marginBottom: 16,
+    paddingTop: 4,
   },
   secondaryBtn: {
     paddingHorizontal: 16,

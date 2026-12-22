@@ -4,7 +4,7 @@ import type { Href } from "expo-router";
 
 import { homeHrefForRole } from "./roleHome";
 
-/** After auth: user on web/tablet → mobile-app notice; others keep role home. */
+/** After auth: user on native tablet → mobile-app notice; phone and web keep role home. */
 export function postLoginHref(
   role: AppRole,
   surface: ClientSurface,

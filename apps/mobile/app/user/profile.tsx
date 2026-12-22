@@ -15,14 +15,13 @@ import { colors } from "@/theme/colors";
 
 /** Profile / Birth Time & City / mode later — navigation target from top bar. */
 export default function ProfileScreen() {
-  const { session, logout, beginAstrologerApplication } = useAuth();
+  const { session, logout } = useAuth();
   const { t, locale } = useLocale();
   const copy = useSubscriptionCopy(locale);
   const tabInset = usePhase2BottomNavInset();
   const user = session?.user;
   const [planBadge, setPlanBadge] = useState<"Free" | "Premium">("Free");
   const [pending, setPending] = useState(false);
-  const [openRegister, setOpenRegister] = useState(false);
 
   useEffect(() => {
     const userId = user?.id;
@@ -33,16 +32,8 @@ export default function ProfileScreen() {
     });
   }, [user?.id]);
 
-  useEffect(() => {
-    if (openRegister && session?.primaryRole === "astrologer") {
-      setOpenRegister(false);
-      router.push("/astrologer/register" as Href);
-    }
-  }, [openRegister, session?.primaryRole]);
-
   function onRegisterAstrologer() {
-    beginAstrologerApplication();
-    setOpenRegister(true);
+    router.push("/astrologer/register" as Href);
   }
 
   return (
