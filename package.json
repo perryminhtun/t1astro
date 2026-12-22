@@ -13,7 +13,8 @@
     "dev:web": "pnpm --filter @t1astro/web dev",
     "test": "pnpm -r --if-present run test",
     "isolation:check": "bash infra/scripts/pos-isolation-checklist.sh",
-    "setup:check": "bash infra/scripts/setup-vps.sh --check"
+    "setup:check": "bash infra/scripts/setup-vps.sh --check",
+    "infra:test": "bash infra/scripts/test-pos-isolation.sh"
   },
   "devDependencies": {
     "typescript": "^5.9.2"

@@ -1,6 +1,6 @@
 # T1 Astro
 
-Monorepo for the T1 Astro (ဗေဒင်) mobile app and API. **M0** = scaffold + POS isolation scripts only. Cloudflare DNS, public URLs, and live VPS apply are deferred.
+Monorepo for the T1 Astro (ဗေဒင်) mobile app and API. Cloudflare DNS, public URLs, and live VPS apply stay owner-operated. Repo scripts prepare a POS-safe deploy path; they do not SSH or change the shared droplet.
 
 ## Layout
 
@@ -31,12 +31,14 @@ T1 Astro may share a droplet with T1 POS. Hard rules: [docs/pos-isolation.md](do
 - API bind: `127.0.0.1:4010` (never POS ports / never `0.0.0.0` in production)
 - Database: `t1_astro` only (never `t1pos_db`)
 - Do **not** touch POS PM2, POS nginx, POS DB, firewall, certbot, or reboot
-- `infra/scripts/setup-vps.sh` supports **`--check` / `--dry-run` only** in M0; **`--apply` is refused**
-- Do **not** configure Cloudflare or apply anything on the live VPS from this milestone
+- `infra/scripts/setup-vps.sh --check` / `--dry-run` print a local report
+- `--apply` is refused unless `--i-approve-owner-apply` **and** a fresh recorded snapshot are present; scripts never SSH
+- Do **not** configure Cloudflare or apply anything on the live VPS from CI or this checkout
+- Later apply order: [docs/vps-deploy-runbook.md](docs/vps-deploy-runbook.md)
 
 ```bash
 pnpm setup:check          # dry-run report
-pnpm isolation:check      # local isolation checklist
+pnpm isolation:check      # local isolation checklist + refusal tests
 ```
 
 ## Prerequisites
@@ -96,5 +98,5 @@ Canonical example: [infra/env/.env.example](infra/env/.env.example)
 
 - Full auth / onboarding UI
 - Reading engine, AI cache, ledger
-- Cloudflare DNS / Origin CA / live VPS `--apply`
+- Cloudflare DNS / Origin CA / live VPS apply (owner-operated; see runbook)
 - Business amounts (capital, hosting share, etc.) — do not invent; leave stubs null until decided values are wired in later milestones

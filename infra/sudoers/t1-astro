@@ -1,0 +1,2 @@
+# Astro deploy user may restart/status its own unit only. Never POS/PM2/nginx.
+t1astro ALL=(root) NOPASSWD: /bin/systemctl restart t1-astro-api, /bin/systemctl status t1-astro-api, /bin/systemctl is-active t1-astro-api
