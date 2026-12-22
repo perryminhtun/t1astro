@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from "react-native";
-import { Pressable } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/AuthContext";
-import { Phase2BottomNav } from "@/components/Phase2BottomNav";
+import {
+  Phase2BottomNav,
+  usePhase2BottomNavInset,
+} from "@/components/Phase2BottomNav";
 import { useLocale } from "@/i18n/LocaleContext";
 import { colors } from "@/theme/colors";
 
@@ -10,11 +12,15 @@ import { colors } from "@/theme/colors";
 export default function ProfileScreen() {
   const { session, logout } = useAuth();
   const { t } = useLocale();
+  const tabInset = usePhase2BottomNavInset();
   const user = session?.user;
 
   return (
     <View style={styles.shell}>
-      <View style={styles.root}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.root, { paddingBottom: tabInset }]}
+      >
         <Text style={styles.brand}>T1 Astro</Text>
         <Text style={styles.title}>{t.profileTitle}</Text>
         <Text style={styles.hint}>{t.profileHint}</Text>
@@ -36,7 +42,7 @@ export default function ProfileScreen() {
         >
           <Text style={styles.logoutText}>{t.logout}</Text>
         </Pressable>
-      </View>
+      </ScrollView>
       <Phase2BottomNav />
     </View>
   );
@@ -46,9 +52,13 @@ const styles = StyleSheet.create({
   shell: {
     flex: 1,
     backgroundColor: colors.canvas,
+    overflow: "hidden",
+    position: "relative",
+  },
+  scroll: {
+    flex: 1,
   },
   root: {
-    flex: 1,
     backgroundColor: colors.canvas,
     paddingHorizontal: 24,
     paddingTop: 32,
