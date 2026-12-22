@@ -116,6 +116,7 @@ export type AstrologerDict = {
   feePaid: string;
   feeUnpaid: string;
   feeWaived: string;
+  feePendingVerification: string;
   suspendedTitle: string;
   suspendedBody: string;
   supportContact: string;
@@ -129,6 +130,8 @@ export type AstrologerDict = {
   stepProfile: string;
   stepSkills: string;
   stepFeesPayout: string;
+  stepPayout: string;
+  stepPayment: string;
   displayName: string;
   phone: string;
   email: string;
@@ -309,6 +312,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     feePaid: "ပေးပြီး",
     feeUnpaid: "မပေးရသေး",
     feeWaived: "လွှတ်ထား",
+    feePendingVerification: "တင်ပြီး — Admin စိစစ်ရန်",
     suspendedTitle: "အကောင့် ဆိုင်းငံ့ထားသည်",
     suspendedBody:
       "သင့် astrologer အကောင့်ကို ယာယီပိတ်ထားသည်။ Marketplace / booking မရပါ။",
@@ -323,6 +327,8 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     stepProfile: "ပရိုဖိုင်",
     stepSkills: "အထူးပြု / ဘာသာ",
     stepFeesPayout: "ကြေး + Payout",
+    stepPayout: "Payout အကောင့်",
+    stepPayment: "ငွေပေးချေမှု",
     displayName: "ပြသမည့် နာမည်",
     phone: "ဖုန်း",
     email: "အီးမေးလ်",
@@ -505,6 +511,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     feePaid: "Paid",
     feeUnpaid: "Unpaid",
     feeWaived: "Waived",
+    feePendingVerification: "Submitted — awaiting verification",
     suspendedTitle: "Account suspended",
     suspendedBody:
       "Your astrologer account is temporarily blocked. Marketplace and bookings are unavailable.",
@@ -519,6 +526,8 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     stepProfile: "Profile",
     stepSkills: "Specialties / languages",
     stepFeesPayout: "Fees & payout",
+    stepPayout: "Payout account",
+    stepPayment: "Payment",
     displayName: "Display name",
     phone: "Phone",
     email: "Email",
@@ -697,6 +706,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     feePaid: "已付",
     feeUnpaid: "未付",
     feeWaived: "已豁免",
+    feePendingVerification: "已提交 — 等待审核",
     suspendedTitle: "账户已暂停",
     suspendedBody: "您的占星师账户已暂时停用。市场与预约不可用。",
     supportContact: "联系客服",
@@ -708,6 +718,8 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     registerSubtitle: "共三步 — 提交后等待管理员审核。",
     registerStep: (n) => `第 ${n} / 3 步`,
     stepProfile: "资料",
+    stepPayout: "收款账户",
+    stepPayment: "付款",
     stepSkills: "擅长 / 语言",
     stepFeesPayout: "费用与收款",
     displayName: "显示名称",

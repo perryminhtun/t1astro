@@ -1,3 +1,4 @@
+import { T1_ASTRO_RECEIVING_WALLET } from "@t1astro/shared";
 import { Redirect, router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -26,9 +27,13 @@ import {
 import { useAuth } from "@/auth/AuthContext";
 import { AstroScreenChrome } from "@/components/astrologer/AstroScreenChrome";
 import { AstroSectionCard } from "@/components/astrologer/AstroSectionCard";
+import { PaymentInstructions } from "@/components/payments/PaymentInstructions";
+import { SlipPicker } from "@/components/payments/SlipPicker";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useAstrologerCopy } from "@/i18n/astrologerStrings";
+import { useSubscriptionCopy } from "@/i18n/subscriptionStrings";
 import { formatMmk } from "@/marketplace/formatMmk";
+import type { PaymentSlip } from "@/payments/slip";
 import {
   registerAstrologer,
   validateRegistrationStep,
@@ -61,6 +66,9 @@ function emptyDraft(
     payoutAccountNumber: "",
     payoutQrUrl: "",
     acceptedTermsAndCommission: false,
+    paymentTransactionId: "",
+    paymentSlipMime: "",
+    paymentSlipBase64: "",
   };
 }
 
@@ -68,6 +76,7 @@ export default function AstrologerRegisterScreen() {
   const { session, updateProfile } = useAuth();
   const { locale } = useLocale();
   const a = useAstrologerCopy(locale);
+  const pay = useSubscriptionCopy(locale);
   const status = session?.user.astrologerStatus ?? "none";
 
   const [step, setStep] = useState<Step>(1);
@@ -78,6 +87,7 @@ export default function AstrologerRegisterScreen() {
       session?.user.email ?? "",
     ),
   );
+  const [slip, setSlip] = useState<PaymentSlip | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -101,7 +111,7 @@ export default function AstrologerRegisterScreen() {
       ({
         my: a.langMy,
         en: a.langEn,
-        zh: a.langZh,
+        zh: "中文",
       }) satisfies Record<AstrologerLang, string>,
     [a],
   );
@@ -146,7 +156,15 @@ export default function AstrologerRegisterScreen() {
   }
 
   async function onNext() {
-    const v = validateRegistrationStep(step, draft);
+    const current =
+      step === 3 && slip
+        ? {
+            ...draft,
+            paymentSlipMime: slip.mimeType,
+            paymentSlipBase64: slip.base64,
+          }
+        : draft;
+    const v = validateRegistrationStep(step, current);
     if (!v.ok) {
       setError(a.validationError);
       return;
@@ -156,16 +174,22 @@ export default function AstrologerRegisterScreen() {
       return;
     }
     const userId = session?.user.id;
-    if (!userId) return;
+    if (!userId || !slip) return;
     setSubmitting(true);
     setError(null);
     try {
-      await registerAstrologer(userId, draft);
+      await registerAstrologer(userId, {
+        ...current,
+        paymentSlipMime: slip.mimeType,
+        paymentSlipBase64: slip.base64,
+      });
       updateProfile({
         astrologerStatus: "pending",
         displayName: draft.displayName.trim(),
         phoneE164: draft.phoneE164.trim() || null,
         email: draft.email.trim() || null,
+        roles: ["user", "astrologer"],
+        primaryRole: "astrologer",
       });
       router.replace("/astrologer/pending");
     } catch {
@@ -182,7 +206,7 @@ export default function AstrologerRegisterScreen() {
   }
 
   const stepTitle =
-    step === 1 ? a.stepProfile : step === 2 ? a.stepSkills : a.stepFeesPayout;
+    step === 1 ? a.stepProfile : step === 2 ? a.stepPayout : a.stepPayment;
 
   return (
     <AstroScreenChrome
@@ -222,12 +246,49 @@ export default function AstrologerRegisterScreen() {
               onChange={(v) => patch({ cityRegion: v })}
             />
             <Field
-              label={a.avatarUrl}
-              value={draft.avatarUrl}
-              onChange={(v) => patch({ avatarUrl: v })}
-              placeholder={a.avatarPlaceholder}
-              autoCapitalize="none"
+              label={a.experienceYears}
+              value={String(draft.experienceYears || "")}
+              onChange={(v) =>
+                patch({ experienceYears: Number.parseInt(v, 10) || 0 })
+              }
+              keyboardType="number-pad"
             />
+            <Text style={styles.metricLabel}>{a.specialties}</Text>
+            <View style={styles.chipRow}>
+              {ASTROLOGER_SPECIALTIES.map((key) => {
+                const on = draft.specialties.includes(key);
+                return (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="button"
+                    onPress={() => toggleSpecialty(key)}
+                    style={[styles.chip, on && styles.chipOn]}
+                  >
+                    <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                      {specialtyLabel[key]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.metricLabel}>{a.languages}</Text>
+            <View style={styles.chipRow}>
+              {ASTROLOGER_LANGS.map((key) => {
+                const on = draft.languages.includes(key);
+                return (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="button"
+                    onPress={() => toggleLang(key)}
+                    style={[styles.chip, on && styles.chipOn]}
+                  >
+                    <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                      {langLabel[key]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
             <Field
               label={a.bio}
               value={draft.bio}
@@ -239,89 +300,6 @@ export default function AstrologerRegisterScreen() {
 
         {step === 2 ? (
           <View style={styles.stack}>
-            <AstroSectionCard title={a.specialties}>
-              <View style={styles.chipRow}>
-                {ASTROLOGER_SPECIALTIES.map((key) => {
-                  const on = draft.specialties.includes(key);
-                  return (
-                    <Pressable
-                      key={key}
-                      accessibilityRole="button"
-                      onPress={() => toggleSpecialty(key)}
-                      style={[styles.chip, on && styles.chipOn]}
-                    >
-                      <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                        {specialtyLabel[key]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </AstroSectionCard>
-            <AstroSectionCard title={a.languages}>
-              <View style={styles.chipRow}>
-                {ASTROLOGER_LANGS.map((key) => {
-                  const on = draft.languages.includes(key);
-                  return (
-                    <Pressable
-                      key={key}
-                      accessibilityRole="button"
-                      onPress={() => toggleLang(key)}
-                      style={[styles.chip, on && styles.chipOn]}
-                    >
-                      <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                        {langLabel[key]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </AstroSectionCard>
-            <AstroSectionCard title={a.experience}>
-              <Field
-                label={a.experienceYears}
-                value={String(draft.experienceYears || "")}
-                onChange={(v) =>
-                  patch({ experienceYears: Number.parseInt(v, 10) || 0 })
-                }
-                keyboardType="number-pad"
-              />
-              <Field
-                label={a.proofNotes}
-                value={draft.proofNotes}
-                onChange={(v) => patch({ proofNotes: v })}
-                placeholder={a.proofNotesHint}
-                multiline
-              />
-            </AstroSectionCard>
-          </View>
-        ) : null}
-
-        {step === 3 ? (
-          <View style={styles.stack}>
-            <AstroSectionCard
-              title={a.consultationFee}
-              hint={a.consultationFeeHint}
-            >
-              <Field
-                label={`${a.consultationFee} (MMK)`}
-                value={String(draft.consultationFeeMmk || "")}
-                onChange={(v) =>
-                  patch({ consultationFeeMmk: Number.parseInt(v, 10) || 0 })
-                }
-                keyboardType="number-pad"
-              />
-              <Text style={styles.note}>{a.monetizationNote}</Text>
-              <Field
-                label={a.capacityLimit}
-                value={String(draft.capacityLimit || "")}
-                onChange={(v) =>
-                  patch({ capacityLimit: Number.parseInt(v, 10) || 0 })
-                }
-                keyboardType="number-pad"
-              />
-            </AstroSectionCard>
-
             <AstroSectionCard
               title={a.annualRegistrationFee}
               hint={a.annualRegistrationNote}
@@ -329,31 +307,7 @@ export default function AstrologerRegisterScreen() {
               <Text style={styles.feeAmount}>
                 {formatMmk(ANNUAL_REGISTRATION_FEE_MMK, locale)} MMK
               </Text>
-              <Text style={styles.metricLabel}>{a.regPaymentMethod}</Text>
-              <View style={styles.chipRow}>
-                {REGISTRATION_PAYMENT_METHODS.map((method) => {
-                  const on = draft.registrationPaymentMethod === method;
-                  return (
-                    <Pressable
-                      key={method}
-                      accessibilityRole="button"
-                      onPress={() =>
-                        patch({
-                          registrationPaymentMethod:
-                            method as RegistrationPaymentMethod,
-                        })
-                      }
-                      style={[styles.chip, on && styles.chipOn]}
-                    >
-                      <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                        {methodLabel(method)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
             </AstroSectionCard>
-
             <AstroSectionCard title={a.payoutSection}>
               <Text style={styles.metricLabel}>{a.payoutMethod}</Text>
               <View style={styles.chipRow}>
@@ -386,15 +340,60 @@ export default function AstrologerRegisterScreen() {
                 onChange={(v) => patch({ payoutAccountNumber: v })}
                 keyboardType="phone-pad"
               />
-              <Field
-                label={a.payoutQrUpload}
-                value={draft.payoutQrUrl}
-                onChange={(v) => patch({ payoutQrUrl: v })}
-                placeholder={a.payoutQrPlaceholder}
-                autoCapitalize="none"
-              />
             </AstroSectionCard>
+          </View>
+        ) : null}
 
+        {step === 3 ? (
+          <View style={styles.stack}>
+            <PaymentInstructions
+              amountLabel={`${formatMmk(ANNUAL_REGISTRATION_FEE_MMK, locale)} MMK`}
+              copy={{
+                title: pay.paymentTitle,
+                methods: pay.paymentMethods,
+                walletLabel: pay.walletLabel,
+                temporaryNote: pay.temporaryNote,
+                noQrNote: pay.noQrNote,
+              }}
+            />
+            <Text style={styles.metricLabel}>{a.regPaymentMethod}</Text>
+            <View style={styles.chipRow}>
+              {REGISTRATION_PAYMENT_METHODS.map((method) => {
+                const on = draft.registrationPaymentMethod === method;
+                return (
+                  <Pressable
+                    key={method}
+                    accessibilityRole="button"
+                    onPress={() =>
+                      patch({
+                        registrationPaymentMethod:
+                          method as RegistrationPaymentMethod,
+                      })
+                    }
+                    style={[styles.chip, on && styles.chipOn]}
+                  >
+                    <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                      {methodLabel(method)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Field
+              label={pay.transactionId}
+              value={draft.paymentTransactionId}
+              onChange={(v) => patch({ paymentTransactionId: v })}
+              autoCapitalize="none"
+            />
+            <SlipPicker
+              label={pay.slipUpload}
+              hint={pay.slipHint}
+              value={slip}
+              onChange={setSlip}
+            />
+            <Text style={styles.note}>
+              {pay.walletLabel}: {T1_ASTRO_RECEIVING_WALLET}
+            </Text>
             <Pressable
               accessibilityRole="checkbox"
               accessibilityState={{

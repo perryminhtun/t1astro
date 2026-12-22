@@ -35,6 +35,10 @@ export default function UserStackLayout() {
           name="marketplace"
           options={{ headerShown: false, title: "Marketplace" }}
         />
+        <Stack.Screen
+          name="subscription"
+          options={{ headerShown: false, title: "Premium" }}
+        />
       </Stack>
     </RequireRole>
   );

@@ -45,3 +45,7 @@ ios/
 .cache/
 tmp/
 temp/
+
+# Local payment submissions (never commit slips or account numbers)
+apps/api/.data/
+.data/

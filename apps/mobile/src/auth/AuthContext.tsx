@@ -43,6 +43,8 @@ export type ProfileUpdate = {
   email?: string | null;
   /** Set after registerAstrologer → pending (or admin actions later). */
   astrologerStatus?: AstrologerStatus | null;
+  roles?: AppRole[];
+  primaryRole?: AppRole | null;
 };
 
 type AuthContextValue = {
@@ -61,6 +63,12 @@ type AuthContextValue = {
   completeOnboardingStep1: () => void;
   skipOnboardingStep2: () => void;
   logout: () => void;
+  /** Sign-in CTA: after login, open astrologer registration. */
+  astrologerRegisterIntent: boolean;
+  requestAstrologerRegister: () => void;
+  clearAstrologerRegisterIntent: () => void;
+  /** Promote the signed-in user onto the astrologer application path. */
+  beginAstrologerApplication: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -108,6 +116,8 @@ async function sessionWithSavedProfile(
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [isReady] = useState(true);
+  const [astrologerRegisterIntent, setAstrologerRegisterIntent] =
+    useState(false);
 
   const signInWithGoogle = useCallback(async () => {
     // Placeholder: real flow exchanges Google token with API, then trusts
@@ -153,10 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             : realDisplayName(prev.user.displayName),
       };
       void saveUserProfile(prev.user.id, profileFromSessionUser(nextUser));
-      return {
-        ...prev,
-        user: nextUser,
-      };
+      return toSession(nextUser, prev.authMethod);
     });
   }, []);
 
@@ -176,6 +183,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     setSession(null);
+    setAstrologerRegisterIntent(false);
+  }, []);
+
+  const requestAstrologerRegister = useCallback(() => {
+    setAstrologerRegisterIntent(true);
+  }, []);
+
+  const clearAstrologerRegisterIntent = useCallback(() => {
+    setAstrologerRegisterIntent(false);
+  }, []);
+
+  const beginAstrologerApplication = useCallback(() => {
+    setAstrologerRegisterIntent(false);
+    setSession((prev) => {
+      if (!prev) return prev;
+      const status = prev.user.astrologerStatus ?? "none";
+      if (status === "approved" || status === "pending" || status === "suspended") {
+        return prev;
+      }
+      const roles = prev.user.roles.includes("astrologer")
+        ? prev.user.roles
+        : ([...prev.user.roles, "astrologer"] as AppRole[]);
+      return toSession(
+        {
+          ...prev.user,
+          roles,
+          primaryRole: "astrologer",
+          astrologerStatus: status === "rejected" ? "rejected" : "none",
+        },
+        prev.authMethod,
+      );
+    });
   }, []);
 
   const value = useMemo<AuthContextValue>(
@@ -189,6 +228,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       completeOnboardingStep1,
       skipOnboardingStep2,
       logout,
+      astrologerRegisterIntent,
+      requestAstrologerRegister,
+      clearAstrologerRegisterIntent,
+      beginAstrologerApplication,
     }),
     [
       session,
@@ -200,6 +243,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       completeOnboardingStep1,
       skipOnboardingStep2,
       logout,
+      astrologerRegisterIntent,
+      requestAstrologerRegister,
+      clearAstrologerRegisterIntent,
+      beginAstrologerApplication,
     ],
   );
 

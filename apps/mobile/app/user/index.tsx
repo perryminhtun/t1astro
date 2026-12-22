@@ -23,6 +23,7 @@ import {
   usePhase2BottomNavInset,
 } from "@/components/Phase2BottomNav";
 import { useLocale } from "@/i18n/LocaleContext";
+import { useSubscriptionCopy } from "@/i18n/subscriptionStrings";
 import {
   localeSwitchLabel,
   UI_LOCALES,
@@ -41,6 +42,7 @@ export default function UserCalculatorHomeScreen() {
   const tabInset = usePhase2BottomNavInset();
   const { session, updateProfile } = useAuth();
   const { locale, setLocale, t } = useLocale();
+  const pay = useSubscriptionCopy(locale);
   const user = session?.user;
 
   const [name, setName] = useState(realDisplayName(user?.displayName));
@@ -316,6 +318,13 @@ export default function UserCalculatorHomeScreen() {
                     : "Card ready to share"}
               </Text>
             ) : null}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/user/subscription" as Href)}
+              style={styles.upgradeCta}
+            >
+              <Text style={styles.upgradeCtaText}>{pay.resultUpgradeCta}</Text>
+            </Pressable>
           </View>
         ) : null}
 
@@ -560,6 +569,20 @@ const styles = StyleSheet.create({
   shareFlash: {
     fontSize: 12,
     color: colors.success,
+  },
+  upgradeCta: {
+    marginTop: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: colors.navy,
+  },
+  upgradeCtaText: {
+    color: colors.gold,
+    fontWeight: "700",
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
   },
   phase2Btn: {
     marginTop: 20,
