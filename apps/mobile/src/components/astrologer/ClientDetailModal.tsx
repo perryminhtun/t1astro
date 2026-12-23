@@ -14,6 +14,7 @@ type Labels = {
   notProvided: string;
   assignedBy: string;
   close: string;
+  savedChart?: string;
   assignment: (source: AssignedClient["assignmentSource"]) => string;
 };
 
@@ -66,6 +67,21 @@ export function ClientDetailModal({
             label={labels.birthCity}
             value={client.birthCity ?? labels.notProvided}
           />
+          {client.latitude != null && client.longitude != null ? (
+            <Row
+              label="Latitude / Longitude"
+              value={`${client.latitude}, ${client.longitude}`}
+            />
+          ) : null}
+          {client.luckyNumber != null ? (
+            <Row label="Lucky Number" value={String(client.luckyNumber)} />
+          ) : null}
+          {client.luckyColorName ? (
+            <Row label="Lucky Color" value={client.luckyColorName} />
+          ) : null}
+          {client.readingText ? (
+            <Row label={labels.savedChart ?? "Chart"} value={client.readingText} />
+          ) : null}
           <Row
             label={labels.assignedBy}
             value={labels.assignment(client.assignmentSource)}

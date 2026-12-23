@@ -129,6 +129,29 @@ export type PayoutBatchRecord = {
   createdAt: string;
 };
 
+/** Chart client saved by an approved astrologer. Own-scope only. */
+export type AstrologerClientRecord = {
+  id: string;
+  astrologerId: string;
+  displayName: string;
+  birthDay: number;
+  birthMonth: number;
+  birthYear: number;
+  birthTime: string | null;
+  birthPlace: string;
+  latitude: number | null;
+  longitude: number | null;
+  weekdayIndex: number;
+  weekdayName: string;
+  age: number;
+  luckyColorName: string;
+  luckyColorHex: string;
+  luckyNumber: number;
+  readingText: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type PaymentStoreData = {
   registrations: AstrologerRegistrationRecord[];
   subscriptions: SubscriptionRecord[];
@@ -136,6 +159,7 @@ export type PaymentStoreData = {
   consultationBookings: ConsultationBookingRecord[];
   payoutBatches: PayoutBatchRecord[];
   accounts: UserAccountRecord[];
+  astrologerClients: AstrologerClientRecord[];
 };
 
 const EMPTY: PaymentStoreData = {
@@ -145,6 +169,7 @@ const EMPTY: PaymentStoreData = {
   consultationBookings: [],
   payoutBatches: [],
   accounts: [],
+  astrologerClients: [],
 };
 
 export function defaultPaymentStorePath(): string {
@@ -178,6 +203,7 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
         })),
         payoutBatches: asArray(parsed.payoutBatches),
         accounts: asArray(parsed.accounts),
+        astrologerClients: asArray(parsed.astrologerClients),
       };
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
@@ -215,6 +241,24 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
     },
     async listAccounts() {
       return (await load()).accounts;
+    },
+    async listAstrologerClients(astrologerId?: string) {
+      const rows = (await load()).astrologerClients;
+      if (!astrologerId) return rows;
+      return rows.filter((row) => row.astrologerId === astrologerId);
+    },
+    async findAstrologerClient(id: string) {
+      const rows = (await load()).astrologerClients;
+      return rows.find((row) => row.id === id) ?? null;
+    },
+    async upsertAstrologerClient(record: AstrologerClientRecord) {
+      const data = await load();
+      const astrologerClients = data.astrologerClients.filter(
+        (row) => row.id !== record.id,
+      );
+      astrologerClients.push(record);
+      await save({ ...data, astrologerClients });
+      return record;
     },
     async findAccountByUser(userId: string) {
       const rows = (await load()).accounts;
@@ -371,6 +415,7 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
         consultationBookings: [...next.consultationBookings],
         payoutBatches: [...next.payoutBatches],
         accounts: [...(next.accounts ?? [])],
+        astrologerClients: [...(next.astrologerClients ?? [])],
       });
     },
     async resetForTests() {
@@ -381,6 +426,7 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
         consultationBookings: [],
         payoutBatches: [],
         accounts: [],
+        astrologerClients: [],
       };
       await save(cache);
     },

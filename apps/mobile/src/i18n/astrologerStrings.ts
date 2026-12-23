@@ -7,6 +7,7 @@ export type AstrologerDict = {
   tabOverview: string;
   tabClients: string;
   tabReadings: string;
+  tabChart: string;
   tabBookings: string;
   tabEarnings: string;
   todayBookings: string;
@@ -208,6 +209,31 @@ export type AstrologerDict = {
   logout: string;
   lang: string;
   noTodayBookings: string;
+  todayEmptyNext: string;
+  clientsEmptyNext: string;
+  readingsEmptyNext: string;
+  bookingsEmptyNext: string;
+  earningsQrEmpty: string;
+  earningsPayoutEmpty: string;
+  earningsMondayEmpty: string;
+  payoutAccountSummary: string;
+  mondayPayoutBalance: string;
+  chartTitle: string;
+  chartName: string;
+  chartBirthDate: string;
+  chartBirthTime: string;
+  chartBirthPlace: string;
+  chartLatitude: string;
+  chartLongitude: string;
+  chartPlaceHint: string;
+  chartCalculate: string;
+  chartSave: string;
+  chartSaved: string;
+  chartResultTitle: string;
+  chartNeedPlace: string;
+  chartNeedCoords: string;
+  chartSaveFailed: string;
+  savedChart: string;
   myQrShare: string;
   qrShareHint: string;
   availableOnT1Astro: string;
@@ -229,7 +255,8 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     astroDashboardTitle: "ဆရာ ဒက်ရှ်ဘုတ်",
     tabOverview: "ယနေ့",
     tabClients: "ကလိုင်းယင့်",
-    tabReadings: "ဟောစာ / ယတြာ",
+    tabReadings: "ဟောစာတမ်း / ယတြာ",
+    tabChart: "ဇာတာထုတ်ရန်",
     tabBookings: "Booking / Chat",
     tabEarnings: "ဝင်ငွေ / ပရိုဖိုင်",
     todayBookings: "ယနေ့ Booking",
@@ -242,7 +269,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     featuredOn: "Featured ဖွင့်ထားသည်",
     featuredOff: "Featured မဟုတ်",
     clientsTitle: "Assigned ကလိုင်းယင့်များ",
-    clientsEmpty: "Assigned ကလိုင်းယင့် မရှိသေးပါ။",
+    clientsEmpty: "ကလိုင်းယင့် မရှိသေးပါ။ ဇာတာထုတ်ရန် တက်ဘ်တွင် အမည်နှင့် မွေးစာရင်း ထည့်ပြီး သိမ်းပါ။",
     clientDetail: "အသေးစိတ်",
     birthDate: "မွေးသက္ကရာဇ်",
     mweNan: "မွေးနံ",
@@ -255,8 +282,8 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     assignmentAdmin: "Admin",
     assignmentUser: "အသုံးပြုသူ ရွေးချယ်",
     close: "ပိတ်မည်",
-    readingsTitle: "ဟောစာနှင့် ယတြာ",
-    readingsEmpty: "မှတ်စု မရှိသေးပါ။",
+    readingsTitle: "ဟောစာတမ်းနှင့် ယတြာ",
+    readingsEmpty: "မှတ်စု မရှိသေးပါ။ ကလိုင်းယင့် ရှိမှ မှတ်စု အသစ် ရေးနိုင်သည်။ ဇာတာထုတ်ရန် တက်ဘ်တွင် ကလိုင်းယင့် သိမ်းပါ။",
     periodWeekly: "အပတ်စဉ်",
     periodMonthly: "လစဉ်",
     periodYearly: "နှစ်စဉ်",
@@ -272,7 +299,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     newReading: "မှတ်စု အသစ်",
     editReading: "ပြင်မည်",
     bookingsTitle: "Booking နှင့် Chat",
-    bookingsEmpty: "Booking မရှိသေးပါ။",
+    bookingsEmpty: "Booking မရှိသေးပါ။ ကလိုင်းယင့် booking ဝင်လာလျှင် ဤနေရာတွင် Chat ဖွင့်နိုင်သည်။",
     statusPendingPayment: "ငွေပေးချေရန်",
     statusConfirmed: "အတည်ပြုပြီး",
     statusCompleted: "ပြီးဆုံး",
@@ -317,7 +344,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     platformCommission: "Platform ကော်မရှင်",
     commissionValue: (pct) => `${pct}%`,
     payoutHistory: "Net payout မှတ်တမ်း",
-    payoutEmpty: "Payout မရှိသေးပါ။",
+    payoutEmpty: "Payout မရှိသေးပါ။ ပြီးစီးသော consultation ပြီးမှ တနင်္လာ payout ပေါ်ပါမည်။",
     payoutPending: "စောင့်ဆိုင်း",
     payoutPaid: "ပေးပြီး",
     grossFee: "Gross fee",
@@ -448,6 +475,31 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     logout: "ထွက်မည်",
     lang: "ဘာသာ",
     noTodayBookings: "ယနေ့ booking မရှိပါ။",
+    todayEmptyNext: "ယနေ့ booking မရှိသေးပါ။ Booking / Chat တက်ဘ်ကို ဖွင့်ပြီး booking အသစ်များကို စစ်ပါ။",
+    clientsEmptyNext: "ဇာတာထုတ်ရန် တက်ဘ်တွင် အမည်၊ မွေးရက်နှင့် မွေးရပ် ထည့်ပြီး ကလိုင်းယင့်အဖြစ် သိမ်းပါ။",
+    readingsEmptyNext: "ကလိုင်းယင့် သိမ်းပြီးမှ ဟောစာတမ်း / ယတြာ မှတ်စု အသစ် ရေးနိုင်သည်။",
+    bookingsEmptyNext: "ကလိုင်းယင့် booking ဝင်လာရန် ဆိုင်းငံ့ပါ။ QR ကို ဝင်ငွေ / ပရိုဖိုင် တက်ဘ်မှ မျှဝေနိုင်သည်။",
+    earningsQrEmpty: "QR မရသေးပါ။ အတည်ပြုပြီး public slug ရမှ ဤနေရာတွင် ပြပါမည်။",
+    earningsPayoutEmpty: "Payout အကောင့် မရှိသေးပါ။ မှတ်ပုံတင်စဉ် ထည့်ထားသော အကောင့်ကို စစ်ပါ။",
+    earningsMondayEmpty: "တနင်္လာ ၉၀% payout လက်ကျန် မရှိသေးပါ။ ပြီးစီးသော consultation စာရင်း ပေါ်မှ ဤနေရာတွင် ပြပါမည်။",
+    payoutAccountSummary: "Payout အကောင့် အကျဉ်း",
+    mondayPayoutBalance: "တနင်္လာ ၉၀% payout လက်ကျန်",
+    chartTitle: "ဇာတာထုတ်ရန်",
+    chartName: "အမည်",
+    chartBirthDate: "မွေးရက် / လ / နှစ်",
+    chartBirthTime: "မွေးဖွားချိန်",
+    chartBirthPlace: "မွေးရပ် (မြို့/ရွာ)",
+    chartLatitude: "Latitude",
+    chartLongitude: "Longitude",
+    chartPlaceHint: "မြို့ သို့မဟုတ် ရွာ ရွေးပါ။ Latitude နှင့် Longitude အလိုအလျောက် ပြည့်ပါမည်။ လိုအပ်လျှင် ကိုယ်တိုင် ပြင်နိုင်သည်။",
+    chartCalculate: "တွက်မည်",
+    chartSave: "ကလိုင်းယင့်အဖြစ် သိမ်းမည်",
+    chartSaved: "ကလိုင်းယင့် စာရင်းတွင် သိမ်းပြီးပါပြီ။",
+    chartResultTitle: "တွက်ချက်မှု ရလဒ်",
+    chartNeedPlace: "မွေးရပ် (မြို့/ရွာ) ထည့်ပါ။",
+    chartNeedCoords: "Latitude နှင့် Longitude ကို မှန်ကန်အောင် ထည့်ပါ။",
+    chartSaveFailed: "ကလိုင်းယင့် သိမ်း၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    savedChart: "သိမ်းထားသော ဇာတာ",
     myQrShare: "ကျွန်ုပ်၏ QR နှင့် မျှဝေရန်",
     qrShareHint: "ကလိုင်းယင့်များထံ ဤလင့်ခ်ကို မျှဝေပါ။",
     availableOnT1Astro: "T1 Astro တွင် ရရှိနိုင်သည်",
@@ -468,6 +520,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     tabOverview: "Today",
     tabClients: "Clients",
     tabReadings: "Readings",
+    tabChart: "Chart",
     tabBookings: "Bookings",
     tabEarnings: "Earnings",
     todayBookings: "Today's bookings",
@@ -480,7 +533,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     featuredOn: "Featured on",
     featuredOff: "Not featured",
     clientsTitle: "Assigned clients",
-    clientsEmpty: "No assigned clients yet.",
+    clientsEmpty: "No clients yet. Open Chart, enter birth details, and save the client.",
     clientDetail: "Details",
     birthDate: "Birth date",
     mweNan: "Weekday (မွေးနံ)",
@@ -494,7 +547,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     assignmentUser: "User choice",
     close: "Close",
     readingsTitle: "Readings & remedies",
-    readingsEmpty: "No notes yet.",
+    readingsEmpty: "No notes yet. Save a client on Chart, then add a reading note.",
     periodWeekly: "Weekly",
     periodMonthly: "Monthly",
     periodYearly: "Yearly",
@@ -510,7 +563,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     newReading: "New note",
     editReading: "Edit",
     bookingsTitle: "Bookings & chat",
-    bookingsEmpty: "No bookings yet.",
+    bookingsEmpty: "No bookings yet. New client bookings will appear here for chat.",
     statusPendingPayment: "Pending payment",
     statusConfirmed: "Confirmed",
     statusCompleted: "Completed",
@@ -555,7 +608,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     platformCommission: "Platform commission",
     commissionValue: (pct) => `${pct}%`,
     payoutHistory: "Net payout history",
-    payoutEmpty: "No payouts yet.",
+    payoutEmpty: "No payouts yet. Monday payouts appear after completed consultations.",
     payoutPending: "Pending",
     payoutPaid: "Paid",
     grossFee: "Gross fee",
@@ -685,6 +738,31 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     logout: "Log out",
     lang: "Language",
     noTodayBookings: "No bookings today.",
+    todayEmptyNext: "No bookings today. Open Booking / Chat to review incoming bookings.",
+    clientsEmptyNext: "Open Chart, enter the name, birth date, and birthplace, then save the client.",
+    readingsEmptyNext: "Save a client first, then write a new reading note.",
+    bookingsEmptyNext: "Wait for a client booking. Share your QR from Earnings / Profile.",
+    earningsQrEmpty: "QR is not ready yet. It appears after approval assigns a public slug.",
+    earningsPayoutEmpty: "No payout account yet. Check the account saved during registration.",
+    earningsMondayEmpty: "No Monday 90% payout balance yet. It appears from the payout ledger after completed consultations.",
+    payoutAccountSummary: "Payout account summary",
+    mondayPayoutBalance: "Monday 90% payout balance",
+    chartTitle: "Calculate chart",
+    chartName: "Name",
+    chartBirthDate: "Birth day / month / year",
+    chartBirthTime: "Birth time",
+    chartBirthPlace: "Birthplace (city/village)",
+    chartLatitude: "Latitude",
+    chartLongitude: "Longitude",
+    chartPlaceHint: "Choose a city or village to fill latitude and longitude. You can still edit both fields.",
+    chartCalculate: "Calculate",
+    chartSave: "Save as client",
+    chartSaved: "Saved to the Clients tab.",
+    chartResultTitle: "Calculated result",
+    chartNeedPlace: "Enter the birthplace city or village.",
+    chartNeedCoords: "Enter a valid latitude and longitude.",
+    chartSaveFailed: "Could not save the client. Try again.",
+    savedChart: "Saved chart",
     myQrShare: "My QR & Share",
     qrShareHint: "Share this link with clients.",
     availableOnT1Astro: "Available on T1 Astro",
@@ -705,6 +783,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     tabOverview: "今日",
     tabClients: "客户",
     tabReadings: "解读 / 化解",
+    tabChart: "排盘",
     tabBookings: "预约 / 聊天",
     tabEarnings: "收益 / 资料",
     todayBookings: "今日预约",
@@ -717,7 +796,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     featuredOn: "已精选",
     featuredOff: "未精选",
     clientsTitle: "已分配客户",
-    clientsEmpty: "暂无已分配客户。",
+    clientsEmpty: "暂无客户。请打开排盘，填写出生资料并保存客户。",
     clientDetail: "详情",
     birthDate: "出生日期",
     mweNan: "出生曜日",
@@ -731,7 +810,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     assignmentUser: "用户选择",
     close: "关闭",
     readingsTitle: "解读与化解",
-    readingsEmpty: "暂无笔记。",
+    readingsEmpty: "暂无笔记。请先在排盘保存客户，再写解读笔记。",
     periodWeekly: "每周",
     periodMonthly: "每月",
     periodYearly: "每年",
@@ -747,7 +826,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     newReading: "新建笔记",
     editReading: "编辑",
     bookingsTitle: "预约与聊天",
-    bookingsEmpty: "暂无预约。",
+    bookingsEmpty: "暂无预约。新的客户预约会出现在此处，可打开聊天。",
     statusPendingPayment: "待付款",
     statusConfirmed: "已确认",
     statusCompleted: "已完成",
@@ -790,7 +869,7 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     platformCommission: "平台佣金",
     commissionValue: (pct) => `${pct}%`,
     payoutHistory: "净分成记录",
-    payoutEmpty: "暂无分成。",
+    payoutEmpty: "暂无分成。完成咨询后才会出现周一分成。",
     payoutPending: "待结算",
     payoutPaid: "已支付",
     grossFee: "总费用",
@@ -912,6 +991,31 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     logout: "退出登录",
     lang: "语言",
     noTodayBookings: "今日无预约。",
+    todayEmptyNext: "今日暂无预约。请打开预约 / 聊天查看新预约。",
+    clientsEmptyNext: "请打开排盘，填写姓名、出生日期和出生地，然后保存客户。",
+    readingsEmptyNext: "请先保存客户，再写新的解读笔记。",
+    bookingsEmptyNext: "请等待客户预约。可在收益 / 资料页分享二维码。",
+    earningsQrEmpty: "二维码尚未就绪。审核通过并分配公开链接后会显示。",
+    earningsPayoutEmpty: "暂无收款账户。请核对注册时保存的账户。",
+    earningsMondayEmpty: "暂无周一 90% 分成余额。完成咨询并写入分成账本后会显示。",
+    payoutAccountSummary: "收款账户摘要",
+    mondayPayoutBalance: "周一 90% 分成余额",
+    chartTitle: "排盘计算",
+    chartName: "姓名",
+    chartBirthDate: "出生日 / 月 / 年",
+    chartBirthTime: "出生时间",
+    chartBirthPlace: "出生地（城镇/村庄）",
+    chartLatitude: "纬度",
+    chartLongitude: "经度",
+    chartPlaceHint: "选择城镇或村庄后会自动填入纬度和经度，之后仍可手动修改。",
+    chartCalculate: "计算",
+    chartSave: "保存为客户",
+    chartSaved: "已保存到客户页。",
+    chartResultTitle: "计算结果",
+    chartNeedPlace: "请填写出生城镇或村庄。",
+    chartNeedCoords: "请填写有效的纬度和经度。",
+    chartSaveFailed: "无法保存客户，请重试。",
+    savedChart: "已保存的盘",
     myQrShare: "我的二维码与分享",
     qrShareHint: "将此链接分享给客户。",
     availableOnT1Astro: "可在 T1 Astro 使用",

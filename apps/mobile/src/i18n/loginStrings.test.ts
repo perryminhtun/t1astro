@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { loginStrings } from "./loginStrings.ts";
 
-test("sign-in copy keeps Google user login and localized admin login", () => {
+test("sign-in copy keeps Google user login; admin copy stays for the web admin route", () => {
   assert.equal(loginStrings.my.helper, "Google အကောင့်ဖြင့် ဝင်ရောက်ပါ");
   assert.equal(loginStrings.en.helper, "Sign in with your Google account");
   assert.equal(loginStrings.zh.helper, "使用 Google 账号登录");

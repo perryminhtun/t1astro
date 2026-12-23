@@ -111,6 +111,13 @@ export type AssignedClient = {
   /** Optional progressive fields. */
   birthTime: string | null;
   birthCity: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  weekdayName?: string | null;
+  age?: number | null;
+  luckyColorName?: string | null;
+  luckyNumber?: number | null;
+  readingText?: string | null;
   /** Client chat language; translation default target. */
   preferredLang: "my" | "en" | "zh";
   assignedAt: string;
