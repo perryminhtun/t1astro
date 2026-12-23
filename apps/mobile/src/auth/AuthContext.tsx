@@ -14,6 +14,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { loginAdminWithPassword } from "./adminLogin";
+import { clearAdminAccessToken, setAdminAccessToken } from "./adminSession";
 import { realDisplayName } from "./displayName";
 import { DEV_AUTH_FIXTURES, type DevFixtureId } from "./devFixtures";
 import {
@@ -28,7 +30,7 @@ export type AuthSession = {
   /** Resolved stack role (deterministic priority when multi-role). */
   primaryRole: AppRole;
   /** How the session was obtained (stub until real Google/Phone OTP). */
-  authMethod: AuthMethod | "dev_fixture";
+  authMethod: AuthMethod | "dev_fixture" | "admin_password";
 };
 
 export type ProfileUpdate = {
@@ -56,6 +58,11 @@ type AuthContextValue = {
    */
   signInWithGoogle: () => Promise<void>;
   signInWithPhoneOtp: (phoneE164: string) => Promise<void>;
+  /** Username/password checked by the API. Issues a server admin session. */
+  signInWithAdminPassword: (
+    username: string,
+    password: string,
+  ) => Promise<void>;
   /** __DEV__ only — never call in production builds. */
   signInWithDevFixture: (id: DevFixtureId) => void;
   /** Persist calculator / profile fields into the session user stub. */
@@ -122,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     // Placeholder: real flow exchanges Google token with API, then trusts
     // server-verified roles[] / primaryRole only. Do not autofill a fake name.
+    clearAdminAccessToken();
     setSession(
       await sessionWithSavedProfile(
         stubServerUser("identity:google"),
@@ -132,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithPhoneOtp = useCallback(async (phoneE164: string) => {
     const identityId = `identity:phone:${phoneE164 || "unknown"}`;
+    clearAdminAccessToken();
     setSession(
       await sessionWithSavedProfile(
         stubServerUser(identityId, { phoneE164: phoneE164 || null }),
@@ -139,6 +148,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ),
     );
   }, []);
+
+  const signInWithAdminPassword = useCallback(
+    async (username: string, password: string) => {
+      const result = await loginAdminWithPassword(username, password);
+      setAdminAccessToken(result.token);
+      setSession(toSession(result.user, "admin_password"));
+    },
+    [],
+  );
 
   const signInWithDevFixture = useCallback((id: DevFixtureId) => {
     if (!__DEV__) {
@@ -148,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!fixture) {
       throw new Error(`Unknown fixture: ${id}`);
     }
+    clearAdminAccessToken();
     void sessionWithSavedProfile(fixture.user, "dev_fixture").then(setSession);
   }, []);
 
@@ -182,6 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    clearAdminAccessToken();
     setSession(null);
     setAstrologerRegisterIntent(false);
   }, []);
@@ -223,6 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isReady,
       signInWithGoogle,
       signInWithPhoneOtp,
+      signInWithAdminPassword,
       signInWithDevFixture,
       updateProfile,
       completeOnboardingStep1,
@@ -238,6 +259,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isReady,
       signInWithGoogle,
       signInWithPhoneOtp,
+      signInWithAdminPassword,
       signInWithDevFixture,
       updateProfile,
       completeOnboardingStep1,

@@ -11,7 +11,8 @@ import { pingApiHealth } from "@/services/apiHealth";
  * After login, `index` redirects into the stack matching server-verified
  * primary role (resolvePrimaryRole: admin > investor > astrologer > user).
  * User first screen = calculator-first home (D52), not a menu hub.
- * Auth = Google + Phone OTP only (stubs); no production role picker.
+ * Normal users sign in with the Google stub. Admin uses API username/password.
+ * No production role picker.
  */
 export default function RootLayout() {
   useEffect(() => {

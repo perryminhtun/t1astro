@@ -5,6 +5,14 @@ export type LoginCopy = {
   helper: string;
   continueGoogle: string;
   registerAsAstrologer: string;
+  adminLogin: string;
+  adminHelper: string;
+  adminUsername: string;
+  adminPassword: string;
+  adminSubmit: string;
+  adminInvalid: string;
+  adminUnavailable: string;
+  adminNetwork: string;
   terms: string;
   privacy: string;
   backToSignIn: string;
@@ -22,6 +30,14 @@ export const loginStrings: Record<UiLocale, LoginCopy> = {
     helper: "Google အကောင့်ဖြင့် ဝင်ရောက်ပါ",
     continueGoogle: "Google ဖြင့်ဝင်ရန်",
     registerAsAstrologer: "ဗေဒင်ဆရာအဖြစ် စာရင်းသွင်းရန်",
+    adminLogin: "အက်ဒမင် ဝင်ရောက်ရန်",
+    adminHelper: "အက်ဒမင် အသုံးပြုသူအမည်နှင့် စကားဝှက်ဖြင့် ဝင်ပါ။",
+    adminUsername: "အသုံးပြုသူအမည်",
+    adminPassword: "စကားဝှက်",
+    adminSubmit: "အက်ဒမင်အဖြစ် ဝင်ရန်",
+    adminInvalid: "အသုံးပြုသူအမည် သို့မဟုတ် စကားဝှက် မမှန်ပါ။",
+    adminUnavailable: "အက်ဒမင် ဝင်ရောက်မှု မရနိုင်သေးပါ။",
+    adminNetwork: "ဆာဗာသို့ မရောက်နိုင်ပါ။ ထပ်ကြိုးစားပါ။",
     terms: "ဝန်ဆောင်မှု စည်းကမ်းများ",
     privacy: "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
     backToSignIn: "ဝင်ရောက်ရန် စာမျက်နှာသို့",
@@ -45,6 +61,14 @@ export const loginStrings: Record<UiLocale, LoginCopy> = {
     helper: "Sign in with your Google account",
     continueGoogle: "Continue with Google",
     registerAsAstrologer: "Register as Astrologer",
+    adminLogin: "Admin login",
+    adminHelper: "Sign in with the admin username and password.",
+    adminUsername: "Username",
+    adminPassword: "Password",
+    adminSubmit: "Sign in as admin",
+    adminInvalid: "Username or password is incorrect.",
+    adminUnavailable: "Admin login is not available.",
+    adminNetwork: "Could not reach the server. Try again.",
     terms: "Terms of Service",
     privacy: "Privacy Policy",
     backToSignIn: "Back to Sign in",
@@ -68,6 +92,14 @@ export const loginStrings: Record<UiLocale, LoginCopy> = {
     helper: "使用 Google 账号登录",
     continueGoogle: "使用 Google 继续",
     registerAsAstrologer: "占卜师注册",
+    adminLogin: "管理员登录",
+    adminHelper: "请使用管理员用户名和密码登录。",
+    adminUsername: "用户名",
+    adminPassword: "密码",
+    adminSubmit: "以管理员身份登录",
+    adminInvalid: "用户名或密码不正确。",
+    adminUnavailable: "暂时无法使用管理员登录。",
+    adminNetwork: "无法连接服务器，请重试。",
     terms: "服务条款",
     privacy: "隐私政策",
     backToSignIn: "返回登录",
