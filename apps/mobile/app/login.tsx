@@ -76,6 +76,22 @@ export default function LoginScreen() {
     }
   }
 
+  /**
+   * Registration still needs the existing Google session. The Sign In
+   * register button used to set a flag and stay on this screen, which
+   * looked like a dead tap on the phone. Start that Google sign-in here
+   * so the existing post-login path can open astrologer registration.
+   */
+  async function onRegisterAsAstrologer() {
+    requestAstrologerRegister();
+    setBusy(true);
+    try {
+      await signInWithGoogle();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <ScrollView
       style={styles.scroll}
@@ -123,8 +139,9 @@ export default function LoginScreen() {
 
         <Pressable
           accessibilityRole="button"
-          onPress={requestAstrologerRegister}
-          style={styles.registerBtn}
+          disabled={busy}
+          onPress={onRegisterAsAstrologer}
+          style={[styles.registerBtn, busy && styles.disabled]}
         >
           <Text style={styles.registerBtnText}>{copy.registerAsAstrologer}</Text>
         </Pressable>
@@ -232,8 +249,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   hint: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 22,
     color: colors.muted,
     textAlign: "center",
   },
@@ -250,7 +267,7 @@ const styles = StyleSheet.create({
     color: colors.gold,
     fontWeight: "700",
     fontSize: 16,
-    lineHeight: 20,
+    lineHeight: 24,
     textAlign: "center",
   },
   legalRow: {
