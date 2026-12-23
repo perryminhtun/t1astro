@@ -3,6 +3,13 @@ import { pathToFileURL } from "node:url";
 import Fastify from "fastify";
 import { loadEnv } from "./config/env.js";
 import {
+  archiveApprovedAstrologer,
+  editApprovedAstrologer,
+  getApprovedAstrologer,
+  listApprovedAstrologers,
+  setApprovedAstrologerStatus,
+} from "./approvedAstrologers.js";
+import {
   authenticateAdminLogin,
   readAdminSession,
   type AdminAuthConfig,
@@ -163,6 +170,75 @@ export async function buildApp(env = loadEnv()) {
     const result = await getUserAccountByEmail(paymentStore, email);
     return reply.code(result.status).send(result.body);
   });
+
+  app.get("/v1/admin/approved-astrologers", async (request, reply) => {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
+      return reply.code(403).send({ error: "admin_required" });
+    }
+    const result = await listApprovedAstrologers(
+      paymentStore,
+      (request.query ?? {}) as Record<string, unknown>,
+    );
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.get("/v1/admin/approved-astrologers/:id", async (request, reply) => {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
+      return reply.code(403).send({ error: "admin_required" });
+    }
+    const { id } = request.params as { id: string };
+    const result = await getApprovedAstrologer(paymentStore, id);
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.post("/v1/admin/approved-astrologers/:id", async (request, reply) => {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
+      return reply.code(403).send({ error: "admin_required" });
+    }
+    const { id } = request.params as { id: string };
+    const result = await editApprovedAstrologer(
+      paymentStore,
+      id,
+      (request.body ?? {}) as Record<string, unknown>,
+    );
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.post(
+    "/v1/admin/approved-astrologers/:id/status",
+    async (request, reply) => {
+      if (!readAdminSession(request.headers.authorization, adminAuth)) {
+        return reply.code(403).send({ error: "admin_required" });
+      }
+      const { id } = request.params as { id: string };
+      const status = (request.body as { status?: string } | undefined)?.status;
+      if (status !== "active" && status !== "suspended") {
+        return reply.code(400).send({ error: "status_invalid" });
+      }
+      const result = await setApprovedAstrologerStatus(
+        paymentStore,
+        id,
+        status,
+      );
+      return reply.code(result.status).send(result.body);
+    },
+  );
+
+  app.post(
+    "/v1/admin/approved-astrologers/:id/archive",
+    async (request, reply) => {
+      if (!readAdminSession(request.headers.authorization, adminAuth)) {
+        return reply.code(403).send({ error: "admin_required" });
+      }
+      const { id } = request.params as { id: string };
+      const result = await archiveApprovedAstrologer(
+        paymentStore,
+        id,
+        (request.body ?? {}) as Record<string, unknown>,
+      );
+      return reply.code(result.status).send(result.body);
+    },
+  );
 
   app.get("/v1/admin/astrologer-registrations", async (request, reply) => {
     if (!readAdminSession(request.headers.authorization, adminAuth)) {

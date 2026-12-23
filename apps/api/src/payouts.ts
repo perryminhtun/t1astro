@@ -106,7 +106,15 @@ export async function summarizeAccounting(store: PaymentStore) {
   }
 
   for (const reg of registrations) {
-    if (reg.status !== "approved" && reg.paymentStatus !== "verified") continue;
+    if (
+      reg.status !== "approved" &&
+      reg.status !== "suspended" &&
+      reg.status !== "archived" &&
+      reg.status !== "deleted" &&
+      reg.paymentStatus !== "verified"
+    ) {
+      continue;
+    }
     const fee = platformFeeRevenueMmk(reg.registrationFeeMmk);
     t1AstroRevenueMmk += fee.t1AstroRevenueMmk;
   }
