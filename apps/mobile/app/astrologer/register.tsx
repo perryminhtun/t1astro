@@ -497,6 +497,14 @@ export default function AstrologerRegisterScreen() {
             <Text style={styles.note}>
               {pay.walletLabel}: {T1_ASTRO_RECEIVING_WALLET}
             </Text>
+            <View
+              collapsable={false}
+              style={styles.payoutTermsBox}
+              testID="payout-terms-box"
+            >
+              <Text style={styles.payoutTermsTitle}>{a.payoutTermsTitle}</Text>
+              <Text style={styles.payoutTermsBody}>{a.payoutTermsBody}</Text>
+            </View>
           </View>
         ) : null}
       </ScrollView>
@@ -777,10 +785,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 16,
   },
+  payoutTermsBox: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    gap: 8,
+    flexShrink: 0,
+  },
+  payoutTermsTitle: {
+    fontSize: 15,
+    lineHeight: 24,
+    fontWeight: "800",
+    color: colors.navy,
+  },
+  payoutTermsBody: {
+    fontSize: 13,
+    lineHeight: 22,
+    color: colors.ink,
+  },
   termsText: {
     flex: 1,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 22,
     color: colors.ink,
     fontWeight: "600",
   },
