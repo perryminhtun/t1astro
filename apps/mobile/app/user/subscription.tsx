@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/AuthContext";
 import { PaymentInstructions } from "@/components/payments/PaymentInstructions";
@@ -33,6 +34,7 @@ export default function SubscriptionScreen() {
   const { session } = useAuth();
   const { locale } = useLocale();
   const copy = useSubscriptionCopy(locale);
+  const insets = useSafeAreaInsets();
   const tabInset = usePhase2BottomNavInset();
   const [plan, setPlan] = useState<SubscriptionPlan>("monthly");
   const [method, setMethod] = useState<PaymentMethod>("kbzpay");
@@ -71,13 +73,15 @@ export default function SubscriptionScreen() {
 
   return (
     <View style={styles.shell}>
-      <ScrollView
-        contentContainerStyle={[styles.root, { paddingBottom: tabInset }]}
-        keyboardShouldPersistTaps="handled"
-      >
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
         <Text style={styles.title}>{copy.subscriptionTitle}</Text>
         <Text style={styles.hint}>{copy.subscriptionSubtitle}</Text>
-
+      </View>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.root, { paddingBottom: 20 }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.planRow}>
           <PlanCard
             title={copy.monthlyPlan}
@@ -178,6 +182,8 @@ export default function SubscriptionScreen() {
             {busy ? copy.submitting : copy.submit}
           </Text>
         </Pressable>
+      </ScrollView>
+      <View style={[styles.footer, { paddingBottom: tabInset }]}>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.back()}
@@ -185,7 +191,7 @@ export default function SubscriptionScreen() {
         >
           <Text style={styles.backText}>{copy.back}</Text>
         </Pressable>
-      </ScrollView>
+      </View>
       <Phase2BottomNav />
     </View>
   );
@@ -219,8 +225,17 @@ function PlanCard({
 }
 
 const styles = StyleSheet.create({
-  shell: { flex: 1, backgroundColor: colors.canvas },
-  root: { padding: 20, gap: 12 },
+  shell: { flex: 1, backgroundColor: colors.canvas, position: "relative" },
+  header: {
+    paddingHorizontal: 20,
+    paddingBottom: 8,
+    backgroundColor: colors.canvas,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    gap: 4,
+  },
+  scroll: { flex: 1 },
+  root: { paddingHorizontal: 20, paddingTop: 16, gap: 12 },
   title: { fontSize: 26, fontWeight: "800", color: colors.navy },
   hint: { fontSize: 14, lineHeight: 20, color: colors.muted },
   planRow: { flexDirection: "row", gap: 10 },
@@ -288,6 +303,29 @@ const styles = StyleSheet.create({
   },
   submitText: { color: colors.gold, fontWeight: "800", fontSize: 16 },
   disabled: { opacity: 0.6 },
-  back: { alignItems: "center", paddingVertical: 8 },
-  backText: { color: colors.navy, fontWeight: "700" },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    backgroundColor: colors.canvas,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  back: {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 48,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.navy,
+    backgroundColor: colors.surface,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  backText: {
+    color: colors.navy,
+    fontWeight: "800",
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: "center",
+  },
 });

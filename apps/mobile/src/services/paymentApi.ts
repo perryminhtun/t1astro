@@ -91,7 +91,56 @@ export async function fetchAstrologerRegistrationApi(userId: string) {
       status: string;
       paymentStatus: string;
       displayName: string;
+      listed?: boolean;
+      active?: boolean;
     }>(`/v1/astrologer-registrations/${encodeURIComponent(userId)}`);
+  } catch {
+    return null;
+  }
+}
+
+export type PublicAstrologerListResponse = {
+  astrologers: Array<{
+    id: string;
+    userId: string;
+    name: string;
+    publicSlug: string | null;
+    verified: boolean;
+    specialties: string[];
+    experienceYears: number;
+    languages: Array<"my" | "en" | "zh">;
+    rating: number;
+    reviewCount: number;
+    sessionPriceMmk: number;
+    badges: Array<"featured" | "boosted">;
+    status: "approved";
+    listed: boolean;
+    active: boolean;
+    registrationExpiresAt: string;
+  }>;
+};
+
+export async function fetchPublicAstrologersApi() {
+  return request<PublicAstrologerListResponse>("/v1/astrologers");
+}
+
+export type UserAccountApi = {
+  userId: string;
+  email: string | null;
+  phoneE164: string | null;
+  displayName: string;
+  roles: Array<"user" | "astrologer" | "investor" | "admin">;
+  primaryRole: "user" | "astrologer" | "investor" | "admin";
+  astrologerStatus: "none" | "pending" | "approved" | "rejected" | "suspended";
+  listed: boolean;
+  active: boolean;
+};
+
+export async function fetchUserAccountApi(userId: string) {
+  try {
+    return await request<UserAccountApi>(
+      `/v1/users/${encodeURIComponent(userId)}`,
+    );
   } catch {
     return null;
   }

@@ -14,6 +14,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { fetchUserAccountApi } from "@/services/paymentApi";
+
 import { loginAdminWithPassword } from "./adminLogin";
 import { clearAdminAccessToken, setAdminAccessToken } from "./adminSession";
 import { realDisplayName } from "./displayName";
@@ -117,7 +119,21 @@ async function sessionWithSavedProfile(
   authMethod: AuthSession["authMethod"],
 ): Promise<AuthSession> {
   const saved = await loadUserProfile(user.id);
-  return toSession(mergeSavedProfile(user, saved), authMethod);
+  const merged = mergeSavedProfile(user, saved);
+  const account = await fetchUserAccountApi(merged.id);
+  if (!account) return toSession(merged, authMethod);
+  return toSession(
+    {
+      ...merged,
+      displayName: realDisplayName(account.displayName) || merged.displayName,
+      roles: account.roles,
+      primaryRole: account.primaryRole,
+      astrologerStatus: account.astrologerStatus,
+      email: account.email ?? merged.email,
+      phoneE164: account.phoneE164 ?? merged.phoneE164,
+    },
+    authMethod,
+  );
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

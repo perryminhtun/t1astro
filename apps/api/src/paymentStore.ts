@@ -50,6 +50,26 @@ export type AstrologerRegistrationRecord = {
   receivingWallet: string;
   createdAt: string;
   reviewedAt: string | null;
+  /** Public directory listing. Set true only after admin approval. */
+  listed?: boolean;
+  /** Account/listing activity. Set true only after admin approval. */
+  active?: boolean;
+  publicSlug?: string | null;
+  registrationExpiresAt?: string | null;
+  consultationFeeMmk?: number;
+};
+
+export type UserAccountRecord = {
+  userId: string;
+  email: string | null;
+  phoneE164: string | null;
+  displayName: string;
+  roles: Array<"user" | "astrologer" | "investor" | "admin">;
+  primaryRole: "user" | "astrologer" | "investor" | "admin";
+  astrologerStatus: "none" | "pending" | "approved" | "rejected" | "suspended";
+  listed: boolean;
+  active: boolean;
+  updatedAt: string;
 };
 
 export type SubscriptionRecord = {
@@ -110,6 +130,7 @@ export type PaymentStoreData = {
   astrologerPayouts: AstrologerPayoutProfile[];
   consultationBookings: ConsultationBookingRecord[];
   payoutBatches: PayoutBatchRecord[];
+  accounts: UserAccountRecord[];
 };
 
 const EMPTY: PaymentStoreData = {
@@ -118,6 +139,7 @@ const EMPTY: PaymentStoreData = {
   astrologerPayouts: [],
   consultationBookings: [],
   payoutBatches: [],
+  accounts: [],
 };
 
 export function defaultPaymentStorePath(): string {
@@ -150,6 +172,7 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
           payoutStatus: row.payoutStatus ?? null,
         })),
         payoutBatches: asArray(parsed.payoutBatches),
+        accounts: asArray(parsed.accounts),
       };
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
@@ -184,6 +207,29 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
     },
     async listPayoutBatches() {
       return (await load()).payoutBatches;
+    },
+    async listAccounts() {
+      return (await load()).accounts;
+    },
+    async findAccountByUser(userId: string) {
+      const rows = (await load()).accounts;
+      return rows.find((row) => row.userId === userId) ?? null;
+    },
+    async findAccountByEmail(email: string) {
+      const needle = email.trim().toLowerCase();
+      if (!needle) return null;
+      const rows = (await load()).accounts;
+      return (
+        rows.find((row) => (row.email ?? "").trim().toLowerCase() === needle) ??
+        null
+      );
+    },
+    async upsertAccount(record: UserAccountRecord) {
+      const data = await load();
+      const accounts = data.accounts.filter((row) => row.userId !== record.userId);
+      accounts.push(record);
+      await save({ ...data, accounts });
+      return record;
     },
     async findRegistrationByUser(userId: string) {
       const rows = (await load()).registrations;
@@ -310,6 +356,7 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
         astrologerPayouts: [...next.astrologerPayouts],
         consultationBookings: [...next.consultationBookings],
         payoutBatches: [...next.payoutBatches],
+        accounts: [...(next.accounts ?? [])],
       });
     },
     async resetForTests() {
@@ -319,6 +366,7 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
         astrologerPayouts: [],
         consultationBookings: [],
         payoutBatches: [],
+        accounts: [],
       };
       await save(cache);
     },

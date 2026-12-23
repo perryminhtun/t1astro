@@ -20,9 +20,12 @@ import {
 import { createPaymentStore } from "./paymentStore.js";
 import {
   getAstrologerRegistration,
+  getUserAccount,
+  getUserAccountByEmail,
   getUserSubscription,
   listPendingAstrologerRegistrations,
   listPendingSubscriptions,
+  listPublicAstrologers,
   reviewAstrologerRegistration,
   reviewSubscription,
   submitAstrologerRegistration,
@@ -139,6 +142,25 @@ export async function buildApp(env = loadEnv()) {
   app.get("/v1/astrologer-registrations/:userId", async (request, reply) => {
     const { userId } = request.params as { userId: string };
     const result = await getAstrologerRegistration(paymentStore, userId);
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.get("/v1/astrologers", async (_request, reply) => {
+    const result = await listPublicAstrologers(paymentStore);
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.get("/v1/users/:userId", async (request, reply) => {
+    const { userId } = request.params as { userId: string };
+    const result = await getUserAccount(paymentStore, userId);
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.get("/v1/users", async (request, reply) => {
+    const email = String(
+      (request.query as { email?: unknown } | undefined)?.email ?? "",
+    );
+    const result = await getUserAccountByEmail(paymentStore, email);
     return reply.code(result.status).send(result.body);
   });
 

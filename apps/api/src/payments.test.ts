@@ -74,6 +74,8 @@ test("registration is not auto-approved", async () => {
   assert.equal(approved.status, 200);
   const after = await store.findRegistrationByUser("user-2");
   assert.equal(after?.status, "approved");
+  assert.equal(after?.listed, true);
+  assert.equal(after?.active, true);
 });
 
 test("subscription submit stays pending_verification and user is not premium", async () => {
