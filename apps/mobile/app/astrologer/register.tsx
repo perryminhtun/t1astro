@@ -1,6 +1,6 @@
 import { T1_ASTRO_RECEIVING_WALLET } from "@t1astro/shared";
 import { Redirect, router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -45,9 +45,15 @@ import { useSubscriptionCopy } from "@/i18n/subscriptionStrings";
 import { formatMmk } from "@/marketplace/formatMmk";
 import type { PaymentSlip } from "@/payments/slip";
 import {
+  isAlreadySubmittedCode,
+  messageForRegistrationError,
+  registrationErrorCode,
+} from "@/astrologer/registrationSubmit";
+import {
   registerAstrologer,
   validateRegistrationStep,
 } from "@/services/astrologerService";
+import { fetchAstrologerRegistrationApi } from "@/services/paymentApi";
 import { colors } from "@/theme/colors";
 
 type Step = 1 | 2 | 3;
@@ -129,6 +135,29 @@ export default function AstrologerRegisterScreen() {
       }) satisfies Record<AstrologerLang, string>,
     [a],
   );
+
+  useEffect(() => {
+    const userId = session?.user.id;
+    if (!userId) return;
+    let cancelled = false;
+    void fetchAstrologerRegistrationApi(userId).then((row) => {
+      if (cancelled || !row) return;
+      if (
+        row.status === "pending" ||
+        row.status === "approved" ||
+        row.status === "suspended"
+      ) {
+        updateProfile({
+          astrologerStatus: row.status,
+          roles: ["user", "astrologer"],
+          primaryRole: "astrologer",
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user.id, updateProfile]);
 
   if (!session) {
     return <Redirect href="/login" />;
@@ -238,7 +267,7 @@ export default function AstrologerRegisterScreen() {
     }
     const v = validateRegistrationStep(step, current);
     if (!v.ok) {
-      setError(a.validationError);
+      setError(messageForRegistrationError(v.message, a));
       return;
     }
     if (step < 3) {
@@ -246,7 +275,14 @@ export default function AstrologerRegisterScreen() {
       return;
     }
     const userId = session?.user.id;
-    if (!userId || !slip) return;
+    if (!userId) {
+      setError(a.errorSignInRequired);
+      return;
+    }
+    if (!slip) {
+      setError(a.errorSlipRequired);
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -255,20 +291,38 @@ export default function AstrologerRegisterScreen() {
         paymentSlipMime: slip.mimeType,
         paymentSlipBase64: slip.base64,
       });
-      updateProfile({
-        astrologerStatus: "pending",
-        displayName: draft.displayName.trim(),
-        phoneE164: draft.phoneE164.trim() || null,
-        email: draft.email.trim() || null,
-        roles: ["user", "astrologer"],
-        primaryRole: "astrologer",
-      });
-      router.replace("/astrologer/pending");
-    } catch {
-      setError(a.loadError);
+      markPendingAndOpen();
+    } catch (err) {
+      const code = registrationErrorCode(err);
+      if (isAlreadySubmittedCode(code)) {
+        if (code === "already_approved") {
+          updateProfile({
+            astrologerStatus: "approved",
+            roles: ["user", "astrologer"],
+            primaryRole: "astrologer",
+          });
+          router.replace("/astrologer");
+          return;
+        }
+        markPendingAndOpen();
+        return;
+      }
+      setError(messageForRegistrationError(code, a));
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function markPendingAndOpen() {
+    updateProfile({
+      astrologerStatus: "pending",
+      displayName: draft.displayName.trim(),
+      phoneE164: draft.phoneE164.trim() || null,
+      email: draft.email.trim() || null,
+      roles: ["user", "astrologer"],
+      primaryRole: "astrologer",
+    });
+    router.replace("/astrologer/pending");
   }
 
   function onBack() {
@@ -492,7 +546,11 @@ export default function AstrologerRegisterScreen() {
               label={pay.slipUpload}
               hint={pay.slipHint}
               value={slip}
-              onChange={setSlip}
+              onChange={(next) => {
+                setSlip(next);
+                setError(null);
+              }}
+              onError={(code) => setError(messageForRegistrationError(code, a))}
             />
             <Text style={styles.note}>
               {pay.walletLabel}: {T1_ASTRO_RECEIVING_WALLET}

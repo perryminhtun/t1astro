@@ -14,6 +14,9 @@ export const MONTHLY_SUBSCRIPTION_MMK = 1_000;
 export const YEARLY_SUBSCRIPTION_MMK = 10_000;
 export const PLATFORM_COMMISSION_PERCENT = 10;
 
+/** Decoded slip image limit used by the API and the mobile picker. */
+export const MAX_PAYMENT_SLIP_BYTES = 1_500_000;
+
 export const SUBSCRIPTION_PLANS = ["monthly", "yearly"] as const;
 export type SubscriptionPlan = (typeof SUBSCRIPTION_PLANS)[number];
 

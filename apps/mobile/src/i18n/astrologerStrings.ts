@@ -189,6 +189,19 @@ export type AstrologerDict = {
   submitRegister: string;
   submitting: string;
   validationError: string;
+  errorTransactionIdRequired: string;
+  errorSlipRequired: string;
+  errorSlipInvalid: string;
+  errorSlipTooLarge: string;
+  errorTermsRequired: string;
+  errorPayoutNameRequired: string;
+  errorPayoutAccountRequired: string;
+  errorPaymentMethodInvalid: string;
+  errorSignInRequired: string;
+  errorAlreadyPending: string;
+  errorAlreadyApproved: string;
+  errorSubmitNetwork: string;
+  errorSubmitFailed: string;
   registrationExpires: string;
   renewBanner: string;
   renewCta: string;
@@ -412,6 +425,22 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     submitRegister: "တင်သွင်းမည်",
     submitting: "တင်နေသည်…",
     validationError: "လိုအပ်သော အချက်အလက် ပြည့်စုံအောင် ဖြည့်ပါ။",
+    errorTransactionIdRequired: "Transaction ID ထည့်ပါ။",
+    errorSlipRequired: "ငွေပေးချေမှု slip ပုံ တင်ပါ။",
+    errorSlipInvalid: "slip ပုံကို JPG, PNG သို့မဟုတ် WEBP ဖြင့် တင်ပါ။",
+    errorSlipTooLarge:
+      "slip ပုံ အရွယ်အစား ကြီးလွန်းသည်။ ပိုသေးသော ပုံကို ရွေးပါ။",
+    errorTermsRequired:
+      "စည်းကမ်းချက်များ၊ ၁၀% ကော်မရှင်နှင့် တနင်္လာနေ့ Payout စည်းကမ်းကို လက်ခံပါ။",
+    errorPayoutNameRequired: "Payout အကောင့်နာမည် ထည့်ပါ။",
+    errorPayoutAccountRequired: "Payout အကောင့်နံပါတ် ထည့်ပါ။",
+    errorPaymentMethodInvalid: "ငွေပေးချေနည်းကို ရွေးပါ။",
+    errorSignInRequired: "လျှောက်လွှာ မတင်မီ ဝင်ရောက်ပါ။",
+    errorAlreadyPending:
+      "ဤအကောင့်၏ လျှောက်လွှာကို တင်ပြီးဖြစ်သည်။ အတည်ပြုရန် စောင့်ဆိုင်းနေသည်။",
+    errorAlreadyApproved: "ဤအကောင့်ကို အတည်ပြုပြီးဖြစ်သည်။",
+    errorSubmitNetwork: "ကွန်ရက် ချိတ်ဆက်၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    errorSubmitFailed: "လျှောက်လွှာ တင်၍ မရပါ။ ထပ်ကြိုးစားပါ။",
     registrationExpires: "မှတ်ပုံတင် သက်တမ်းကုန်",
     renewBanner:
       "မှတ်ပုံတင် သက်တမ်းကုန်ခါနီး — နှစ်စဉ် ၁၀,၀၀၀ ကျပ် ဖြင့် သက်တမ်းတိုးပါ။",
@@ -634,6 +663,21 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     submitRegister: "Submit",
     submitting: "Submitting…",
     validationError: "Please complete the required fields.",
+    errorTransactionIdRequired: "Enter the transaction ID.",
+    errorSlipRequired: "Upload the payment slip image.",
+    errorSlipInvalid: "Upload the slip as a JPG, PNG, or WEBP image.",
+    errorSlipTooLarge: "The slip image is too large. Choose a smaller image.",
+    errorTermsRequired:
+      "Accept the terms, the 10% commission, and Monday payouts.",
+    errorPayoutNameRequired: "Enter the payout account name.",
+    errorPayoutAccountRequired: "Enter the payout account number.",
+    errorPaymentMethodInvalid: "Choose a payment method.",
+    errorSignInRequired: "Sign in before submitting the application.",
+    errorAlreadyPending:
+      "This account already has a pending application. Approval is still in progress.",
+    errorAlreadyApproved: "This account is already approved.",
+    errorSubmitNetwork: "Could not reach the server. Try again.",
+    errorSubmitFailed: "Could not submit the application. Try again.",
     registrationExpires: "Registration expires",
     renewBanner:
       "Registration expires soon — renew for 10,000 Ks / year.",
@@ -849,6 +893,19 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     submitRegister: "提交",
     submitting: "提交中…",
     validationError: "请填写必填项。",
+    errorTransactionIdRequired: "请填写交易编号。",
+    errorSlipRequired: "请上传付款凭证图片。",
+    errorSlipInvalid: "请上传 JPG、PNG 或 WEBP 格式的凭证图片。",
+    errorSlipTooLarge: "凭证图片过大，请选择较小的图片。",
+    errorTermsRequired: "请同意服务条款、10% 佣金以及每周一结算。",
+    errorPayoutNameRequired: "请填写收款账户姓名。",
+    errorPayoutAccountRequired: "请填写收款账号。",
+    errorPaymentMethodInvalid: "请选择付款方式。",
+    errorSignInRequired: "请先登录再提交申请。",
+    errorAlreadyPending: "该账户已提交申请，正在等待审核。",
+    errorAlreadyApproved: "该账户已通过审核。",
+    errorSubmitNetwork: "无法连接服务器，请重试。",
+    errorSubmitFailed: "无法提交申请，请重试。",
     registrationExpires: "注册到期",
     renewBanner: "注册即将到期 — 请以每年 10,000 缅元续费。",
     renewCta: "续费",

@@ -95,6 +95,53 @@ test("subscription submit stays pending_verification and user is not premium", a
   assert.equal(status.body.pendingVerification, true);
 });
 
+test("screenshot transaction id is accepted and oversized slips are named", async () => {
+  const store = await tempStore();
+  const accepted = await submitAstrologerRegistration(store, {
+    ...registrationBody("user-txn"),
+    paymentTransactionId: "0987654433123",
+  });
+  assert.equal(accepted.status, 201);
+
+  const tooLarge = await submitAstrologerRegistration(store, {
+    ...registrationBody("user-large-slip"),
+    paymentSlip: {
+      mimeType: "image/jpeg",
+      base64: Buffer.alloc(1_500_001, 1).toString("base64"),
+    },
+  });
+  assert.equal(tooLarge.status, 400);
+  if (tooLarge.status === 400) {
+    assert.equal(tooLarge.body.error, "payment_slip_too_large");
+  }
+
+  const dataUri = await submitAstrologerRegistration(store, {
+    ...registrationBody("user-data-uri"),
+    paymentSlip: {
+      mimeType: "image/jpg",
+      base64: `data:image/jpeg;base64,${SLIP.base64}`,
+    },
+  });
+  assert.equal(dataUri.status, 201);
+});
+
+test("duplicate registration for a pending user returns already_pending", async () => {
+  const store = await tempStore();
+  const first = await submitAstrologerRegistration(
+    store,
+    registrationBody("user-dup"),
+  );
+  assert.equal(first.status, 201);
+  const second = await submitAstrologerRegistration(store, {
+    ...registrationBody("user-dup"),
+    paymentTransactionId: "0987654433123",
+  });
+  assert.equal(second.status, 409);
+  if (second.status === 409) {
+    assert.equal(second.body.error, "already_pending");
+  }
+});
+
 test("weekly plan is rejected", async () => {
   const store = await tempStore();
   const submitted = await submitSubscription(store, {
