@@ -243,7 +243,7 @@ export const CHAT_MESSAGES: Record<string, ChatMessage[]> = {
 /** Pending-application snapshot for status guard UI. */
 export const PENDING_APPLICATION = {
   verification: "documents_submitted" as const,
-  profileCompletenessPct: 70,
+  profileCompletenessPct: 100,
   registrationFeeStatus: "paid" as const,
   approvalStatus: "pending" as const,
   submittedAt: "2026-03-01",

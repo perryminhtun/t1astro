@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { PENDING_APPLICATION } from "../astrologer/fixtures.ts";
 import { astrologerStrings } from "./astrologerStrings.ts";
 
 test("registration bio placeholder is useful in every locale", () => {
@@ -17,6 +18,10 @@ test("registration bio placeholder is useful in every locale", () => {
     "请简要填写您的占卜经验和可提供的服务",
   );
   assert.equal(astrologerStrings.my.bioPlaceholder.includes("အေဘီစီ"), false);
+});
+
+test("pending profile completeness is finished after registration", () => {
+  assert.equal(PENDING_APPLICATION.profileCompletenessPct, 100);
 });
 
 test("step 1 field errors are localized", () => {
