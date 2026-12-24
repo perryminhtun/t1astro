@@ -181,6 +181,8 @@ export type AstrologerDict = {
   payoutAccountNumber: string;
   payoutQrUpload: string;
   payoutQrPlaceholder: string;
+  payoutTermsTitle: string;
+  payoutTermsBody: string;
   termsCheckbox: string;
   back: string;
   next: string;
@@ -400,8 +402,11 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     payoutAccountNumber: "ဖုန်း / အကောင့်နံပါတ်",
     payoutQrUpload: "QR ပုံ",
     payoutQrPlaceholder: "QR ပုံ URL",
+    payoutTermsTitle: "ဟောခခွဲဝေမှုနှင့် ငွေလွှဲပေးမည့် စည်းကမ်း",
+    payoutTermsBody:
+      "ဟောခရရှိငွေ၏ ၁၀% ကို T1 Astro ဝန်ဆောင်ခအဖြစ် နုတ်ယူပြီး ကျန် ၉၀% ကို အပတ်စဉ် တနင်္ဂနွေ ည ၁၁:၅၉ အထိ စာရင်းပိတ်ကာ တနင်္လာနေ့တိုင်း မှတ်ပုံတင်ထားသော Payout အကောင့်ထဲသို့ လွှဲပေးပါမည်။",
     termsCheckbox:
-      "Terms နှင့် platform commission ၁၀% ကို လက်ခံပါသည်။",
+      "စည်းကမ်းချက်များ၊ ဟောခ၏ ၁၀% ကော်မရှင်နှင့် အပတ်စဉ် တနင်္လာနေ့တိုင်း Payout လွှဲပေးမည့် စနစ်ကို လက်ခံပါသည်။",
     back: "နောက်သို့",
     next: "ရှေ့သို့",
     submitRegister: "တင်သွင်းမည်",
@@ -619,8 +624,11 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     payoutAccountNumber: "Phone / account number",
     payoutQrUpload: "QR image",
     payoutQrPlaceholder: "QR image URL",
+    payoutTermsTitle: "Commission split and payout terms",
+    payoutTermsBody:
+      "T1 Astro deducts a 10% platform commission from completed consultation fees. The remaining 90% is paid out every Monday (cut-off: Sunday 23:59) to your registered payout account.",
     termsCheckbox:
-      "I accept the Terms and the 10% platform commission.",
+      "I accept the Terms, the 10% platform commission on consultation fees, and weekly Monday payouts to my registered account.",
     back: "Back",
     next: "Next",
     submitRegister: "Submit",
@@ -831,7 +839,11 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     payoutAccountNumber: "手机 / 账号",
     payoutQrUpload: "收款码",
     payoutQrPlaceholder: "二维码 URL",
-    termsCheckbox: "我接受条款及平台 10% 佣金。",
+    payoutTermsTitle: "佣金分成与结算条款",
+    payoutTermsBody:
+      "T1 Astro 将从已完成的咨询费中扣除 10% 作为平台佣金，其余 90% 将于每周一（截止时间：周日 23:59）结算至您注册的收款账户。",
+    termsCheckbox:
+      "我同意服务条款、咨询费 10% 的平台佣金以及每周一结算至我注册的收款账户。",
     back: "上一步",
     next: "下一步",
     submitRegister: "提交",
