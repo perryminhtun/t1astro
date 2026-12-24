@@ -6,6 +6,7 @@
 
 import {
   ANNUAL_ASTROLOGER_REGISTRATION_FEE_MMK,
+  MAX_PAYMENT_SLIP_BYTES,
   PLATFORM_COMMISSION_PERCENT,
   T1_ASTRO_RECEIVING_WALLET,
   isPaymentMethod,
@@ -21,7 +22,6 @@ import type {
   SubscriptionRecord,
 } from "./paymentStore.js";
 
-const MAX_SLIP_BYTES = 1_500_000;
 const SLIP_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export type ApiError = { status: number; body: { error: string } };
@@ -42,18 +42,49 @@ function asStringArray(value: unknown): string[] {
     .filter(Boolean);
 }
 
-export function parsePaymentSlip(value: unknown): StoredSlip | null {
-  if (!value || typeof value !== "object") return null;
+function normalizeSlipMime(mimeType: string): string {
+  return mimeType === "image/jpg" ? "image/jpeg" : mimeType;
+}
+
+function stripSlipBase64(value: string): string {
+  const comma = value.indexOf(",");
+  const raw =
+    value.startsWith("data:") && comma >= 0 ? value.slice(comma + 1) : value;
+  return raw.replace(/\s+/g, "");
+}
+
+export type SlipParseResult =
+  | { ok: true; slip: StoredSlip }
+  | { ok: false; error: "payment_slip_required" | "payment_slip_invalid" | "payment_slip_too_large" };
+
+export function parsePaymentSlipResult(value: unknown): SlipParseResult {
+  if (!value || typeof value !== "object") {
+    return { ok: false, error: "payment_slip_required" };
+  }
   const row = value as { mimeType?: unknown; base64?: unknown };
-  const mimeType = asString(row.mimeType);
-  const base64 = asString(row.base64).replace(/\s+/g, "");
-  if (!SLIP_MIME.has(mimeType) || !base64) return null;
+  const mimeType = normalizeSlipMime(asString(row.mimeType));
+  const base64 = stripSlipBase64(asString(row.base64));
+  if (!mimeType && !base64) return { ok: false, error: "payment_slip_required" };
+  if (!SLIP_MIME.has(mimeType) || !base64) {
+    return { ok: false, error: "payment_slip_invalid" };
+  }
   const bytes = Buffer.byteLength(base64, "base64");
-  if (bytes <= 0 || bytes > MAX_SLIP_BYTES) return null;
+  if (bytes <= 0) return { ok: false, error: "payment_slip_invalid" };
+  if (bytes > MAX_PAYMENT_SLIP_BYTES) {
+    return { ok: false, error: "payment_slip_too_large" };
+  }
   return {
-    mimeType: mimeType as StoredSlip["mimeType"],
-    base64,
+    ok: true,
+    slip: {
+      mimeType: mimeType as StoredSlip["mimeType"],
+      base64,
+    },
   };
+}
+
+export function parsePaymentSlip(value: unknown): StoredSlip | null {
+  const parsed = parsePaymentSlipResult(value);
+  return parsed.ok ? parsed.slip : null;
 }
 
 function publicRegistration(row: AstrologerRegistrationRecord) {
@@ -122,7 +153,7 @@ export async function submitAstrologerRegistration(
   const payoutAccountNumber = asString(body.payoutAccountNumber);
   const paymentMethod = asString(body.paymentMethod);
   const paymentTransactionId = asString(body.paymentTransactionId);
-  const slip = parsePaymentSlip(body.paymentSlip);
+  const slipResult = parsePaymentSlipResult(body.paymentSlip);
   const accepted = body.acceptedTermsAndCommission === true;
 
   if (!userId) return fail(400, "user_id_required");
@@ -144,7 +175,7 @@ export async function submitAstrologerRegistration(
   if (!payoutAccountNumber) return fail(400, "payout_account_required");
   if (!isPaymentMethod(paymentMethod)) return fail(400, "payment_method_invalid");
   if (!paymentTransactionId) return fail(400, "transaction_id_required");
-  if (!slip) return fail(400, "payment_slip_required");
+  if (!slipResult.ok) return fail(400, slipResult.error);
   if (!accepted) return fail(400, "terms_required");
 
   const existing = await store.findRegistrationByUser(userId);
@@ -174,7 +205,7 @@ export async function submitAstrologerRegistration(
     registrationFeeMmk: ANNUAL_ASTROLOGER_REGISTRATION_FEE_MMK,
     paymentMethod,
     paymentTransactionId,
-    paymentSlip: slip,
+    paymentSlip: slipResult.slip,
     acceptedTermsAndCommission: true,
     commissionPercent: PLATFORM_COMMISSION_PERCENT,
     receivingWallet: T1_ASTRO_RECEIVING_WALLET,
@@ -241,13 +272,13 @@ export async function submitSubscription(
   const plan = body.plan;
   const paymentMethod = asString(body.paymentMethod);
   const paymentTransactionId = asString(body.paymentTransactionId);
-  const slip = parsePaymentSlip(body.paymentSlip);
+  const slipResult = parsePaymentSlipResult(body.paymentSlip);
 
   if (!userId) return fail(400, "user_id_required");
   if (!isSubscriptionPlan(plan)) return fail(400, "plan_invalid");
   if (!isPaymentMethod(paymentMethod)) return fail(400, "payment_method_invalid");
   if (!paymentTransactionId) return fail(400, "transaction_id_required");
-  if (!slip) return fail(400, "payment_slip_required");
+  if (!slipResult.ok) return fail(400, slipResult.error);
 
   const existing = await store.findSubscriptionByUser(userId);
   if (existing?.status === "pending_verification") {
@@ -262,7 +293,7 @@ export async function submitSubscription(
     status: "pending_verification",
     paymentMethod,
     paymentTransactionId,
-    paymentSlip: slip,
+    paymentSlip: slipResult.slip,
     receivingWallet: T1_ASTRO_RECEIVING_WALLET,
     createdAt: new Date().toISOString(),
     reviewedAt: null,

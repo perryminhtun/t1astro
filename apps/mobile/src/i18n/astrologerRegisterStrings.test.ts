@@ -60,6 +60,22 @@ test("step 3 payout terms and acceptance copy are exact in every locale", () => 
   );
 });
 
+test("step 3 submit errors name the failing field", () => {
+  assert.equal(
+    astrologerStrings.my.errorTransactionIdRequired,
+    "Transaction ID ထည့်ပါ။",
+  );
+  assert.equal(
+    astrologerStrings.en.errorSlipRequired,
+    "Upload the payment slip image.",
+  );
+  assert.equal(astrologerStrings.zh.errorTermsRequired.includes("10%"), true);
+  assert.notEqual(
+    astrologerStrings.my.errorSubmitFailed,
+    astrologerStrings.my.loadError,
+  );
+});
+
 test("step 1 field errors are localized", () => {
   assert.equal(
     astrologerStrings.my.errorDisplayNameRequired,

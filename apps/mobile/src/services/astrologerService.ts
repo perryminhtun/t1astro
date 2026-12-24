@@ -40,6 +40,7 @@ import {
   parseExperienceYears,
 } from "@/astrologer/registrationStep1";
 import { listReservedPublicSlugs } from "@/marketplace/fixtures";
+import { slipFitsApiLimit, stripSlipBase64 } from "@/payments/slip";
 
 const LATENCY_MS = 280;
 
@@ -419,6 +420,18 @@ export function validateRegistrationStep(
   if (!draft.paymentSlipBase64.trim() || !draft.paymentSlipMime.trim()) {
     return { ok: false, message: "payment_slip_required" };
   }
+  const slipMime = draft.paymentSlipMime.trim();
+  if (
+    slipMime !== "image/jpeg" &&
+    slipMime !== "image/png" &&
+    slipMime !== "image/webp" &&
+    slipMime !== "image/jpg"
+  ) {
+    return { ok: false, message: "payment_slip_invalid" };
+  }
+  if (!slipFitsApiLimit(draft.paymentSlipBase64)) {
+    return { ok: false, message: "payment_slip_too_large" };
+  }
   if (!draft.acceptedTermsAndCommission) {
     return { ok: false, message: "terms_required" };
   }
@@ -459,8 +472,11 @@ export async function registerAstrologer(
     paymentMethod: draft.registrationPaymentMethod,
     paymentTransactionId: draft.paymentTransactionId.trim(),
     paymentSlip: {
-      mimeType: draft.paymentSlipMime as "image/jpeg" | "image/png" | "image/webp",
-      base64: draft.paymentSlipBase64,
+      mimeType:
+        draft.paymentSlipMime === "image/jpg"
+          ? "image/jpeg"
+          : (draft.paymentSlipMime as "image/jpeg" | "image/png" | "image/webp"),
+      base64: stripSlipBase64(draft.paymentSlipBase64),
     },
     acceptedTermsAndCommission: draft.acceptedTermsAndCommission,
   });

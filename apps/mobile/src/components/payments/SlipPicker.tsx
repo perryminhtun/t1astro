@@ -1,7 +1,8 @@
 import * as ImagePicker from "expo-image-picker";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { normalizeSlipMime, type PaymentSlip } from "@/payments/slip";
+import { preparePaymentSlip } from "@/payments/prepareSlip";
+import type { PaymentSlip, SlipPrepareError } from "@/payments/slip";
 import { colors } from "@/theme/colors";
 
 export function SlipPicker({
@@ -9,11 +10,13 @@ export function SlipPicker({
   hint,
   value,
   onChange,
+  onError,
 }: {
   label: string;
   hint: string;
   value: PaymentSlip | null;
   onChange: (slip: PaymentSlip | null) => void;
+  onError?: (code: SlipPrepareError) => void;
 }) {
   async function pick() {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -26,16 +29,12 @@ export function SlipPicker({
       base64: true,
     });
     if (result.canceled || !result.assets[0]) return;
-    const asset = result.assets[0];
-    const fileName = asset.fileName || "payment-slip.jpg";
-    const mimeType = normalizeSlipMime(asset.mimeType, fileName);
-    if (!mimeType || !asset.base64) return;
-    onChange({
-      mimeType,
-      base64: asset.base64,
-      previewUri: asset.uri,
-      fileName,
-    });
+    const prepared = await preparePaymentSlip(result.assets[0]);
+    if (!prepared.ok) {
+      onError?.(prepared.error);
+      return;
+    }
+    onChange(prepared.slip);
   }
 
   return (
