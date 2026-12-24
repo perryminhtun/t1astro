@@ -63,31 +63,33 @@ export default function ProfileScreen() {
           </Text>
         </View>
         {pending ? <Text style={styles.pending}>{copy.pendingNote}</Text> : null}
-        {planBadge !== "Premium" ? (
+        <View style={styles.actions}>
+          {planBadge !== "Premium" ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/user/subscription" as Href)}
+              style={styles.actionBtn}
+            >
+              <Text style={styles.actionBtnText}>{copy.upgradeCta}</Text>
+            </Pressable>
+          ) : null}
+
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push("/user/subscription" as Href)}
-            style={styles.upgrade}
+            onPress={logout}
+            style={styles.actionBtn}
           >
-            <Text style={styles.upgradeText}>{copy.upgradeCta}</Text>
+            <Text style={styles.actionBtnText}>{t.logout}</Text>
           </Pressable>
-        ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={logout}
-          style={styles.logout}
-        >
-          <Text style={styles.logoutText}>{t.logout}</Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={onRegisterAstrologer}
-          style={styles.register}
-        >
-          <Text style={styles.registerText}>{copy.registerAsAstrologer}</Text>
-        </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onRegisterAstrologer}
+            style={styles.actionBtn}
+          >
+            <Text style={styles.actionBtnText}>{copy.registerAsAstrologer}</Text>
+          </Pressable>
+        </View>
       </ScrollView>
       <Phase2BottomNav />
     </View>
@@ -153,45 +155,30 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors.muted,
   },
-  upgrade: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.navy,
-    borderWidth: 1,
-    borderColor: colors.gold,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-  },
-  upgradeText: {
-    color: colors.gold,
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  logout: {
-    marginTop: 24,
-    alignSelf: "flex-start",
-    backgroundColor: colors.navy,
-    borderWidth: 1,
-    borderColor: colors.gold,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 10,
-  },
-  logoutText: {
-    color: colors.gold,
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  register: {
+  actions: {
     marginTop: 8,
     marginBottom: 16,
-    paddingVertical: 12,
+    gap: 12,
+    alignSelf: "stretch",
   },
-  registerText: {
-    color: colors.navy,
+  actionBtn: {
+    alignSelf: "stretch",
+    width: "100%",
+    minHeight: 52,
+    backgroundColor: colors.navy,
+    borderWidth: 1,
+    borderColor: colors.gold,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  actionBtnText: {
+    color: colors.gold,
     fontWeight: "700",
-    fontSize: 14,
-    lineHeight: 20,
-    textDecorationLine: "underline",
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: "center",
   },
 });

@@ -20,9 +20,13 @@ import type {
   PaymentStore,
   StoredSlip,
   SubscriptionRecord,
+  UserAccountRecord,
 } from "./paymentStore.js";
 
 const SLIP_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+const DEFAULT_SESSION_PRICE_MMK = 30000;
+const REGISTRATION_TERM_MS = 365 * 24 * 60 * 60 * 1000;
+const PUBLIC_LANGS = new Set(["my", "en", "zh"]);
 
 export type ApiError = { status: number; body: { error: string } };
 
@@ -100,6 +104,9 @@ function publicRegistration(row: AstrologerRegistrationRecord) {
     paymentTransactionId: row.paymentTransactionId,
     receivingWallet: row.receivingWallet,
     createdAt: row.createdAt,
+    publicSlug: row.publicSlug ?? null,
+    listed: isListedAstrologer(row),
+    active: isActiveAstrologer(row),
   };
 }
 
@@ -118,7 +125,132 @@ function adminRegistration(row: AstrologerRegistrationRecord) {
     paymentSlip: row.paymentSlip,
     commissionPercent: row.commissionPercent,
     reviewedAt: row.reviewedAt,
+    publicSlug: row.publicSlug ?? null,
+    listed: isListedAstrologer(row),
+    active: isActiveAstrologer(row),
+    registrationExpiresAt: row.registrationExpiresAt ?? null,
   };
+}
+
+function slugifyDisplayName(displayName: string): string {
+  const ascii = displayName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48)
+    .replace(/-+$/g, "");
+  return ascii || "astrologer";
+}
+
+function allocatePublicSlug(displayName: string, taken: Iterable<string>): string {
+  const used = new Set(
+    Array.from(taken, (slug) => slug.trim().toLowerCase()).filter(Boolean),
+  );
+  const base = slugifyDisplayName(displayName);
+  if (!used.has(base)) return base;
+  let n = 2;
+  while (used.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
+export function isActiveAstrologer(
+  row: Pick<AstrologerRegistrationRecord, "status" | "active">,
+): boolean {
+  return row.status === "approved" && row.active !== false;
+}
+
+export function isListedAstrologer(
+  row: Pick<
+    AstrologerRegistrationRecord,
+    "status" | "listed" | "active" | "registrationExpiresAt"
+  >,
+  now: Date = new Date(),
+): boolean {
+  if (row.status !== "approved") return false;
+  if (row.listed === false || row.active === false) return false;
+  if (row.registrationExpiresAt) {
+    const expires = Date.parse(row.registrationExpiresAt);
+    if (Number.isFinite(expires) && expires <= now.getTime()) return false;
+  }
+  return true;
+}
+
+function publicAccount(row: UserAccountRecord) {
+  return {
+    userId: row.userId,
+    email: row.email,
+    phoneE164: row.phoneE164,
+    displayName: row.displayName,
+    roles: row.roles,
+    primaryRole: row.primaryRole,
+    astrologerStatus: row.astrologerStatus,
+    listed: row.listed,
+    active: row.active,
+  };
+}
+
+function publicMarketplaceRow(row: AstrologerRegistrationRecord) {
+  const languages = row.languages.filter((code): code is "my" | "en" | "zh" =>
+    PUBLIC_LANGS.has(code),
+  );
+  return {
+    id: row.id,
+    userId: row.userId,
+    name: row.displayName,
+    publicSlug: row.publicSlug ?? null,
+    verified: true,
+    specialties: row.specialties,
+    experienceYears: row.experienceYears,
+    languages: languages.length > 0 ? languages : (["my"] as Array<"my" | "en" | "zh">),
+    rating: 0,
+    reviewCount: 0,
+    sessionPriceMmk: row.consultationFeeMmk ?? DEFAULT_SESSION_PRICE_MMK,
+    badges: [] as string[],
+    status: "approved" as const,
+    listed: true,
+    active: true,
+    registrationExpiresAt:
+      row.registrationExpiresAt ??
+      new Date(Date.now() + REGISTRATION_TERM_MS).toISOString(),
+    cityRegion: row.cityRegion,
+    bio: row.bio,
+  };
+}
+
+async function upsertAccountFromRegistration(
+  store: PaymentStore,
+  row: AstrologerRegistrationRecord,
+  patch: Partial<UserAccountRecord>,
+): Promise<UserAccountRecord> {
+  const byUser = await store.findAccountByUser(row.userId);
+  const byEmail = row.email ? await store.findAccountByEmail(row.email) : null;
+  const existing = byUser ?? byEmail;
+  const next: UserAccountRecord = {
+    email: row.email ?? existing?.email ?? null,
+    phoneE164: row.phoneE164 ?? existing?.phoneE164 ?? null,
+    displayName: row.displayName || existing?.displayName || "",
+    roles: existing?.roles?.length ? existing.roles : ["user"],
+    primaryRole: existing?.primaryRole ?? "user",
+    astrologerStatus: existing?.astrologerStatus ?? "none",
+    listed: existing?.listed ?? false,
+    active: existing?.active ?? false,
+    updatedAt: new Date().toISOString(),
+    ...patch,
+    userId: row.userId,
+  };
+  await store.upsertAccount(next);
+  if (byEmail && byEmail.userId !== row.userId) {
+    await store.upsertAccount({
+      ...byEmail,
+      ...patch,
+      email: next.email,
+      displayName: next.displayName,
+      updatedAt: next.updatedAt,
+    });
+  }
+  return next;
 }
 
 function publicSubscription(row: SubscriptionRecord) {
@@ -211,8 +343,18 @@ export async function submitAstrologerRegistration(
     receivingWallet: T1_ASTRO_RECEIVING_WALLET,
     createdAt: new Date().toISOString(),
     reviewedAt: null,
+    listed: false,
+    active: false,
+    publicSlug: null,
+    registrationExpiresAt: null,
+    consultationFeeMmk: DEFAULT_SESSION_PRICE_MMK,
   };
   await store.upsertRegistration(record);
+  await upsertAccountFromRegistration(store, record, {
+    astrologerStatus: "pending",
+    listed: false,
+    active: false,
+  });
   return { status: 201, body: publicRegistration(record) };
 }
 
@@ -246,13 +388,28 @@ export async function reviewAstrologerRegistration(
   const current = rows.find((row) => row.id === id);
   if (!current) return fail(404, "not_found");
   if (current.status !== "pending") return fail(409, "not_pending");
+  const reviewedAt = new Date().toISOString();
+  const approved = decision === "approved";
+  let publicSlug = current.publicSlug ?? null;
+  if (approved && !publicSlug) {
+    const taken = (await store.listRegistrations())
+      .map((row) => row.publicSlug)
+      .filter((slug): slug is string => Boolean(slug));
+    publicSlug = allocatePublicSlug(current.displayName, taken);
+  }
   const next = await store.updateRegistration(id, {
     status: decision,
-    paymentStatus: decision === "approved" ? "verified" : "rejected",
-    reviewedAt: new Date().toISOString(),
+    paymentStatus: approved ? "verified" : "rejected",
+    reviewedAt,
+    listed: approved,
+    active: approved,
+    publicSlug: approved ? publicSlug : current.publicSlug ?? null,
+    registrationExpiresAt: approved
+      ? new Date(Date.parse(reviewedAt) + REGISTRATION_TERM_MS).toISOString()
+      : current.registrationExpiresAt ?? null,
   });
   if (!next) return fail(404, "not_found");
-  if (decision === "approved") {
+  if (approved) {
     await store.upsertAstrologerPayout({
       astrologerId: next.userId,
       displayName: next.displayName,
@@ -260,8 +417,52 @@ export async function reviewAstrologerRegistration(
       payoutAccountName: next.payoutAccountName,
       payoutAccountNumber: next.payoutAccountNumber,
     });
+    await upsertAccountFromRegistration(store, next, {
+      roles: ["user", "astrologer"],
+      primaryRole: "astrologer",
+      astrologerStatus: "approved",
+      listed: true,
+      active: true,
+    });
+  } else {
+    await upsertAccountFromRegistration(store, next, {
+      roles: ["user"],
+      primaryRole: "user",
+      astrologerStatus: "rejected",
+      listed: false,
+      active: false,
+    });
   }
-  return { status: 200, body: adminRegistration(next) };
+  const account =
+    (await store.findAccountByUser(next.userId)) ??
+    (next.email ? await store.findAccountByEmail(next.email) : null);
+  return {
+    status: 200,
+    body: {
+      ...adminRegistration(next),
+      account: account ? publicAccount(account) : null,
+    },
+  };
+}
+
+export async function listPublicAstrologers(store: PaymentStore, now = new Date()) {
+  const rows = await store.listRegistrations();
+  const astrologers = rows
+    .filter((row) => isListedAstrologer(row, now))
+    .map(publicMarketplaceRow);
+  return { status: 200, body: { astrologers } };
+}
+
+export async function getUserAccount(store: PaymentStore, userId: string) {
+  const row = await store.findAccountByUser(userId);
+  if (!row) return fail(404, "not_found");
+  return { status: 200, body: publicAccount(row) };
+}
+
+export async function getUserAccountByEmail(store: PaymentStore, email: string) {
+  const row = await store.findAccountByEmail(email);
+  if (!row) return fail(404, "not_found");
+  return { status: 200, body: publicAccount(row) };
 }
 
 export async function submitSubscription(

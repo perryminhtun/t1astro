@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
 import {
   FlatList,
   Image,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
@@ -19,18 +21,20 @@ import { useAuth } from "@/auth/AuthContext";
 import { realDisplayName } from "@/auth/displayName";
 import { useLocale } from "@/i18n/LocaleContext";
 import { localeSwitchLabel, UI_LOCALES } from "@/i18n/strings";
-import {
-  filterAstrologers,
-  listMarketplaceAstrologers,
-} from "@/marketplace/fixtures";
-import type { MarketplaceCategory } from "@/marketplace/types";
+import { filterAstrologers } from "@/marketplace/fixtures";
+import { mapPublicAstrologerList } from "@/marketplace/fromApi";
+import type {
+  MarketplaceAstrologer,
+  MarketplaceCategory,
+} from "@/marketplace/types";
+import { fetchPublicAstrologersApi } from "@/services/paymentApi";
 import { colors } from "@/theme/colors";
 
 /**
  * Phase 2 Astrologer Marketplace Directory.
  * Layout concepts from inspiration (chips, card list, verified, bottom nav);
  * visual system + copy + MMK pricing are T1 Astro only.
- * Directory = status approved AND registration_expires_at > now (mock filter).
+ * Directory = approved, listed, and active astrologers from the live API.
  */
 export default function MarketplaceDirectoryScreen() {
   const insets = useSafeAreaInsets();
@@ -39,11 +43,37 @@ export default function MarketplaceDirectoryScreen() {
   const { locale, setLocale, t } = useLocale();
   const [category, setCategory] = useState<MarketplaceCategory>("all");
   const [toast, setToast] = useState<string | null>(null);
+  const [listed, setListed] = useState<MarketplaceAstrologer[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const data = useMemo(() => {
-    const listed = listMarketplaceAstrologers();
-    return filterAstrologers(listed, category);
-  }, [category]);
+  const reload = useCallback(async () => {
+    try {
+      const body = await fetchPublicAstrologersApi();
+      setListed(mapPublicAstrologerList(body.astrologers ?? []));
+    } catch {
+      setListed([]);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
+
+  const data = useMemo(
+    () => filterAstrologers(listed, category),
+    [listed, category],
+  );
+
+  async function onRefresh() {
+    setRefreshing(true);
+    try {
+      await reload();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const greetingName = realDisplayName(session?.user.displayName);
 
@@ -105,6 +135,9 @@ export default function MarketplaceDirectoryScreen() {
         keyExtractor={(item) => item.id}
         style={styles.listFlex}
         contentContainerStyle={[styles.list, { paddingBottom: tabInset }]}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} />
+        }
         ListEmptyComponent={
           <Text style={styles.empty}>{t.emptyDirectory}</Text>
         }

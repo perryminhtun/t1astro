@@ -24,8 +24,8 @@ export type MarketplaceAstrologer = {
   /** Unique public handle when approved; used by /a/{public_slug}. */
   publicSlug: string | null;
   verified: boolean;
-  /** Categories this astrologer covers (excluding `all`). */
-  specialties: Exclude<MarketplaceCategory, "all">[];
+  /** Categories this astrologer covers (excluding `all`). Live rows may include extra registration specialties. */
+  specialties: string[];
   experienceYears: number;
   /** Language codes spoken (my / en / zh). */
   languages: Array<"my" | "en" | "zh">;
