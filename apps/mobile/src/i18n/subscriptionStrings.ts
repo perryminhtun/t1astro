@@ -21,6 +21,8 @@ export type SubscriptionCopy = {
   pendingNote: string;
   paymentTitle: string;
   paymentMethods: string;
+  paymentMethodLabel: string;
+  accountNameLabel: string;
   walletLabel: string;
   temporaryNote: string;
   noQrNote: string;
@@ -68,6 +70,8 @@ export const subscriptionStrings: Record<UiLocale, SubscriptionCopy> = {
       "ငွေပေးချေမှု စိစစ်ရန် တင်ထားသည်။ Admin အတည်မပြုမချင်း Premium မဖြစ်သေးပါ။",
     paymentTitle: "ငွေပေးချေရန်",
     paymentMethods: "KBZPay / WavePay / AYAPay / MMQR",
+    paymentMethodLabel: "ငွေပေးချေနည်း",
+    accountNameLabel: "အကောင့်နာမည်",
     walletLabel: "T1 Astro လက်ခံမည့် ဖုန်းနံပါတ်",
     temporaryNote:
       "ယာယီ T1 Astro လက်ခံအကောင့် ဖြစ်သည်။ KBZPay၊ WavePay၊ AYAPay၊ MMQR အားလုံး ဤနံပါတ်သို့ ပေးပါ။",
@@ -115,6 +119,8 @@ export const subscriptionStrings: Record<UiLocale, SubscriptionCopy> = {
       "Payment submitted for verification. You stay Free until an admin verifies it.",
     paymentTitle: "Payment",
     paymentMethods: "KBZPay / WavePay / AYAPay / MMQR",
+    paymentMethodLabel: "Payment method",
+    accountNameLabel: "Account name",
     walletLabel: "T1 Astro receiving number",
     temporaryNote:
       "Temporary T1 Astro receiving wallet for KBZPay, WavePay, AYAPay, and MMQR.",
@@ -153,6 +159,8 @@ export const subscriptionStrings: Record<UiLocale, SubscriptionCopy> = {
     pendingNote: "付款已提交审核。管理员确认前仍为 Free，不会变为 Premium。",
     paymentTitle: "付款",
     paymentMethods: "KBZPay / WavePay / AYAPay / MMQR",
+    paymentMethodLabel: "付款方式",
+    accountNameLabel: "账户名称",
     walletLabel: "T1 Astro 收款号码",
     temporaryNote:
       "这是临时 T1 Astro 收款钱包，适用于 KBZPay、WavePay、AYAPay 和 MMQR。",

@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   getRegistrationStep1Errors,
@@ -86,6 +87,8 @@ export default function AstrologerRegisterScreen() {
   const { locale } = useLocale();
   const a = useAstrologerCopy(locale);
   const pay = useSubscriptionCopy(locale);
+  const insets = useSafeAreaInsets();
+  const footerPad = Math.max(insets.bottom, 16);
   const status = session?.user.astrologerStatus ?? "none";
 
   const [step, setStep] = useState<Step>(1);
@@ -286,7 +289,10 @@ export default function AstrologerRegisterScreen() {
       <ProgressBar step={step} />
       <ScrollView
         style={styles.scrollFlex}
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingBottom: 48 + footerPad },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         {step === 1 ? (
@@ -446,6 +452,8 @@ export default function AstrologerRegisterScreen() {
               copy={{
                 title: pay.paymentTitle,
                 methods: pay.paymentMethods,
+                paymentMethodLabel: pay.paymentMethodLabel,
+                accountNameLabel: pay.accountNameLabel,
                 walletLabel: pay.walletLabel,
                 temporaryNote: pay.temporaryNote,
                 noQrNote: pay.noQrNote,
@@ -524,7 +532,7 @@ export default function AstrologerRegisterScreen() {
         <Text style={styles.errorFooter}>{error}</Text>
       ) : null}
 
-      <View style={styles.navRow}>
+      <View style={[styles.navRow, { paddingBottom: footerPad }]}>
         {step > 1 ? (
           <Pressable
             accessibilityRole="button"
@@ -660,7 +668,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: 16,
-    paddingBottom: 24,
+    paddingBottom: 48,
     gap: 12,
   },
   stack: {
@@ -795,9 +803,9 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 8,
     marginHorizontal: 16,
-    marginBottom: 16,
     paddingTop: 4,
     minHeight: 48,
+    flexShrink: 0,
   },
   secondaryBtn: {
     height: 48,

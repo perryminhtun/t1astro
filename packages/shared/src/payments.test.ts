@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   MONTHLY_SUBSCRIPTION_MMK,
   SUBSCRIPTION_PLANS,
+  T1_ASTRO_RECEIVING_ACCOUNT_NAME,
   T1_ASTRO_RECEIVING_WALLET,
   YEARLY_SUBSCRIPTION_MMK,
   isSubscriptionPlan,
@@ -18,4 +19,5 @@ test("only monthly and yearly plans exist", () => {
 
 test("temporary receiving wallet is the specified number", () => {
   assert.equal(T1_ASTRO_RECEIVING_WALLET, "09972992487");
+  assert.equal(T1_ASTRO_RECEIVING_ACCOUNT_NAME, "T1 Astro");
 });

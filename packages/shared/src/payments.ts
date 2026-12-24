@@ -6,6 +6,9 @@
 
 export const T1_ASTRO_RECEIVING_WALLET = "09972992487";
 
+/** Display name for the temporary T1 Astro receiving wallet. */
+export const T1_ASTRO_RECEIVING_ACCOUNT_NAME = "T1 Astro";
+
 export const ANNUAL_ASTROLOGER_REGISTRATION_FEE_MMK = 10_000;
 export const MONTHLY_SUBSCRIPTION_MMK = 1_000;
 export const YEARLY_SUBSCRIPTION_MMK = 10_000;

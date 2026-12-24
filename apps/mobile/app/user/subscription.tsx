@@ -119,6 +119,8 @@ export default function SubscriptionScreen() {
           copy={{
             title: copy.paymentTitle,
             methods: copy.paymentMethods,
+            paymentMethodLabel: copy.paymentMethodLabel,
+            accountNameLabel: copy.accountNameLabel,
             walletLabel: copy.walletLabel,
             temporaryNote: copy.temporaryNote,
             noQrNote: copy.noQrNote,
