@@ -20,7 +20,7 @@ export const loginStrings: Record<UiLocale, LoginCopy> = {
   my: {
     title: "ဝင်ရောက်ရန်",
     helper: "Google အကောင့်ဖြင့် ဝင်ရောက်ပါ",
-    continueGoogle: "Google ဖြင့် ဆက်လုပ်ရန်",
+    continueGoogle: "Google ဖြင့်ဝင်ရန်",
     registerAsAstrologer: "ဗေဒင်ဆရာအဖြစ် စာရင်းသွင်းရန်",
     terms: "ဝန်ဆောင်မှု စည်းကမ်းများ",
     privacy: "ကိုယ်ရေးအချက်အလက် မူဝါဒ",

@@ -8,7 +8,7 @@ test("sign-in copy is Google-only and localized", () => {
   assert.equal(loginStrings.en.helper, "Sign in with your Google account");
   assert.equal(loginStrings.zh.helper, "使用 Google 账号登录");
 
-  assert.equal(loginStrings.my.continueGoogle, "Google ဖြင့် ဆက်လုပ်ရန်");
+  assert.equal(loginStrings.my.continueGoogle, "Google ဖြင့်ဝင်ရန်");
   assert.equal(loginStrings.en.continueGoogle, "Continue with Google");
   assert.equal(loginStrings.zh.continueGoogle, "使用 Google 继续");
 
