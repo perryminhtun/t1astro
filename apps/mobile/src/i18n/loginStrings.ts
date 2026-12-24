@@ -4,10 +4,7 @@ export type LoginCopy = {
   title: string;
   helper: string;
   continueGoogle: string;
-  phoneLabel: string;
-  phonePlaceholder: string;
-  phoneHint: string;
-  sendOtp: string;
+  registerAsAstrologer: string;
   terms: string;
   privacy: string;
   backToSignIn: string;
@@ -22,12 +19,9 @@ const SUPPORT = "support@t1system.uk";
 export const loginStrings: Record<UiLocale, LoginCopy> = {
   my: {
     title: "ဝင်ရောက်ရန်",
-    helper: "Google သို့မဟုတ် ဖုန်းနံပါတ် OTP ဖြင့် ဝင်ရောက်ပါ",
+    helper: "Google အကောင့်ဖြင့် ဝင်ရောက်ပါ",
     continueGoogle: "Google ဖြင့် ဆက်လုပ်ရန်",
-    phoneLabel: "ဖုန်းနံပါတ်",
-    phonePlaceholder: "09... သို့မဟုတ် 7xxxxxxxx",
-    phoneHint: "09... သို့မဟုတ် 7xxxxxxxx",
-    sendOtp: "ဖုန်း OTP ပို့ရန်",
+    registerAsAstrologer: "ဗေဒင်ဆရာအဖြစ် စာရင်းသွင်းရန်",
     terms: "ဝန်ဆောင်မှု စည်းကမ်းများ",
     privacy: "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
     backToSignIn: "ဝင်ရောက်ရန် စာမျက်နှာသို့",
@@ -48,12 +42,9 @@ export const loginStrings: Record<UiLocale, LoginCopy> = {
   },
   en: {
     title: "Sign in",
-    helper: "Sign in with Google or Phone OTP",
+    helper: "Sign in with your Google account",
     continueGoogle: "Continue with Google",
-    phoneLabel: "Phone number",
-    phonePlaceholder: "09... or 7xxxxxxxx",
-    phoneHint: "09... or 7xxxxxxxx",
-    sendOtp: "Send Phone OTP",
+    registerAsAstrologer: "Register as Astrologer",
     terms: "Terms of Service",
     privacy: "Privacy Policy",
     backToSignIn: "Back to Sign in",
@@ -74,12 +65,9 @@ export const loginStrings: Record<UiLocale, LoginCopy> = {
   },
   zh: {
     title: "登录",
-    helper: "使用 Google 或手机号验证码登录",
+    helper: "使用 Google 账号登录",
     continueGoogle: "使用 Google 继续",
-    phoneLabel: "手机号码",
-    phonePlaceholder: "09... 或 7xxxxxxxx",
-    phoneHint: "09... 或 7xxxxxxxx",
-    sendOtp: "发送手机验证码",
+    registerAsAstrologer: "占卜师注册",
     terms: "服务条款",
     privacy: "隐私政策",
     backToSignIn: "返回登录",
