@@ -13,7 +13,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "T1 Astro needs photo access so you can upload a payment slip."
+          "photosPermission": "T1 Astro needs photo access so you can add a profile photo or upload a payment slip."
         }
       ],
       [

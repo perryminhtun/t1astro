@@ -31,11 +31,14 @@ import type {
 } from "@/astrologer/types";
 import {
   ANNUAL_REGISTRATION_FEE_MMK,
-  ASTROLOGER_LANGS,
-  ASTROLOGER_SPECIALTIES,
   PAYOUT_METHODS,
   REGISTRATION_PAYMENT_METHODS,
 } from "@/astrologer/types";
+import {
+  getRegistrationStep1Errors,
+  hasStep1Errors,
+  parseExperienceYears,
+} from "@/astrologer/registrationStep1";
 import { listReservedPublicSlugs } from "@/marketplace/fixtures";
 
 const LATENCY_MS = 280;
@@ -377,40 +380,17 @@ export function validateRegistrationStep(
   draft: AstrologerRegistrationDraft,
 ): StepValidation {
   if (step === 1) {
-    if (!draft.displayName.trim()) {
-      return { ok: false, message: "display_name_required" };
+    const experienceInput = Number.isFinite(draft.experienceYears)
+      ? String(draft.experienceYears)
+      : "";
+    const fieldErrors = getRegistrationStep1Errors(draft, experienceInput);
+    if (hasStep1Errors(fieldErrors)) {
+      const first = Object.values(fieldErrors)[0];
+      return { ok: false, message: first ?? "validation_error" };
     }
-    if (!draft.phoneE164.trim() && !draft.email.trim()) {
-      return { ok: false, message: "contact_required" };
-    }
-    if (!draft.cityRegion.trim()) {
-      return { ok: false, message: "city_required" };
-    }
-    if (draft.specialties.length === 0) {
-      return { ok: false, message: "specialties_required" };
-    }
-    for (const s of draft.specialties) {
-      if (!(ASTROLOGER_SPECIALTIES as readonly string[]).includes(s)) {
-        return { ok: false, message: "specialties_invalid" };
-      }
-    }
-    if (draft.languages.length === 0) {
-      return { ok: false, message: "languages_required" };
-    }
-    for (const lang of draft.languages) {
-      if (!(ASTROLOGER_LANGS as readonly string[]).includes(lang)) {
-        return { ok: false, message: "languages_invalid" };
-      }
-    }
-    if (
-      !Number.isFinite(draft.experienceYears) ||
-      draft.experienceYears < 0 ||
-      draft.experienceYears > 80
-    ) {
+    const parsed = parseExperienceYears(experienceInput);
+    if (!parsed.ok) {
       return { ok: false, message: "experience_invalid" };
-    }
-    if (!draft.bio.trim() || draft.bio.trim().length < 20) {
-      return { ok: false, message: "bio_required" };
     }
     return { ok: true };
   }

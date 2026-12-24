@@ -142,6 +142,20 @@ export type AstrologerDict = {
   cityRegion: string;
   avatarUrl: string;
   avatarPlaceholder: string;
+  profilePhoto: string;
+  profilePhotoOptional: string;
+  profilePhotoPick: string;
+  profilePhotoChange: string;
+  bioPlaceholder: string;
+  errorDisplayNameRequired: string;
+  errorPhoneRequired: string;
+  errorPhoneInvalid: string;
+  errorCityRequired: string;
+  errorExperienceRequired: string;
+  errorExperienceInvalid: string;
+  errorSpecialtiesRequired: string;
+  errorLanguagesRequired: string;
+  errorBioRequired: string;
   specialtyMahabote: string;
   specialtyKp: string;
   specialtyHoroscope: string;
@@ -344,6 +358,21 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     cityRegion: "မြို့ / တိုင်းဒေသ",
     avatarUrl: "Avatar URL",
     avatarPlaceholder: "ပုံ URL ထည့်ပါ",
+    profilePhoto: "ပရိုဖိုင်ပုံ",
+    profilePhotoOptional: "(မဖြစ်မနေ မလို)",
+    profilePhotoPick: "ပုံ ရွေးမည်",
+    profilePhotoChange: "ပုံ ပြောင်းမည်",
+    bioPlaceholder:
+      "မိမိ၏ ဟောပြောမှု အတွေ့အကြုံနှင့် ဝန်ဆောင်မှု အကျဉ်းကို ရေးပါ",
+    errorDisplayNameRequired: "ပြသမည့် နာမည် ထည့်ပါ။",
+    errorPhoneRequired: "ဖုန်းနံပါတ် ထည့်ပါ။",
+    errorPhoneInvalid: "မှန်ကန်သော မြန်မာ ဖုန်းနံပါတ် ထည့်ပါ။",
+    errorCityRequired: "မြို့ / တိုင်းဒေသ ထည့်ပါ။",
+    errorExperienceRequired: "အတွေ့အကြုံ နှစ် ထည့်ပါ။",
+    errorExperienceInvalid: "အတွေ့အကြုံ နှစ်ကို ၀ မှ ၈၀ အတွင်း ကိန်းပြည့်ဖြင့် ထည့်ပါ။",
+    errorSpecialtiesRequired: "အထူးပြု အနည်းဆုံး တစ်ခု ရွေးပါ။",
+    errorLanguagesRequired: "ဘာသာစကား အနည်းဆုံး တစ်ခု ရွေးပါ။",
+    errorBioRequired: "အကြောင်းအရာကို အနည်းဆုံး စာလုံး ၂၀ ရေးပါ။",
     specialtyMahabote: "မဟာဘုတ်",
     specialtyKp: "KP",
     specialtyHoroscope: "ဟောစာ",
@@ -548,6 +577,21 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     cityRegion: "City / region",
     avatarUrl: "Avatar URL",
     avatarPlaceholder: "Image URL",
+    profilePhoto: "Profile photo",
+    profilePhotoOptional: "(optional)",
+    profilePhotoPick: "Choose photo",
+    profilePhotoChange: "Change photo",
+    bioPlaceholder:
+      "Briefly describe your reading experience and the services you offer",
+    errorDisplayNameRequired: "Enter a display name.",
+    errorPhoneRequired: "Enter a phone number.",
+    errorPhoneInvalid: "Enter a valid Myanmar phone number.",
+    errorCityRequired: "Enter a city or region.",
+    errorExperienceRequired: "Enter years of experience.",
+    errorExperienceInvalid: "Enter a whole number of years from 0 to 80.",
+    errorSpecialtiesRequired: "Choose at least one specialty.",
+    errorLanguagesRequired: "Choose at least one language.",
+    errorBioRequired: "Write at least 20 characters about your practice.",
     specialtyMahabote: "Mahabote",
     specialtyKp: "KP",
     specialtyHoroscope: "Horoscope",
@@ -747,6 +791,20 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     cityRegion: "城市 / 地区",
     avatarUrl: "头像 URL",
     avatarPlaceholder: "图片 URL",
+    profilePhoto: "头像",
+    profilePhotoOptional: "（可选）",
+    profilePhotoPick: "选择照片",
+    profilePhotoChange: "更换照片",
+    bioPlaceholder: "请简要填写您的占卜经验和可提供的服务",
+    errorDisplayNameRequired: "请填写显示名称。",
+    errorPhoneRequired: "请填写手机号码。",
+    errorPhoneInvalid: "请填写有效的缅甸手机号码。",
+    errorCityRequired: "请填写城市 / 地区。",
+    errorExperienceRequired: "请填写从业年限。",
+    errorExperienceInvalid: "从业年限须为 0 到 80 的整数。",
+    errorSpecialtiesRequired: "请至少选择一项擅长。",
+    errorLanguagesRequired: "请至少选择一种语言。",
+    errorBioRequired: "简介至少填写 20 个字符。",
     specialtyMahabote: "Mahabote",
     specialtyKp: "KP",
     specialtyHoroscope: "运势",

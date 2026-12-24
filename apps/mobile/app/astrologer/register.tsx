@@ -10,6 +10,14 @@ import {
   View,
 } from "react-native";
 
+import {
+  getRegistrationStep1Errors,
+  hasStep1Errors,
+  parseExperienceYears,
+  type Step1Field,
+  type Step1FieldErrorCode,
+  type Step1FieldErrors,
+} from "@/astrologer/registrationStep1";
 import type {
   AstrologerLang,
   AstrologerRegistrationDraft,
@@ -27,6 +35,7 @@ import {
 import { useAuth } from "@/auth/AuthContext";
 import { AstroScreenChrome } from "@/components/astrologer/AstroScreenChrome";
 import { AstroSectionCard } from "@/components/astrologer/AstroSectionCard";
+import { ProfilePhotoPicker } from "@/components/astrologer/ProfilePhotoPicker";
 import { PaymentInstructions } from "@/components/payments/PaymentInstructions";
 import { SlipPicker } from "@/components/payments/SlipPicker";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -56,7 +65,7 @@ function emptyDraft(
     bio: "",
     specialties: [],
     languages: [],
-    experienceYears: 0,
+    experienceYears: Number.NaN,
     proofNotes: "",
     consultationFeeMmk: 30000,
     capacityLimit: 10,
@@ -73,7 +82,7 @@ function emptyDraft(
 }
 
 export default function AstrologerRegisterScreen() {
-  const { session, updateProfile } = useAuth();
+  const { session, updateProfile, logout } = useAuth();
   const { locale } = useLocale();
   const a = useAstrologerCopy(locale);
   const pay = useSubscriptionCopy(locale);
@@ -88,6 +97,8 @@ export default function AstrologerRegisterScreen() {
     ),
   );
   const [slip, setSlip] = useState<PaymentSlip | null>(null);
+  const [experienceYearsInput, setExperienceYearsInput] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Step1FieldErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -124,9 +135,22 @@ export default function AstrologerRegisterScreen() {
     return <Redirect href="/astrologer" />;
   }
 
+  function clearFieldError(field: Step1Field) {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
   function patch(partial: Partial<AstrologerRegistrationDraft>) {
     setDraft((prev) => ({ ...prev, ...partial }));
     setError(null);
+    if ("displayName" in partial) clearFieldError("displayName");
+    if ("phoneE164" in partial) clearFieldError("phone");
+    if ("cityRegion" in partial) clearFieldError("cityRegion");
+    if ("bio" in partial) clearFieldError("bio");
   }
 
   function toggleSpecialty(key: AstrologerSpecialty) {
@@ -140,6 +164,7 @@ export default function AstrologerRegisterScreen() {
       };
     });
     setError(null);
+    clearFieldError("specialties");
   }
 
   function toggleLang(key: AstrologerLang) {
@@ -153,10 +178,37 @@ export default function AstrologerRegisterScreen() {
       };
     });
     setError(null);
+    clearFieldError("languages");
+  }
+
+  function fieldErrorText(code: Step1FieldErrorCode | undefined): string | undefined {
+    if (!code) return undefined;
+    switch (code) {
+      case "display_name_required":
+        return a.errorDisplayNameRequired;
+      case "phone_required":
+        return a.errorPhoneRequired;
+      case "phone_invalid":
+        return a.errorPhoneInvalid;
+      case "city_required":
+        return a.errorCityRequired;
+      case "experience_required":
+        return a.errorExperienceRequired;
+      case "experience_invalid":
+        return a.errorExperienceInvalid;
+      case "specialties_required":
+        return a.errorSpecialtiesRequired;
+      case "languages_required":
+        return a.errorLanguagesRequired;
+      case "bio_required":
+        return a.errorBioRequired;
+      default:
+        return a.validationError;
+    }
   }
 
   async function onNext() {
-    const current =
+    let current =
       step === 3 && slip
         ? {
             ...draft,
@@ -164,6 +216,23 @@ export default function AstrologerRegisterScreen() {
             paymentSlipBase64: slip.base64,
           }
         : draft;
+    if (step === 1) {
+      const nextErrors = getRegistrationStep1Errors(
+        current,
+        experienceYearsInput,
+      );
+      if (hasStep1Errors(nextErrors)) {
+        setFieldErrors(nextErrors);
+        setError(null);
+        return;
+      }
+      const parsed = parseExperienceYears(experienceYearsInput);
+      if (parsed.ok) {
+        current = { ...current, experienceYears: parsed.years };
+        setDraft(current);
+      }
+      setFieldErrors({});
+    }
     const v = validateRegistrationStep(step, current);
     if (!v.ok) {
       setError(a.validationError);
@@ -212,7 +281,7 @@ export default function AstrologerRegisterScreen() {
     <AstroScreenChrome
       title={a.registerTitle}
       subtitle={`${a.registerStep(step)} · ${stepTitle}`}
-      showLogout
+      showLogout={false}
     >
       <ProgressBar step={step} />
       <ScrollView
@@ -222,16 +291,26 @@ export default function AstrologerRegisterScreen() {
       >
         {step === 1 ? (
           <AstroSectionCard title={a.stepProfile}>
+            <ProfilePhotoPicker
+              label={a.profilePhoto}
+              optionalLabel={a.profilePhotoOptional}
+              pickLabel={a.profilePhotoPick}
+              changeLabel={a.profilePhotoChange}
+              previewUri={draft.avatarUrl}
+              onChange={(uri) => patch({ avatarUrl: uri })}
+            />
             <Field
               label={a.displayName}
               value={draft.displayName}
               onChange={(v) => patch({ displayName: v })}
+              error={fieldErrorText(fieldErrors.displayName)}
             />
             <Field
               label={a.phone}
               value={draft.phoneE164}
               onChange={(v) => patch({ phoneE164: v })}
               keyboardType="phone-pad"
+              error={fieldErrorText(fieldErrors.phone)}
             />
             <Field
               label={a.email}
@@ -244,14 +323,18 @@ export default function AstrologerRegisterScreen() {
               label={a.cityRegion}
               value={draft.cityRegion}
               onChange={(v) => patch({ cityRegion: v })}
+              error={fieldErrorText(fieldErrors.cityRegion)}
             />
             <Field
               label={a.experienceYears}
-              value={String(draft.experienceYears || "")}
-              onChange={(v) =>
-                patch({ experienceYears: Number.parseInt(v, 10) || 0 })
-              }
+              value={experienceYearsInput}
+              onChange={(v) => {
+                setExperienceYearsInput(v);
+                setError(null);
+                clearFieldError("experienceYears");
+              }}
               keyboardType="number-pad"
+              error={fieldErrorText(fieldErrors.experienceYears)}
             />
             <Text style={styles.metricLabel}>{a.specialties}</Text>
             <View style={styles.chipRow}>
@@ -271,6 +354,11 @@ export default function AstrologerRegisterScreen() {
                 );
               })}
             </View>
+            {fieldErrors.specialties ? (
+              <Text style={styles.fieldError}>
+                {fieldErrorText(fieldErrors.specialties)}
+              </Text>
+            ) : null}
             <Text style={styles.metricLabel}>{a.languages}</Text>
             <View style={styles.chipRow}>
               {ASTROLOGER_LANGS.map((key) => {
@@ -289,11 +377,18 @@ export default function AstrologerRegisterScreen() {
                 );
               })}
             </View>
+            {fieldErrors.languages ? (
+              <Text style={styles.fieldError}>
+                {fieldErrorText(fieldErrors.languages)}
+              </Text>
+            ) : null}
             <Field
               label={a.bio}
               value={draft.bio}
               onChange={(v) => patch({ bio: v })}
+              placeholder={a.bioPlaceholder}
               multiline
+              error={fieldErrorText(fieldErrors.bio)}
             />
           </AstroSectionCard>
         ) : null}
@@ -425,7 +520,9 @@ export default function AstrologerRegisterScreen() {
         </Pressable>
       ) : null}
 
-      {error ? <Text style={styles.errorFooter}>{error}</Text> : null}
+      {error && step !== 1 ? (
+        <Text style={styles.errorFooter}>{error}</Text>
+      ) : null}
 
       <View style={styles.navRow}>
         {step > 1 ? (
@@ -438,7 +535,14 @@ export default function AstrologerRegisterScreen() {
             <Text style={styles.secondaryBtnText}>{a.back}</Text>
           </Pressable>
         ) : (
-          <View />
+          <Pressable
+            accessibilityRole="button"
+            onPress={logout}
+            style={styles.secondaryBtn}
+            disabled={submitting}
+          >
+            <Text style={styles.secondaryBtnText}>{a.logout}</Text>
+          </Pressable>
         )}
         <Pressable
           accessibilityRole="button"
@@ -497,6 +601,7 @@ function Field({
   multiline,
   keyboardType,
   autoCapitalize,
+  error,
 }: {
   label: string;
   value: string;
@@ -505,11 +610,13 @@ function Field({
   multiline?: boolean;
   keyboardType?: "default" | "phone-pad" | "email-address" | "number-pad";
   autoCapitalize?: "none" | "sentences";
+  error?: string;
 }) {
   return (
     <View style={styles.field}>
       <Text style={styles.metricLabel}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}
@@ -521,8 +628,13 @@ function Field({
         cursorColor={colors.navy}
         selectionColor={colors.goldSoft}
         underlineColorAndroid="transparent"
-        style={[styles.input, multiline && styles.inputMulti]}
+        style={[
+          styles.input,
+          multiline && styles.inputMulti,
+          error ? styles.inputError : null,
+        ]}
       />
+      {error ? <Text style={styles.fieldError}>{error}</Text> : null}
     </View>
   );
 }
@@ -574,6 +686,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#FBFCFF",
     fontSize: 15,
     lineHeight: 22,
+  },
+  inputError: {
+    borderColor: "#9B1C1C",
+  },
+  fieldError: {
+    color: "#9B1C1C",
+    fontWeight: "700",
+    fontSize: 12,
+    lineHeight: 18,
   },
   inputMulti: {
     minHeight: 88,
@@ -676,28 +797,37 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 16,
     paddingTop: 4,
+    minHeight: 48,
   },
   secondaryBtn: {
+    height: 48,
     paddingHorizontal: 16,
-    paddingVertical: 12,
     borderRadius: 8,
     backgroundColor: "#EEF1F6",
+    alignItems: "center",
+    justifyContent: "center",
   },
   secondaryBtnText: {
     fontWeight: "800",
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.navy,
   },
   primaryBtn: {
+    height: 48,
     paddingHorizontal: 20,
-    paddingVertical: 12,
     borderRadius: 8,
     backgroundColor: colors.navy,
+    alignItems: "center",
+    justifyContent: "center",
   },
   primaryBtnDisabled: {
     opacity: 0.6,
   },
   primaryBtnText: {
     fontWeight: "800",
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.gold,
   },
 });
