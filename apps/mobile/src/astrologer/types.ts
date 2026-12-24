@@ -118,6 +118,9 @@ export type AssignedClient = {
   luckyColorName?: string | null;
   luckyNumber?: number | null;
   readingText?: string | null;
+  notes?: string | null;
+  timezone?: string | null;
+  chart?: import("@/utils/astroChartCalculator").AstroChartResult | null;
   /** Client chat language; translation default target. */
   preferredLang: "my" | "en" | "zh";
   assignedAt: string;

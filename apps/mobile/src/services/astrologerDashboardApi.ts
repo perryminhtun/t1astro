@@ -51,6 +51,9 @@ export type ChartClientSavePayload = {
   latitude: number | null;
   longitude: number | null;
   lang: "my" | "en" | "zh";
+  timezone?: string | null;
+  notes?: string | null;
+  chart?: unknown;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

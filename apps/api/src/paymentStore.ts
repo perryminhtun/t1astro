@@ -148,6 +148,9 @@ export type AstrologerClientRecord = {
   luckyColorHex: string;
   luckyNumber: number;
   readingText: string;
+  notes: string | null;
+  timezone: string | null;
+  chart: unknown;
   createdAt: string;
   updatedAt: string;
 };
@@ -203,7 +206,14 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
         })),
         payoutBatches: asArray(parsed.payoutBatches),
         accounts: asArray(parsed.accounts),
-        astrologerClients: asArray(parsed.astrologerClients),
+        astrologerClients: asArray<AstrologerClientRecord>(parsed.astrologerClients).map(
+          (row) => ({
+            ...row,
+            notes: row.notes ?? null,
+            timezone: row.timezone ?? null,
+            chart: row.chart ?? null,
+          }),
+        ),
       };
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;

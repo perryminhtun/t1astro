@@ -7,12 +7,9 @@ import {
   View,
 } from "react-native";
 
-import {
-  calculatePhase1Stub,
-  checkDob,
-} from "@/calc/phase1Stub";
-import { localFallbackReading } from "@/calc/reading";
+import { checkDob } from "@/calc/phase1Stub";
 import { AstroSectionCard } from "@/components/astrologer/AstroSectionCard";
+import { ChartResultView } from "@/components/astrologer/ChartResultView";
 import {
   findMyanmarPlace,
   searchMyanmarPlaces,
@@ -22,14 +19,10 @@ import { useAstrologerCopy } from "@/i18n/astrologerStrings";
 import type { UiLocale } from "@/i18n/strings";
 import { saveAstrologerChartClientApi } from "@/services/astrologerDashboardApi";
 import { colors } from "@/theme/colors";
-
-type Result = {
-  weekdayName: string;
-  age: number;
-  luckyColorName: string;
-  luckyNumber: number;
-  readingText: string;
-};
+import {
+  calculateAstroChart,
+  type AstroChartResult,
+} from "@/utils/astroChartCalculator";
 
 type Props = {
   userId: string;
@@ -47,10 +40,13 @@ export function ChartCalculatorTab({ userId, locale, onSaved }: Props) {
   const [place, setPlace] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
+  const [timezone, setTimezone] = useState("Asia/Yangon");
+  const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<AstroChartResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
 
   const suggestions = useMemo(() => searchMyanmarPlaces(place), [place]);
 
@@ -95,64 +91,71 @@ export function ChartCalculatorTab({ userId, locale, onSaved }: Props) {
       setResult(null);
       return;
     }
+    if (!birthTime.trim()) {
+      setError(a.chartNeedTime);
+      setResult(null);
+      return;
+    }
     if (!place.trim()) {
       setError(a.chartNeedPlace);
       setResult(null);
       return;
     }
-    if (!parseCoords()) {
+    const coords = parseCoords();
+    if (!coords) {
       setError(a.chartNeedCoords);
       setResult(null);
       return;
     }
-    const calc = calculatePhase1Stub(check.dob, locale);
-    if (!calc) {
-      setError(a.chartBirthDate);
+    try {
+      const chart = calculateAstroChart({
+        name: name.trim(),
+        day: check.dob.day,
+        month: check.dob.month,
+        year: check.dob.year,
+        time: birthTime.trim(),
+        placeName: place.trim(),
+        lat: coords.latitude,
+        lon: coords.longitude,
+        timezone: timezone.trim() || "Asia/Yangon",
+        lang: locale,
+      });
+      setError(null);
+      setResult(chart);
+    } catch {
+      setError(a.chartNeedTime);
       setResult(null);
-      return;
     }
-    const reading = localFallbackReading({
-      lang: locale,
-      dayOfWeek: calc.weekdayIndex,
-      name: name.trim(),
-      luckyColor: calc.luckyColorName,
-      luckyNumber: calc.luckyNumber,
-    });
-    setError(null);
-    setResult({
-      weekdayName: calc.weekdayName,
-      age: calc.age,
-      luckyColorName: calc.luckyColorName,
-      luckyNumber: calc.luckyNumber,
-      readingText: reading.text,
-    });
   }
 
   async function onSave() {
-    if (!result) onCalculate();
-    const coords = parseCoords();
-    const dob = {
-      day: Number.parseInt(day, 10),
-      month: Number.parseInt(month, 10),
-      year: Number.parseInt(year, 10),
-    };
-    if (!name.trim() || !checkDob(dob).ok || !place.trim() || !coords) {
+    if (!result) {
       onCalculate();
+      return;
+    }
+    const coords = parseCoords();
+    if (!coords) {
+      setError(a.chartNeedCoords);
       return;
     }
     setSaving(true);
     try {
-      await saveAstrologerChartClientApi(userId, {
-        displayName: name.trim(),
-        birthDay: dob.day,
-        birthMonth: dob.month,
-        birthYear: dob.year,
-        birthTime: birthTime.trim() || null,
-        birthPlace: place.trim(),
+      const saved = await saveAstrologerChartClientApi(userId, {
+        id: savedId ?? undefined,
+        displayName: result.input.name,
+        birthDay: result.input.day,
+        birthMonth: result.input.month,
+        birthYear: result.input.year,
+        birthTime: result.input.time,
+        birthPlace: result.input.placeName,
         latitude: coords.latitude,
         longitude: coords.longitude,
         lang: locale,
+        timezone: result.input.timezone,
+        notes: notes.trim() || null,
+        chart: result,
       });
+      setSavedId(saved.client.id);
       setSavedFlash(true);
       await onSaved();
     } catch {
@@ -160,6 +163,24 @@ export function ChartCalculatorTab({ userId, locale, onSaved }: Props) {
     } finally {
       setSaving(false);
     }
+  }
+
+  if (result) {
+    return (
+      <ChartResultView
+        chart={result}
+        notes={notes}
+        copy={a}
+        saved={savedFlash}
+        saving={saving}
+        onNotesChange={setNotes}
+        onSave={() => void onSave()}
+        onRecalculate={() => {
+          setSavedFlash(false);
+          setResult(null);
+        }}
+      />
+    );
   }
 
   return (
@@ -198,6 +219,7 @@ export function ChartCalculatorTab({ userId, locale, onSaved }: Props) {
         />
       </View>
       <Field label={a.chartBirthTime} value={birthTime} onChange={setBirthTime} />
+      <Field label={a.chartTimezone} value={timezone} onChange={setTimezone} />
       <Field label={a.chartBirthPlace} value={place} onChange={onPlaceChange} />
       {suggestions.length > 0 && !findMyanmarPlace(place) ? (
         <View style={styles.suggest}>
@@ -227,36 +249,9 @@ export function ChartCalculatorTab({ userId, locale, onSaved }: Props) {
         keyboardType="decimal-pad"
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <View style={styles.actions}>
-        <Pressable onPress={onCalculate} style={styles.btn}>
-          <Text style={styles.btnText}>{a.chartCalculate}</Text>
-        </Pressable>
-        <Pressable
-          disabled={saving}
-          onPress={() => void onSave()}
-          style={[styles.btn, styles.btnPrimary]}
-        >
-          <Text style={[styles.btnText, styles.btnPrimaryText]}>{a.chartSave}</Text>
-        </Pressable>
-      </View>
-      {savedFlash ? <Text style={styles.saved}>{a.chartSaved}</Text> : null}
-      {result ? (
-        <AstroSectionCard title={a.chartResultTitle}>
-          <Text style={styles.body}>
-            {a.mweNan}: {result.weekdayName}
-          </Text>
-          <Text style={styles.body}>
-            {a.westernAge}: {result.age}
-          </Text>
-          <Text style={styles.body}>Lucky Color: {result.luckyColorName}</Text>
-          <Text style={styles.body}>Lucky Number: {result.luckyNumber}</Text>
-          <Text style={styles.body}>{result.readingText}</Text>
-          <Text style={styles.hint}>
-            {place} · {latitude}, {longitude}
-            {birthTime ? ` · ${birthTime}` : ""}
-          </Text>
-        </AstroSectionCard>
-      ) : null}
+      <Pressable onPress={onCalculate} style={[styles.btn, styles.btnPrimary]}>
+        <Text style={[styles.btnText, styles.btnPrimaryText]}>{a.chartCalculate}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -318,8 +313,8 @@ const styles = StyleSheet.create({
   suggestRow: { paddingHorizontal: 10, paddingVertical: 8 },
   suggestText: { color: colors.navy, fontWeight: "600" },
   error: { color: "#9B1C1C", fontWeight: "700" },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   btn: {
+    alignSelf: "flex-start",
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 8,
@@ -328,6 +323,4 @@ const styles = StyleSheet.create({
   btnPrimary: { backgroundColor: colors.navy },
   btnText: { fontWeight: "700", color: colors.navy },
   btnPrimaryText: { color: colors.gold },
-  saved: { color: colors.navy, fontWeight: "700" },
-  body: { fontSize: 14, lineHeight: 20, color: colors.ink },
 });

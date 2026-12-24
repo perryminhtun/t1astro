@@ -110,6 +110,25 @@ test("approved astrologer saves a chart client that survives store reload", asyn
   const rows = (listed.body as { clients: Array<{ displayName: string }> }).clients;
   assert.equal(rows.length, 1);
   assert.equal(rows[0]?.displayName, "Hla Hla");
+
+  const withNotes = await saveAstrologerClient(store, "user-chart", {
+    id: (saved.body as { client: { id: string } }).client.id,
+    displayName: "Hla Hla",
+    birthDay: 27,
+    birthMonth: 11,
+    birthYear: 1977,
+    birthPlace: "ရန်ကုန်",
+    notes: "စနေ ဂြိုဟ်အတွက် ယတြာ",
+    chart: { summary: { lagnaSummary: "မိဿ" }, lagnaAndPlanets: { lagna: {} } },
+  });
+  assert.equal(withNotes.status, 200);
+  const noted = createPaymentStore(join(dir, "payments.json"));
+  const notedList = await listAstrologerClients(noted, "user-chart");
+  const notedRow = (
+    notedList.body as { clients: Array<{ notes: string | null; chart: { summary: { lagnaSummary: string } } | null }> }
+  ).clients[0];
+  assert.equal(notedRow?.notes, "စနေ ဂြိုဟ်အတွက် ယတြာ");
+  assert.equal(notedRow?.chart?.summary.lagnaSummary, "မိဿ");
 });
 
 test("dashboard returns payout account and ledger Monday balance without inventing values", async () => {

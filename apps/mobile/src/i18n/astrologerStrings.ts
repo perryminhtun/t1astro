@@ -233,6 +233,18 @@ export type AstrologerDict = {
   chartNeedPlace: string;
   chartNeedCoords: string;
   chartSaveFailed: string;
+  chartRecalculate: string;
+  chartTimezone: string;
+  chartNeedTime: string;
+  chartTabSummary: string;
+  chartTabPlanets: string;
+  chartTabMahabote: string;
+  chartTabNotes: string;
+  chartMahaboteUnset: string;
+  chartNotesPlaceholder: string;
+  chartLagna: string;
+  chartWeekday: string;
+  chartMahabote: string;
   savedChart: string;
   myQrShare: string;
   qrShareHint: string;
@@ -492,13 +504,25 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chartLatitude: "Latitude",
     chartLongitude: "Longitude",
     chartPlaceHint: "မြို့ သို့မဟုတ် ရွာ ရွေးပါ။ Latitude နှင့် Longitude အလိုအလျောက် ပြည့်ပါမည်။ လိုအပ်လျှင် ကိုယ်တိုင် ပြင်နိုင်သည်။",
-    chartCalculate: "တွက်မည်",
+    chartCalculate: "ဇာတာထုတ်မည်",
     chartSave: "ကလိုင်းယင့်အဖြစ် သိမ်းမည်",
     chartSaved: "ကလိုင်းယင့် စာရင်းတွင် သိမ်းပြီးပါပြီ။",
     chartResultTitle: "တွက်ချက်မှု ရလဒ်",
     chartNeedPlace: "မွေးရပ် (မြို့/ရွာ) ထည့်ပါ။",
     chartNeedCoords: "Latitude နှင့် Longitude ကို မှန်ကန်အောင် ထည့်ပါ။",
     chartSaveFailed: "ကလိုင်းယင့် သိမ်း၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    chartRecalculate: "ပြန်လည် တွက်ချက်မည်",
+    chartTimezone: "အချိန်ဇုန်",
+    chartNeedTime: "မွေးဖွားချိန်ကို HH:MM ပုံစံဖြင့် ထည့်ပါ။",
+    chartTabSummary: "အနှစ်ချုပ်",
+    chartTabPlanets: "ဂြိုဟ်စီးဂြိုဟ်နင်း",
+    chartTabMahabote: "မဟာဘုတ်",
+    chartTabNotes: "ဟောစာ / ယတြာ",
+    chartMahaboteUnset: "မဟာဘုတ် စည်းမျဉ်း မသတ်မှတ်ရသေးပါ။",
+    chartNotesPlaceholder: "ဟောစာနှင့် ယတြာ မှတ်စု ရေးပါ။",
+    chartLagna: "လဂ်",
+    chartWeekday: "နေ့နံ",
+    chartMahabote: "မဟာဘုတ်",
     savedChart: "သိမ်းထားသော ဇာတာ",
     myQrShare: "ကျွန်ုပ်၏ QR နှင့် မျှဝေရန်",
     qrShareHint: "ကလိုင်းယင့်များထံ ဤလင့်ခ်ကို မျှဝေပါ။",
@@ -762,6 +786,18 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chartNeedPlace: "Enter the birthplace city or village.",
     chartNeedCoords: "Enter a valid latitude and longitude.",
     chartSaveFailed: "Could not save the client. Try again.",
+    chartRecalculate: "Calculate again",
+    chartTimezone: "Time zone",
+    chartNeedTime: "Enter the birth time as HH:MM.",
+    chartTabSummary: "Summary",
+    chartTabPlanets: "Planets",
+    chartTabMahabote: "Mahabote",
+    chartTabNotes: "Reading / remedy",
+    chartMahaboteUnset: "Mahabote rules are not set yet.",
+    chartNotesPlaceholder: "Write the reading and remedy notes.",
+    chartLagna: "Lagna",
+    chartWeekday: "Weekday",
+    chartMahabote: "Mahabote",
     savedChart: "Saved chart",
     myQrShare: "My QR & Share",
     qrShareHint: "Share this link with clients.",
@@ -1015,6 +1051,18 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chartNeedPlace: "请填写出生城镇或村庄。",
     chartNeedCoords: "请填写有效的纬度和经度。",
     chartSaveFailed: "无法保存客户，请重试。",
+    chartRecalculate: "重新计算",
+    chartTimezone: "时区",
+    chartNeedTime: "请按 HH:MM 填写出生时间。",
+    chartTabSummary: "摘要",
+    chartTabPlanets: "行星",
+    chartTabMahabote: "Mahabote",
+    chartTabNotes: "解读 / 化解",
+    chartMahaboteUnset: "Mahabote 规则尚未设定。",
+    chartNotesPlaceholder: "填写解读与化解笔记。",
+    chartLagna: "命宫",
+    chartWeekday: "星期",
+    chartMahabote: "Mahabote",
     savedChart: "已保存的盘",
     myQrShare: "我的二维码与分享",
     qrShareHint: "将此链接分享给客户。",
