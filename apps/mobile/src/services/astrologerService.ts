@@ -20,6 +20,7 @@ import type {
   AssignedClient,
   AstrologerBooking,
   AstrologerDashboardBundle,
+  AstrologerOwnProfile,
   AstrologerReadingNote,
   AstrologerRegistrationDraft,
   AstrologerRegistrationResult,
@@ -29,6 +30,10 @@ import type {
   ReadingPeriod,
   RegistrationPaymentMethod,
 } from "@/astrologer/types";
+import {
+  fetchOwnAstrologerDashboardApi,
+  mapHistoryPayouts,
+} from "@/services/astrologerDashboardApi";
 import {
   ANNUAL_REGISTRATION_FEE_MMK,
   PAYOUT_METHODS,
@@ -159,60 +164,206 @@ function seedReadings(bundle: AstrologerDashboardBundle) {
   }
 }
 
-export async function fetchAstrologerDashboard(
-  astrologerUserId: string,
-): Promise<AstrologerDashboardBundle> {
-  await delay();
-  const bundle = buildDashboardBundle(astrologerUserId);
-  if (!bundle) {
-    // Own-scope empty: caller shows empty state, not peer data.
-    throw new Error("NO_OWN_DATA");
-  }
-  seedReadings(bundle);
-  const publicSlug =
-    getApprovedPublicSlug(astrologerUserId) ?? bundle.profile.publicSlug;
+function emptyOwnProfile(userId: string): AstrologerOwnProfile {
+  return {
+    userId,
+    displayName: "",
+    publicSlug: getApprovedPublicSlug(userId),
+    phoneE164: null,
+    email: null,
+    cityRegion: null,
+    avatarUrl: null,
+    bio: "",
+    specialties: [],
+    languages: ["my"],
+    experienceYears: 0,
+    proofNotes: null,
+    consultationFeeMmk: 0,
+    commissionBp: 1000,
+    capacityLimit: 0,
+    currentActive: 0,
+    availabilityNote: "",
+    bannerFeatured: false,
+    registrationFeeStatus: "unpaid",
+    registrationFeeMmk: 0,
+    registrationPaidAt: null,
+    registrationExpiresAt: null,
+    profileCompletenessPct: 0,
+    verificationLabel: "verified",
+    payout: null,
+  };
+}
 
-  let upcomingMondayPayout = bundle.upcomingMondayPayout;
-  let payouts = bundle.payouts;
+function emptyOwnBundle(userId: string): AstrologerDashboardBundle {
+  const profile = emptyOwnProfile(userId);
+  return {
+    profile,
+    overview: {
+      todayBookings: [],
+      unreadChatCount: 0,
+      pendingBookingCount: 0,
+      currentActive: 0,
+      capacityLimit: 0,
+      monthPayoutMmk: 0,
+      bannerFeatured: false,
+      registrationExpiresAt: null,
+      registrationNearExpiry: false,
+    },
+    clients: [],
+    readings: [],
+    bookings: [],
+    payouts: [],
+    upcomingMondayPayout: null,
+  };
+}
+
+function asLang(value: string): "my" | "en" | "zh" {
+  return value === "en" || value === "zh" ? value : "my";
+}
+
+async function applyPayoutLedger(
+  astrologerUserId: string,
+  bundle: AstrologerDashboardBundle,
+): Promise<AstrologerDashboardBundle> {
   try {
     const { fetchAstrologerPayouts } = await import("@/services/payoutApi");
     const view = await fetchAstrologerPayouts(astrologerUserId);
-    upcomingMondayPayout = view.upcomingMonday
+    const upcomingMondayPayout = view.upcomingMonday
       ? {
-          status: "payout_pending",
+          status: "payout_pending" as const,
           weekStartDate: view.upcomingMonday.weekStartDate,
           weekEndDate: view.upcomingMonday.weekEndDate,
           netPayout90pctMmk: view.upcomingMonday.netPayout90pctMmk,
           estimated: view.upcomingMonday.estimated,
         }
       : null;
-    if (view.history.length > 0) {
-      payouts = view.history.map((row) => ({
-        id: row.id,
-        periodKey: `${row.weekStartDate} – ${row.weekEndDate}`,
-        weekStartDate: row.weekStartDate,
-        weekEndDate: row.weekEndDate,
-        grossMmk: row.totalGrossMmk,
-        commissionMmk: row.commission10pctMmk,
-        netMmk: row.netPayout90pctMmk,
-        status: "paid_out",
-        transferRef: row.transferRef,
-      }));
-    }
+    const payouts =
+      view.history.length > 0
+        ? view.history.map((row) => ({
+            id: row.id,
+            periodKey: `${row.weekStartDate} – ${row.weekEndDate}`,
+            weekStartDate: row.weekStartDate,
+            weekEndDate: row.weekEndDate,
+            grossMmk: row.totalGrossMmk,
+            commissionMmk: row.commission10pctMmk,
+            netMmk: row.netPayout90pctMmk,
+            status: "paid_out" as const,
+            transferRef: row.transferRef,
+          }))
+        : bundle.payouts;
+    return { ...bundle, payouts, upcomingMondayPayout };
   } catch {
-    // Dashboard still loads fixture bookings if the payout API is unreachable.
+    return bundle;
   }
+}
 
-  return {
-    ...bundle,
-    profile: {
-      ...bundle.profile,
-      publicSlug,
-    },
-    readings: Array.from(readingStore.values()),
-    payouts,
-    upcomingMondayPayout,
-  };
+export async function fetchAstrologerDashboard(
+  astrologerUserId: string,
+): Promise<AstrologerDashboardBundle> {
+  await delay();
+  const fixture = buildDashboardBundle(astrologerUserId);
+  if (fixture) seedReadings(fixture);
+
+  try {
+    const remote = await fetchOwnAstrologerDashboardApi(astrologerUserId);
+    const profile: AstrologerOwnProfile = {
+      ...(fixture?.profile ?? emptyOwnProfile(astrologerUserId)),
+      userId: astrologerUserId,
+      displayName: remote.profile.displayName || fixture?.profile.displayName || "",
+      publicSlug:
+        remote.profile.publicSlug ??
+        getApprovedPublicSlug(astrologerUserId) ??
+        fixture?.profile.publicSlug ??
+        null,
+      phoneE164: remote.profile.phoneE164,
+      email: remote.profile.email,
+      cityRegion: remote.profile.cityRegion,
+      bio: remote.profile.bio || fixture?.profile.bio || "",
+      specialties: (remote.profile.specialties.length
+        ? remote.profile.specialties
+        : fixture?.profile.specialties ?? []) as AstrologerOwnProfile["specialties"],
+      languages: (remote.profile.languages.length
+        ? remote.profile.languages.map(asLang)
+        : fixture?.profile.languages ?? ["my"]) as AstrologerOwnProfile["languages"],
+      experienceYears:
+        remote.profile.experienceYears || fixture?.profile.experienceYears || 0,
+      consultationFeeMmk:
+        remote.profile.consultationFeeMmk ||
+        fixture?.profile.consultationFeeMmk ||
+        0,
+      commissionBp: remote.profile.commissionBp || 1000,
+      registrationExpiresAt: remote.profile.registrationExpiresAt,
+      verificationLabel: remote.profile.verificationLabel,
+      payout: remote.profile.payout
+        ? {
+            method: (PAYOUT_METHODS as readonly string[]).includes(
+              remote.profile.payout.method,
+            )
+              ? remote.profile.payout.method
+              : "kbzpay",
+            accountName: remote.profile.payout.accountName,
+            accountNumber: remote.profile.payout.accountNumber,
+            qrUrl: remote.profile.payout.qrUrl,
+            verified: remote.profile.payout.verified,
+          }
+        : fixture?.profile.payout ?? null,
+    };
+    const remoteClients = remote.clients.map((client) => ({
+      ...client,
+      birthCity: client.birthCity ?? null,
+      preferredLang: client.preferredLang ?? "my",
+      assignmentSource: client.assignmentSource ?? "user-choice",
+    }));
+    const fixtureIds = new Set(remoteClients.map((row) => row.id));
+    const mergedClients = [
+      ...remoteClients,
+      ...(fixture?.clients ?? []).filter((row) => !fixtureIds.has(row.id)),
+    ];
+    const bookings =
+      remote.bookings.length > 0 ? remote.bookings : fixture?.bookings ?? [];
+    const todayBookings = bookings.filter((b) =>
+      (fixture?.overview.todayBookings ?? []).some((row) => row.id === b.id),
+    );
+    const bundle: AstrologerDashboardBundle = {
+      profile,
+      overview: {
+        todayBookings:
+          todayBookings.length > 0
+            ? todayBookings
+            : fixture?.overview.todayBookings ?? [],
+        unreadChatCount: fixture?.overview.unreadChatCount ?? 0,
+        pendingBookingCount: bookings.filter(
+          (b) => b.status === "pending_verification",
+        ).length,
+        currentActive: fixture?.overview.currentActive ?? mergedClients.length,
+        capacityLimit: fixture?.overview.capacityLimit ?? 0,
+        monthPayoutMmk: fixture?.overview.monthPayoutMmk ?? 0,
+        bannerFeatured: fixture?.overview.bannerFeatured ?? false,
+        registrationExpiresAt: profile.registrationExpiresAt,
+        registrationNearExpiry: fixture?.overview.registrationNearExpiry ?? false,
+      },
+      clients: mergedClients,
+      readings: fixture ? Array.from(readingStore.values()) : [],
+      bookings,
+      payouts:
+        remote.payouts.length > 0
+          ? mapHistoryPayouts(remote.payouts)
+          : fixture?.payouts ?? [],
+      upcomingMondayPayout: remote.upcomingMondayPayout,
+    };
+    return applyPayoutLedger(astrologerUserId, bundle);
+  } catch {
+    if (fixture) {
+      const publicSlug =
+        getApprovedPublicSlug(astrologerUserId) ?? fixture.profile.publicSlug;
+      return applyPayoutLedger(astrologerUserId, {
+        ...fixture,
+        profile: { ...fixture.profile, publicSlug },
+        readings: Array.from(readingStore.values()),
+      });
+    }
+    return applyPayoutLedger(astrologerUserId, emptyOwnBundle(astrologerUserId));
+  }
 }
 
 export type ChatThreadContext = {

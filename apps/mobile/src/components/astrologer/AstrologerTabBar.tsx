@@ -5,6 +5,7 @@ import { colors } from "@/theme/colors";
 export type AstrologerTabId =
   | "overview"
   | "clients"
+  | "chart"
   | "readings"
   | "bookings"
   | "earnings";
@@ -18,6 +19,7 @@ type Props = {
 const ORDER: AstrologerTabId[] = [
   "overview",
   "clients",
+  "chart",
   "readings",
   "bookings",
   "earnings",

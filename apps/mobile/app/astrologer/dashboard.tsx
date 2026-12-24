@@ -25,6 +25,7 @@ import {
   AstrologerTabBar,
   type AstrologerTabId,
 } from "@/components/astrologer/AstrologerTabBar";
+import { ChartCalculatorTab } from "@/components/astrologer/ChartCalculatorTab";
 import { ClientDetailModal } from "@/components/astrologer/ClientDetailModal";
 import { QrShareSection } from "@/components/astrologer/QrShareSection";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -56,14 +57,58 @@ export default function AstrologerDashboardScreen() {
 
   const reload = useCallback(async () => {
     if (!userId) return;
-    setLoad({ status: "loading" });
+    setLoad((prev) => (prev.status === "ready" ? prev : { status: "loading" }));
     try {
       const data = await fetchAstrologerDashboard(userId);
       setLoad({ status: "ready", data });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "error";
       if (msg === "NO_OWN_DATA") {
-        setLoad({ status: "empty" });
+        setLoad({ status: "ready", data: {
+          profile: {
+            userId,
+            displayName: "",
+            publicSlug: null,
+            phoneE164: null,
+            email: null,
+            cityRegion: null,
+            avatarUrl: null,
+            bio: "",
+            specialties: [],
+            languages: ["my"],
+            experienceYears: 0,
+            proofNotes: null,
+            consultationFeeMmk: 0,
+            commissionBp: 1000,
+            capacityLimit: 0,
+            currentActive: 0,
+            availabilityNote: "",
+            bannerFeatured: false,
+            registrationFeeStatus: "unpaid",
+            registrationFeeMmk: 0,
+            registrationPaidAt: null,
+            registrationExpiresAt: null,
+            profileCompletenessPct: 0,
+            verificationLabel: "verified",
+            payout: null,
+          },
+          overview: {
+            todayBookings: [],
+            unreadChatCount: 0,
+            pendingBookingCount: 0,
+            currentActive: 0,
+            capacityLimit: 0,
+            monthPayoutMmk: 0,
+            bannerFeatured: false,
+            registrationExpiresAt: null,
+            registrationNearExpiry: false,
+          },
+          clients: [],
+          readings: [],
+          bookings: [],
+          payouts: [],
+          upcomingMondayPayout: null,
+        } });
       } else {
         setLoad({ status: "error", message: a.loadError });
       }
@@ -81,6 +126,7 @@ export default function AstrologerDashboardScreen() {
   const tabLabels = {
     overview: a.tabOverview,
     clients: a.tabClients,
+    chart: a.tabChart,
     readings: a.tabReadings,
     bookings: a.tabBookings,
     earnings: a.tabEarnings,
@@ -179,7 +225,11 @@ export default function AstrologerDashboardScreen() {
             <View style={styles.stack}>
               <Text style={styles.sectionHead}>{a.clientsTitle}</Text>
               {load.data.clients.length === 0 ? (
-                <AstroStateView kind="empty" title={a.clientsEmpty} />
+                <AstroStateView
+                  kind="empty"
+                  title={a.clientsEmpty}
+                  detail={a.clientsEmptyNext}
+                />
               ) : (
                 load.data.clients.map((c) => (
                   <Pressable
@@ -193,6 +243,14 @@ export default function AstrologerDashboardScreen() {
                 ))
               )}
             </View>
+          ) : null}
+
+          {tab === "chart" ? (
+            <ChartCalculatorTab
+              userId={userId}
+              locale={locale}
+              onSaved={reload}
+            />
           ) : null}
 
           {tab === "readings" ? (
@@ -223,7 +281,11 @@ export default function AstrologerDashboardScreen() {
                 </Pressable>
               </View>
               {load.data.readings.length === 0 && !editing ? (
-                <AstroStateView kind="empty" title={a.readingsEmpty} />
+                <AstroStateView
+                  kind="empty"
+                  title={a.readingsEmpty}
+                  detail={a.readingsEmptyNext}
+                />
               ) : null}
               {load.data.readings.map((r) => (
                 <AstroSectionCard
@@ -317,7 +379,11 @@ export default function AstrologerDashboardScreen() {
             <View style={styles.stack}>
               <Text style={styles.sectionHead}>{a.bookingsTitle}</Text>
               {load.data.bookings.length === 0 ? (
-                <AstroStateView kind="empty" title={a.bookingsEmpty} />
+                <AstroStateView
+                  kind="empty"
+                  title={a.bookingsEmpty}
+                  detail={a.bookingsEmptyNext}
+                />
               ) : (
                 load.data.bookings.map((b) => (
                   <AstroSectionCard
@@ -368,6 +434,7 @@ export default function AstrologerDashboardScreen() {
           notProvided: a.notProvided,
           assignedBy: a.assignedBy,
           close: a.close,
+          savedChart: a.savedChart,
           assignment: (source) => {
             if (source === "auto") return a.assignmentAuto;
             if (source === "admin") return a.assignmentAdmin;
@@ -398,7 +465,11 @@ function OverviewTab({
     <View style={styles.stack}>
       <AstroSectionCard title={a.todayBookings}>
         {o.todayBookings.length === 0 ? (
-          <Text style={styles.bodyText}>{a.noTodayBookings}</Text>
+          <AstroStateView
+            kind="empty"
+            title={a.noTodayBookings}
+            detail={a.todayEmptyNext}
+          />
         ) : (
           o.todayBookings.map((b) => (
             <Pressable
@@ -500,22 +571,37 @@ function EarningsTab({
         />
         <Text style={styles.note}>{a.weeklyPayoutCopy}</Text>
       </AstroSectionCard>
-      {data.upcomingMondayPayout ? (
-        <AstroSectionCard title={a.upcomingMondayPayout}>
-          <Text style={styles.bigMoney}>
-            {formatMmk(data.upcomingMondayPayout.netPayout90pctMmk, locale)} MMK
-          </Text>
-          <Text style={styles.bodyText}>
-            {data.upcomingMondayPayout.weekStartDate} –{" "}
-            {data.upcomingMondayPayout.weekEndDate} · {a.payoutPendingStatus}
-          </Text>
-        </AstroSectionCard>
-      ) : null}
+      <AstroSectionCard title={a.payoutAccountSummary}>
+        {p.payout ? (
+          <>
+            <Row label={a.payoutMethod} value={p.payout.method} />
+            <Row label={a.payoutAccountName} value={p.payout.accountName} />
+            <Row label={a.payoutAccountNumber} value={p.payout.accountNumber} />
+          </>
+        ) : (
+          <AstroStateView kind="empty" title={a.earningsPayoutEmpty} />
+        )}
+      </AstroSectionCard>
+      <AstroSectionCard title={a.mondayPayoutBalance}>
+        {data.upcomingMondayPayout ? (
+          <>
+            <Text style={styles.bigMoney}>
+              {formatMmk(data.upcomingMondayPayout.netPayout90pctMmk, locale)} MMK
+            </Text>
+            <Text style={styles.bodyText}>
+              {data.upcomingMondayPayout.weekStartDate} –{" "}
+              {data.upcomingMondayPayout.weekEndDate} · {a.payoutPendingStatus}
+            </Text>
+          </>
+        ) : (
+          <AstroStateView kind="empty" title={a.earningsMondayEmpty} />
+        )}
+      </AstroSectionCard>
       <AstroSectionCard title={a.payoutHistory}>
         {data.payouts.filter(
           (row) => row.status === "paid" || row.status === "paid_out",
         ).length === 0 ? (
-          <Text style={styles.bodyText}>{a.payoutEmpty}</Text>
+          <AstroStateView kind="empty" title={a.payoutEmpty} />
         ) : (
           data.payouts
             .filter((row) => row.status === "paid" || row.status === "paid_out")
@@ -547,13 +633,19 @@ function EarningsTab({
           value={`${a.capacityValue(p.currentActive, p.capacityLimit)} · ${p.availabilityNote}`}
         />
       </AstroSectionCard>
-      <QrShareSection
-        status={status}
-        displayName={p.displayName}
-        publicSlug={p.publicSlug}
-        verified={p.verificationLabel === "verified"}
-        locale={locale}
-      />
+      {p.publicSlug ? (
+        <QrShareSection
+          status={status}
+          displayName={p.displayName}
+          publicSlug={p.publicSlug}
+          verified={p.verificationLabel === "verified"}
+          locale={locale}
+        />
+      ) : (
+        <AstroSectionCard title={a.myQrShare}>
+          <AstroStateView kind="empty" title={a.earningsQrEmpty} />
+        </AstroSectionCard>
+      )}
       <Text style={styles.note}>{a.monetizationNote}</Text>
     </View>
   );
@@ -606,7 +698,8 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: 16,
-    paddingBottom: 28,
+    paddingTop: 20,
+    paddingBottom: 88,
     gap: 12,
   },
   stack: {

@@ -3,6 +3,11 @@ import { pathToFileURL } from "node:url";
 import Fastify from "fastify";
 import { loadEnv } from "./config/env.js";
 import {
+  getOwnAstrologerDashboard,
+  listAstrologerClients,
+  saveAstrologerClient,
+} from "./astrologerDashboard.js";
+import {
   archiveApprovedAstrologer,
   editApprovedAstrologer,
   getApprovedAstrologer,
@@ -395,6 +400,28 @@ export async function buildApp(env = loadEnv()) {
   app.get("/v1/astrologers/:userId/payouts", async (request, reply) => {
     const { userId } = request.params as { userId: string };
     const result = await getAstrologerPayoutView(paymentStore, userId);
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.get("/v1/astrologers/:userId/dashboard", async (request, reply) => {
+    const { userId } = request.params as { userId: string };
+    const result = await getOwnAstrologerDashboard(paymentStore, userId);
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.get("/v1/astrologers/:userId/clients", async (request, reply) => {
+    const { userId } = request.params as { userId: string };
+    const result = await listAstrologerClients(paymentStore, userId);
+    return reply.code(result.status).send(result.body);
+  });
+
+  app.post("/v1/astrologers/:userId/clients", async (request, reply) => {
+    const { userId } = request.params as { userId: string };
+    const result = await saveAstrologerClient(
+      paymentStore,
+      userId,
+      (request.body ?? {}) as Record<string, unknown>,
+    );
     return reply.code(result.status).send(result.body);
   });
 
