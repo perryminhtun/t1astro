@@ -698,6 +698,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: 16,
+    paddingTop: 20,
     paddingBottom: 88,
     gap: 12,
   },

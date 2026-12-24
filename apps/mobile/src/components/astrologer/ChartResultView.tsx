@@ -135,46 +135,91 @@ export function ChartResultView({
       ) : null}
 
       {tab === "mahabote" ? (
-        <AstroSectionCard title={copy.chartTabMahabote}>
-          {chart.mahabote.status === "ready" ? (
-            <>
-              <Text style={styles.body}>
-                မြန်မာနှစ် {chart.mahabote.myanmarYear} · အကြွင်း {chart.mahabote.remainder}
-              </Text>
-              <Text style={styles.body}>
-                {copy.chartWeekday}: {chart.mahabote.birthWeekdayName} · {chart.mahabote.birthWeekdayNumber}
-              </Text>
-              <View style={styles.grid}>
-                {[0, 1, 2].map((row) => (
-                  <View key={row} style={styles.gridRow}>
-                    {[0, 1, 2].map((column) => {
-                      const house = chart.mahabote.houses[row * 3 + column];
-                      if (!house) return <View key={`quiet-${column}`} style={styles.cellQuiet} />;
-                      return (
-                        <View
-                          key={house.id}
-                          style={[styles.cell, house.highlighted && styles.cellOn]}
+        <View style={styles.mahaboteBlock}>
+          <AstroSectionCard title={copy.chartTabMahabote}>
+            {chart.mahabote.status === "ready" ? (
+              <>
+                <Text style={styles.body}>
+                  မြန်မာနှစ် {chart.mahabote.myanmarYear} · အကြွင်း {chart.mahabote.remainder}
+                </Text>
+                <Text style={styles.body}>
+                  {copy.chartWeekday}: {chart.mahabote.birthWeekdayName} · {chart.mahabote.birthWeekdayNumber}
+                </Text>
+                <View style={styles.grid}>
+                  {[0, 1].map((row) => (
+                    <View key={row} style={styles.gridRow}>
+                      {[0, 1, 2].map((column) => {
+                        const house = chart.mahabote.houses[row * 3 + column];
+                        if (!house) return null;
+                        return (
+                          <View
+                            key={house.id}
+                            style={[styles.cell, house.highlighted && styles.cellOn]}
+                          >
+                            <Text style={[styles.cellName, house.highlighted && styles.cellNameOn]}>
+                              {house.name}
+                            </Text>
+                            <Text style={[styles.cellNumber, house.highlighted && styles.cellNumberOn]}>
+                              {house.weekdayNumber}
+                            </Text>
+                            <Text style={[styles.cellMeaning, house.highlighted && styles.cellMeaningOn]}>
+                              {house.meaning}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  ))}
+                  <View style={styles.gridRow}>
+                    {chart.mahabote.houses[6] ? (
+                      <View
+                        style={[
+                          styles.cell,
+                          chart.mahabote.houses[6].highlighted && styles.cellOn,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.cellName,
+                            chart.mahabote.houses[6].highlighted && styles.cellNameOn,
+                          ]}
                         >
-                          <Text style={[styles.cellName, house.highlighted && styles.cellNameOn]}>
-                            {house.name}
-                          </Text>
-                          <Text style={[styles.cellNumber, house.highlighted && styles.cellNumberOn]}>
-                            {house.weekdayNumber}
-                          </Text>
-                          <Text style={[styles.cellMeaning, house.highlighted && styles.cellMeaningOn]}>
-                            {house.meaning}
-                          </Text>
-                        </View>
-                      );
-                    })}
+                          {chart.mahabote.houses[6].name}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.cellNumber,
+                            chart.mahabote.houses[6].highlighted && styles.cellNumberOn,
+                          ]}
+                        >
+                          {chart.mahabote.houses[6].weekdayNumber}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.cellMeaning,
+                            chart.mahabote.houses[6].highlighted && styles.cellMeaningOn,
+                          ]}
+                        >
+                          {chart.mahabote.houses[6].meaning}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <View style={styles.summaryBox}>
+                      <Text style={styles.summaryTitle}>
+                        {chart.mahabote.birthWeekdayName}ဖွား · {chart.mahabote.ownerHouse}အိမ်
+                      </Text>
+                      <Text style={styles.summaryMeaning}>
+                        {chart.mahabote.houses.find((house) => house.highlighted)?.meaning ?? ""}
+                      </Text>
+                    </View>
                   </View>
-                ))}
-              </View>
-            </>
-          ) : (
-            <Text style={styles.body}>{chart.summary.mahaboteSummary}</Text>
-          )}
-        </AstroSectionCard>
+                </View>
+              </>
+            ) : (
+              <Text style={styles.body}>{chart.summary.mahaboteSummary}</Text>
+            )}
+          </AstroSectionCard>
+        </View>
       ) : null}
 
       {tab === "notes" ? (
@@ -248,6 +293,7 @@ const styles = StyleSheet.create({
   chipTextOn: { color: colors.gold },
   planet: { gap: 2, paddingVertical: 4 },
   planetTitle: { fontSize: 14, fontWeight: "700", color: colors.navy },
+  mahaboteBlock: { paddingTop: 12, paddingBottom: 8 },
   grid: { gap: 6 },
   gridRow: { flexDirection: "row", gap: 6 },
   cell: {
@@ -264,12 +310,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navy,
     borderColor: colors.gold,
   },
-  cellQuiet: {
-    flex: 1,
+  summaryBox: {
+    flex: 2,
     minHeight: 78,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: "#F4F1EA",
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    backgroundColor: "#F7F4EE",
+    justifyContent: "center",
+    gap: 4,
   },
+  summaryTitle: { fontSize: 13, fontWeight: "800", color: colors.navy },
+  summaryMeaning: { fontSize: 12, lineHeight: 16, color: colors.muted },
   cellName: { fontSize: 13, fontWeight: "800", color: colors.navy },
   cellNameOn: { color: colors.gold },
   cellNumber: { fontSize: 18, fontWeight: "800", color: colors.ink },

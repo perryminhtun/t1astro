@@ -154,6 +154,8 @@ const styles = StyleSheet.create({
   },
   sheetBody: {
     gap: 10,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
   name: {
     fontSize: 20,
