@@ -16,7 +16,10 @@ import type {
 export type AstrologerApplicationStatus =
   | "pending"
   | "approved"
-  | "rejected";
+  | "rejected"
+  | "suspended"
+  | "archived"
+  | "deleted";
 
 export type PaymentReviewStatus = "pending_verification" | "verified" | "rejected";
 
@@ -57,6 +60,8 @@ export type AstrologerRegistrationRecord = {
   publicSlug?: string | null;
   registrationExpiresAt?: string | null;
   consultationFeeMmk?: number;
+  archivedAt?: string | null;
+  suspendedAt?: string | null;
 };
 
 export type UserAccountRecord = {
@@ -235,6 +240,10 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
       const rows = (await load()).registrations;
       return [...rows].reverse().find((row) => row.userId === userId) ?? null;
     },
+    async findRegistration(id: string) {
+      const rows = (await load()).registrations;
+      return rows.find((row) => row.id === id) ?? null;
+    },
     async findSubscriptionByUser(userId: string) {
       const rows = (await load()).subscriptions.filter(
         (row) => row.userId === userId,
@@ -256,7 +265,12 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
     async upsertRegistration(record: AstrologerRegistrationRecord) {
       const data = await load();
       const registrations = data.registrations.filter(
-        (row) => row.userId !== record.userId || row.status === "approved",
+        (row) =>
+          row.userId !== record.userId ||
+          row.status === "approved" ||
+          row.status === "suspended" ||
+          row.status === "archived" ||
+          row.status === "deleted",
       );
       registrations.push(record);
       await save({ ...data, registrations });

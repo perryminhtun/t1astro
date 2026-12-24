@@ -155,6 +155,18 @@ function allocatePublicSlug(displayName: string, taken: Iterable<string>): strin
   return `${base}-${n}`;
 }
 
+export function isManagedAstrologer(
+  row: Pick<AstrologerRegistrationRecord, "status">,
+): boolean {
+  return row.status === "approved" || row.status === "suspended";
+}
+
+export function isArchivedAstrologer(
+  row: Pick<AstrologerRegistrationRecord, "status">,
+): boolean {
+  return row.status === "archived" || row.status === "deleted";
+}
+
 export function isActiveAstrologer(
   row: Pick<AstrologerRegistrationRecord, "status" | "active">,
 ): boolean {
@@ -314,7 +326,12 @@ export async function submitAstrologerRegistration(
   if (existing?.status === "pending") {
     return fail(409, "already_pending");
   }
-  if (existing?.status === "approved") {
+  if (
+    existing &&
+    (existing.status === "approved" ||
+      existing.status === "suspended" ||
+      isArchivedAstrologer(existing))
+  ) {
     return fail(409, "already_approved");
   }
 
