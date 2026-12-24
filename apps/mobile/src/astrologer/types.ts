@@ -7,7 +7,7 @@
  */
 
 export type BookingStatus =
-  | "pending_payment"
+  | "pending_verification"
   | "confirmed"
   | "completed"
   | "cancelled";
@@ -169,11 +169,22 @@ export type ChatSendPayload = {
 export type PayoutHistoryRow = {
   id: string;
   periodKey: string;
+  weekStartDate?: string;
+  weekEndDate?: string;
   grossMmk: number;
   commissionMmk: number;
   /** Net = astrologer_payout_mmk for this period. */
   netMmk: number;
-  status: "pending" | "paid";
+  status: "pending" | "paid" | "payout_pending" | "paid_out";
+  transferRef?: string | null;
+};
+
+export type UpcomingMondayPayout = {
+  status: "payout_pending";
+  weekStartDate: string;
+  weekEndDate: string;
+  netPayout90pctMmk: number;
+  estimated?: boolean;
 };
 
 export type AstrologerOverview = {
@@ -197,6 +208,7 @@ export type AstrologerDashboardBundle = {
   readings: AstrologerReadingNote[];
   bookings: AstrologerBooking[];
   payouts: PayoutHistoryRow[];
+  upcomingMondayPayout: UpcomingMondayPayout | null;
 };
 
 export type AstrologerRegistrationDraft = {

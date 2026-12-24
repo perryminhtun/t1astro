@@ -11,6 +11,7 @@ export default function AdminHomeScreen() {
         href="/admin/astrologer-approvals"
         label="Astrologer approvals"
       />
+      <NavLink href="/admin/weekly-payouts" label="Weekly payout queue" />
       <NavLink href="/admin/opex-entry" label="Opex entry" />
       <NavLink href="/admin/metrics" label="Key metrics" />
     </PlaceholderScreen>

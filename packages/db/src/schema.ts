@@ -205,6 +205,72 @@ export const subscriptions = pgTable(
 );
 
 /**
+ * Weekly Monday payout batch. One row per astrologer for the previous
+ * Monday–Sunday week (Sunday 23:59 Asia/Yangon cutoff). Created as
+ * payout_pending. paid_out requires transfer_ref, paid_at, and paid_by_admin_id.
+ * Never auto-marked paid.
+ */
+export const payoutBatches = pgTable(
+  "payout_batches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    weekStartDate: date("week_start_date").notNull(),
+    weekEndDate: date("week_end_date").notNull(),
+    astrologerId: uuid("astrologer_id").notNull(),
+    totalGrossMmk: integer("total_gross_mmk").notNull(),
+    commission10pctMmk: integer("commission_10pct_mmk").notNull(),
+    netPayout90pctMmk: integer("net_payout_90pct_mmk").notNull(),
+    /** payout_pending | paid_out */
+    status: varchar("status", { length: 32 }).notNull().default("payout_pending"),
+    transferRef: varchar("transfer_ref", { length: 80 }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    paidByAdminId: uuid("paid_by_admin_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "payout_batches_status_check",
+      sql`${t.status} in ('payout_pending','paid_out')`,
+    ),
+  ],
+);
+
+/**
+ * 1-on-1 consultation booking. Fee is collected into the T1 Astro account
+ * first. Status: pending_verification -> confirmed -> completed.
+ * payout_batch_id is nullable and set only when a completed booking enters
+ * a weekly Monday batch. Subscription and registration fees never use this table.
+ */
+export const consultationBookings = pgTable(
+  "consultation_bookings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    astrologerId: uuid("astrologer_id").notNull(),
+    clientUserId: uuid("client_user_id"),
+    clientName: varchar("client_name", { length: 120 }).notNull(),
+    feeMmk: integer("fee_mmk").notNull(),
+    status: varchar("status", { length: 32 })
+      .notNull()
+      .default("pending_verification"),
+    paymentTransactionId: varchar("payment_transaction_id", { length: 80 }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    payoutBatchId: uuid("payout_batch_id").references(() => payoutBatches.id),
+    payoutStatus: varchar("payout_status", { length: 32 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "consultation_bookings_status_check",
+      sql`${t.status} in ('pending_verification','confirmed','completed','cancelled')`,
+    ),
+    check(
+      "consultation_bookings_payout_status_check",
+      sql`${t.payoutStatus} is null or ${t.payoutStatus} in ('payout_pending','paid_out')`,
+    ),
+  ],
+);
+
+/**
  * Cached Phase 1 readings. Text keeps `{name}` (and optional lucky placeholders).
  * Fallback templates are not stored here.
  */

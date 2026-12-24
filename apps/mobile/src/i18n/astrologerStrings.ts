@@ -103,6 +103,10 @@ export type AstrologerDict = {
   yearsExperience: (n: number) => string;
   capacityAvailability: string;
   monetizationNote: string;
+  weeklyPayoutCopy: string;
+  upcomingMondayPayout: string;
+  payoutPendingStatus: string;
+  transferRefLabel: string;
   loading: string;
   loadError: string;
   emptyOwnData: string;
@@ -298,6 +302,11 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     capacityAvailability: "Capacity / ရရှိနိုင်ချိန်",
     monetizationNote:
       "Subscription ≠ booking fee။ ဆရာသည် consultation fee / payout သာ မြင်ရသည်။",
+    weeklyPayoutCopy:
+      "အပတ်စဉ် တနင်္ဂနွေ ည ၁၁:၅၉ အထိ ပြီးစီးသော ဟောပြောမှုများကို တနင်္လာနေ့တိုင်း ၁၀% ကော်မရှင်ဖြတ်၍ စုပေါင်း လွှဲပေးပါမည်။",
+    upcomingMondayPayout: "လာမည့် တနင်္လာ ခန့်မှန်း payout",
+    payoutPendingStatus: "payout_pending",
+    transferRefLabel: "လွှဲပြောင်း နံပါတ်",
     loading: "ဖွင့်နေသည်…",
     loadError: "ဒေတာ မရနိုင်ပါ။ ထပ်ကြိုးစားပါ။",
     emptyOwnData: "သင့်အတွက် ဒေတာ မရှိသေးပါ။",
@@ -497,6 +506,11 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     capacityAvailability: "Capacity / availability",
     monetizationNote:
       "Subscription ≠ booking fee. You only see consultation fees and payouts.",
+    weeklyPayoutCopy:
+      "အပတ်စဉ် တနင်္ဂနွေ ည ၁၁:၅၉ အထိ ပြီးစီးသော ဟောပြောမှုများကို တနင်္လာနေ့တိုင်း ၁၀% ကော်မရှင်ဖြတ်၍ စုပေါင်း လွှဲပေးပါမည်။",
+    upcomingMondayPayout: "Upcoming Monday estimated payout",
+    payoutPendingStatus: "payout_pending",
+    transferRefLabel: "Transfer ref",
     loading: "Loading…",
     loadError: "Could not load data. Try again.",
     emptyOwnData: "No data for your account yet.",
@@ -693,6 +707,11 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     yearsExperience: (n) => `${n} 年`,
     capacityAvailability: "容量 / 可约时间",
     monetizationNote: "订阅 ≠ 预约费。占星师仅可见咨询费与分成。",
+    weeklyPayoutCopy:
+      "အပတ်စဉ် တနင်္ဂနွေ ည ၁၁:၅၉ အထိ ပြီးစီးသော ဟောပြောမှုများကို တနင်္လာနေ့တိုင်း ၁၀% ကော်မရှင်ဖြတ်၍ စုပေါင်း လွှဲပေးပါမည်။",
+    upcomingMondayPayout: "下周一预计分成",
+    payoutPendingStatus: "payout_pending",
+    transferRefLabel: "转账单号",
     loading: "加载中…",
     loadError: "无法加载数据，请重试。",
     emptyOwnData: "您的账户暂无数据。",

@@ -115,7 +115,7 @@ const BOOKINGS: AstrologerBooking[] = [
     clientId: "cli-3",
     clientName: "Su Su",
     slotLabel: "Today · 15:30",
-    status: "pending_payment",
+    status: "pending_verification",
     feeMmk: 45000,
     payoutMmk: 40500,
     chatThreadId: null,
@@ -267,7 +267,7 @@ export function buildDashboardBundle(
   const todayBookings = BOOKINGS.filter((b) => b.slotLabel.startsWith("Today"));
   const unreadChatCount = 1;
   const pendingBookingCount = BOOKINGS.filter(
-    (b) => b.status === "pending_payment",
+    (b) => b.status === "pending_verification",
   ).length;
 
   return {
@@ -287,5 +287,6 @@ export function buildDashboardBundle(
     readings: READINGS,
     bookings: BOOKINGS,
     payouts: PAYOUTS,
+    upcomingMondayPayout: null,
   };
 }

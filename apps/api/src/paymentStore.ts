@@ -1,11 +1,17 @@
 /**
- * File-backed store for astrologer registrations and user subscriptions.
+ * File-backed store for astrologer registrations, user subscriptions,
+ * consultation bookings, and weekly payout batches.
  * The API process has no live Postgres client yet. This store persists
- * submissions on disk under T1 Astro data only — never t1pos_db.
+ * submissions on disk under T1 Astro data only — never the POS database.
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+
+import type {
+  ConsultationBookingStatus,
+  PayoutBatchStatus,
+} from "@t1astro/shared";
 
 export type AstrologerApplicationStatus =
   | "pending"
@@ -60,17 +66,68 @@ export type SubscriptionRecord = {
   reviewedAt: string | null;
 };
 
+export type AstrologerPayoutProfile = {
+  astrologerId: string;
+  displayName: string;
+  payoutMethod: string;
+  payoutAccountName: string;
+  payoutAccountNumber: string;
+};
+
+export type ConsultationBookingRecord = {
+  id: string;
+  astrologerId: string;
+  clientUserId: string | null;
+  clientName: string;
+  feeMmk: number;
+  status: ConsultationBookingStatus;
+  paymentTransactionId: string | null;
+  completedAt: string | null;
+  payoutBatchId: string | null;
+  /** Linked weekly batch status. Null until the booking enters a batch. */
+  payoutStatus: "payout_pending" | "paid_out" | null;
+  createdAt: string;
+};
+
+export type PayoutBatchRecord = {
+  id: string;
+  weekStartDate: string;
+  weekEndDate: string;
+  astrologerId: string;
+  totalGrossMmk: number;
+  commission10pctMmk: number;
+  netPayout90pctMmk: number;
+  status: PayoutBatchStatus;
+  transferRef: string | null;
+  paidAt: string | null;
+  paidByAdminId: string | null;
+  createdAt: string;
+};
+
 export type PaymentStoreData = {
   registrations: AstrologerRegistrationRecord[];
   subscriptions: SubscriptionRecord[];
+  astrologerPayouts: AstrologerPayoutProfile[];
+  consultationBookings: ConsultationBookingRecord[];
+  payoutBatches: PayoutBatchRecord[];
 };
 
-const EMPTY: PaymentStoreData = { registrations: [], subscriptions: [] };
+const EMPTY: PaymentStoreData = {
+  registrations: [],
+  subscriptions: [],
+  astrologerPayouts: [],
+  consultationBookings: [],
+  payoutBatches: [],
+};
 
 export function defaultPaymentStorePath(): string {
   const fromEnv = process.env.PAYMENT_STORE_PATH?.trim();
   if (fromEnv) return fromEnv;
   return join(process.cwd(), ".data", "payments.json");
+}
+
+function asArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
 }
 
 export function createPaymentStore(filePath = defaultPaymentStorePath()) {
@@ -80,19 +137,24 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
     if (cache) return cache;
     try {
       const raw = await readFile(filePath, "utf8");
-      const parsed = JSON.parse(raw) as PaymentStoreData;
+      const parsed = JSON.parse(raw) as Partial<PaymentStoreData>;
       cache = {
-        registrations: Array.isArray(parsed.registrations)
-          ? parsed.registrations
-          : [],
-        subscriptions: Array.isArray(parsed.subscriptions)
-          ? parsed.subscriptions
-          : [],
+        registrations: asArray(parsed.registrations),
+        subscriptions: asArray(parsed.subscriptions),
+        astrologerPayouts: asArray(parsed.astrologerPayouts),
+        consultationBookings: asArray<ConsultationBookingRecord>(
+          parsed.consultationBookings,
+        ).map((row) => ({
+          ...row,
+          payoutBatchId: row.payoutBatchId ?? null,
+          payoutStatus: row.payoutStatus ?? null,
+        })),
+        payoutBatches: asArray(parsed.payoutBatches),
       };
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
       if (code !== "ENOENT") throw err;
-      cache = { registrations: [], subscriptions: [] };
+      cache = { ...EMPTY };
     }
     return cache;
   }
@@ -105,11 +167,23 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
 
   return {
     filePath,
+    async snapshot() {
+      return load();
+    },
     async listRegistrations() {
       return (await load()).registrations;
     },
     async listSubscriptions() {
       return (await load()).subscriptions;
+    },
+    async listAstrologerPayouts() {
+      return (await load()).astrologerPayouts;
+    },
+    async listConsultationBookings() {
+      return (await load()).consultationBookings;
+    },
+    async listPayoutBatches() {
+      return (await load()).payoutBatches;
     },
     async findRegistrationByUser(userId: string) {
       const rows = (await load()).registrations;
@@ -120,6 +194,18 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
         (row) => row.userId === userId,
       );
       return rows.at(-1) ?? null;
+    },
+    async findAstrologerPayout(astrologerId: string) {
+      const rows = (await load()).astrologerPayouts;
+      return rows.find((row) => row.astrologerId === astrologerId) ?? null;
+    },
+    async findConsultationBooking(id: string) {
+      const rows = (await load()).consultationBookings;
+      return rows.find((row) => row.id === id) ?? null;
+    },
+    async findPayoutBatch(id: string) {
+      const rows = (await load()).payoutBatches;
+      return rows.find((row) => row.id === id) ?? null;
     },
     async upsertRegistration(record: AstrologerRegistrationRecord) {
       const data = await load();
@@ -135,6 +221,31 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
       await save({
         ...data,
         subscriptions: [...data.subscriptions, record],
+      });
+      return record;
+    },
+    async upsertAstrologerPayout(record: AstrologerPayoutProfile) {
+      const data = await load();
+      const astrologerPayouts = data.astrologerPayouts.filter(
+        (row) => row.astrologerId !== record.astrologerId,
+      );
+      astrologerPayouts.push(record);
+      await save({ ...data, astrologerPayouts });
+      return record;
+    },
+    async addConsultationBooking(record: ConsultationBookingRecord) {
+      const data = await load();
+      await save({
+        ...data,
+        consultationBookings: [...data.consultationBookings, record],
+      });
+      return record;
+    },
+    async addPayoutBatch(record: PayoutBatchRecord) {
+      const data = await load();
+      await save({
+        ...data,
+        payoutBatches: [...data.payoutBatches, record],
       });
       return record;
     },
@@ -165,8 +276,50 @@ export function createPaymentStore(filePath = defaultPaymentStorePath()) {
       await save({ ...data, subscriptions });
       return next;
     },
+    async updateConsultationBooking(
+      id: string,
+      patch: Partial<ConsultationBookingRecord>,
+    ) {
+      const data = await load();
+      const index = data.consultationBookings.findIndex((row) => row.id === id);
+      if (index < 0) return null;
+      const current = data.consultationBookings[index];
+      if (!current) return null;
+      const next: ConsultationBookingRecord = { ...current, ...patch };
+      const consultationBookings = [...data.consultationBookings];
+      consultationBookings[index] = next;
+      await save({ ...data, consultationBookings });
+      return next;
+    },
+    async updatePayoutBatch(id: string, patch: Partial<PayoutBatchRecord>) {
+      const data = await load();
+      const index = data.payoutBatches.findIndex((row) => row.id === id);
+      if (index < 0) return null;
+      const current = data.payoutBatches[index];
+      if (!current) return null;
+      const next: PayoutBatchRecord = { ...current, ...patch };
+      const payoutBatches = [...data.payoutBatches];
+      payoutBatches[index] = next;
+      await save({ ...data, payoutBatches });
+      return next;
+    },
+    async replaceAll(next: PaymentStoreData) {
+      await save({
+        registrations: [...next.registrations],
+        subscriptions: [...next.subscriptions],
+        astrologerPayouts: [...next.astrologerPayouts],
+        consultationBookings: [...next.consultationBookings],
+        payoutBatches: [...next.payoutBatches],
+      });
+    },
     async resetForTests() {
-      cache = { ...EMPTY, registrations: [], subscriptions: [] };
+      cache = {
+        registrations: [],
+        subscriptions: [],
+        astrologerPayouts: [],
+        consultationBookings: [],
+        payoutBatches: [],
+      };
       await save(cache);
     },
   };

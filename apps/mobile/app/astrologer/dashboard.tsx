@@ -111,7 +111,7 @@ export default function AstrologerDashboardScreen() {
 
   function bookingStatusLabel(status: BookingStatus): string {
     switch (status) {
-      case "pending_payment":
+      case "pending_verification":
         return a.statusPendingPayment;
       case "confirmed":
         return a.statusConfirmed;
@@ -422,6 +422,22 @@ function OverviewTab({
           value={a.capacityValue(o.currentActive, o.capacityLimit)}
         />
       </View>
+      {data.upcomingMondayPayout ? (
+        <AstroSectionCard title={a.upcomingMondayPayout}>
+          <Text style={styles.bigMoney}>
+            {formatMmk(data.upcomingMondayPayout.netPayout90pctMmk, locale)} MMK
+          </Text>
+          <Text style={styles.bodyText}>
+            {data.upcomingMondayPayout.weekStartDate} –{" "}
+            {data.upcomingMondayPayout.weekEndDate} · {a.payoutPendingStatus}
+          </Text>
+          <Text style={styles.note}>{a.weeklyPayoutCopy}</Text>
+        </AstroSectionCard>
+      ) : (
+        <AstroSectionCard title={a.upcomingMondayPayout}>
+          <Text style={styles.note}>{a.weeklyPayoutCopy}</Text>
+        </AstroSectionCard>
+      )}
       <AstroSectionCard title={a.monthPayout}>
         <Text style={styles.bigMoney}>
           {formatMmk(o.monthPayoutMmk, locale)} MMK
@@ -482,21 +498,40 @@ function EarningsTab({
           label={a.platformCommission}
           value={a.commissionValue(commissionPct)}
         />
+        <Text style={styles.note}>{a.weeklyPayoutCopy}</Text>
       </AstroSectionCard>
+      {data.upcomingMondayPayout ? (
+        <AstroSectionCard title={a.upcomingMondayPayout}>
+          <Text style={styles.bigMoney}>
+            {formatMmk(data.upcomingMondayPayout.netPayout90pctMmk, locale)} MMK
+          </Text>
+          <Text style={styles.bodyText}>
+            {data.upcomingMondayPayout.weekStartDate} –{" "}
+            {data.upcomingMondayPayout.weekEndDate} · {a.payoutPendingStatus}
+          </Text>
+        </AstroSectionCard>
+      ) : null}
       <AstroSectionCard title={a.payoutHistory}>
-        {data.payouts.length === 0 ? (
+        {data.payouts.filter(
+          (row) => row.status === "paid" || row.status === "paid_out",
+        ).length === 0 ? (
           <Text style={styles.bodyText}>{a.payoutEmpty}</Text>
         ) : (
-          data.payouts.map((row) => (
-            <View key={row.id} style={styles.miniRow}>
-              <Text style={styles.listTitle}>{row.periodKey}</Text>
-              <Text style={styles.listMeta}>
-                {a.grossFee} {formatMmk(row.grossMmk, locale)} · {a.netPayout}{" "}
-                {formatMmk(row.netMmk, locale)} ·{" "}
-                {row.status === "paid" ? a.payoutPaid : a.payoutPending}
-              </Text>
-            </View>
-          ))
+          data.payouts
+            .filter((row) => row.status === "paid" || row.status === "paid_out")
+            .map((row) => (
+              <View key={row.id} style={styles.miniRow}>
+                <Text style={styles.listTitle}>{row.periodKey}</Text>
+                <Text style={styles.listMeta}>
+                  {a.grossFee} {formatMmk(row.grossMmk, locale)} · {a.netPayout}{" "}
+                  {formatMmk(row.netMmk, locale)} ·{" "}
+                  {row.status === "paid_out" ? "paid_out" : a.payoutPaid}
+                  {row.transferRef
+                    ? ` · ${a.transferRefLabel} ${row.transferRef}`
+                    : ""}
+                </Text>
+              </View>
+            ))
         )}
       </AstroSectionCard>
       <AstroSectionCard title={a.profileSection}>
