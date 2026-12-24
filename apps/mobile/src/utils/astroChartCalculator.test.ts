@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { calculateAstroChart } from "./astroChartCalculator.ts";
+import { calculateAstroChart, calculateMahabote } from "./astroChartCalculator.ts";
 
 const FIXED = {
   name: "Fixed Birth",
@@ -27,8 +27,69 @@ test("fixed Yangon birth uses Lahiri lagna and Sun/Moon signs", () => {
   const moon = chart.lagnaAndPlanets.planets.find((planet) => planet.id === "moon");
   assert.equal(sun?.signName, "Taurus");
   assert.equal(moon?.signName, "Aquarius");
-  assert.equal(chart.mahabote.status, "unset");
+  assert.equal(chart.mahabote.status, "ready");
   assert.equal(chart.ayanamsa.name, "Lahiri");
+});
+
+test("fixed Yangon birth Mahabote uses Myanmar year 1352 and highlights Yaza", () => {
+  const mahabote = calculateMahabote(FIXED);
+  assert.equal(mahabote.myanmarYear, 1352);
+  assert.equal(mahabote.remainder, 1);
+  assert.equal(mahabote.remainderHouse, "ဘင်္ဂ");
+  assert.equal(mahabote.birthWeekdayNumber, 6);
+  assert.deepEqual(
+    mahabote.houses.map((house) => [house.name, house.weekdayNumber]),
+    [
+      ["ဘင်္ဂ", 1],
+      ["အထွန်း", 2],
+      ["သိုက်", 3],
+      ["မရဏ", 4],
+      ["အဓိပတိ", 5],
+      ["ရာဇ", 6],
+      ["ပုတိ", 0],
+    ],
+  );
+  const owner = mahabote.houses.filter((house) => house.highlighted);
+  assert.equal(owner.length, 1);
+  assert.equal(owner[0]?.name, "ရာဇ");
+  assert.equal(owner[0]?.weekdayNumber, 6);
+  assert.equal(mahabote.ownerHouse, "ရာဇ");
+
+  const chart = calculateAstroChart(FIXED);
+  assert.equal(chart.summary.mahaboteSummary, "ရာဇ · 6");
+  assert.equal(chart.mahabote.myanmarYear, 1352);
+});
+
+test("Myanmar year changes on the day after Thingyan atat, and weekday uses Asia/Yangon", () => {
+  const before = calculateMahabote({
+    day: 16,
+    month: 4,
+    year: 1990,
+    time: "12:00",
+    timezone: "Asia/Yangon",
+  });
+  const after = calculateMahabote({
+    day: 17,
+    month: 4,
+    year: 1990,
+    time: "12:00",
+    timezone: "Asia/Yangon",
+  });
+  assert.equal(before.myanmarYear, 1351);
+  assert.equal(after.myanmarYear, 1352);
+
+  const utcEvening = calculateMahabote({
+    day: 14,
+    month: 6,
+    year: 1990,
+    time: "20:00",
+    timezone: "UTC",
+  });
+  assert.equal(utcEvening.yangonDay, 15);
+  assert.equal(utcEvening.yangonMonth, 6);
+  assert.equal(utcEvening.yangonYear, 1990);
+  assert.equal(utcEvening.birthWeekdayNumber, 6);
+  assert.equal(utcEvening.myanmarYear, 1352);
 });
 
 test("birth time and coordinates change the lagna", () => {

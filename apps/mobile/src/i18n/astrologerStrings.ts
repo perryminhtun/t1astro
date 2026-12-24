@@ -240,7 +240,6 @@ export type AstrologerDict = {
   chartTabPlanets: string;
   chartTabMahabote: string;
   chartTabNotes: string;
-  chartMahaboteUnset: string;
   chartNotesPlaceholder: string;
   chartLagna: string;
   chartWeekday: string;
@@ -518,7 +517,6 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chartTabPlanets: "ဂြိုဟ်စီးဂြိုဟ်နင်း",
     chartTabMahabote: "မဟာဘုတ်",
     chartTabNotes: "ဟောစာ / ယတြာ",
-    chartMahaboteUnset: "မဟာဘုတ် စည်းမျဉ်း မသတ်မှတ်ရသေးပါ။",
     chartNotesPlaceholder: "ဟောစာနှင့် ယတြာ မှတ်စု ရေးပါ။",
     chartLagna: "လဂ်",
     chartWeekday: "နေ့နံ",
@@ -793,7 +791,6 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chartTabPlanets: "Planets",
     chartTabMahabote: "Mahabote",
     chartTabNotes: "Reading / remedy",
-    chartMahaboteUnset: "Mahabote rules are not set yet.",
     chartNotesPlaceholder: "Write the reading and remedy notes.",
     chartLagna: "Lagna",
     chartWeekday: "Weekday",
@@ -1058,7 +1055,6 @@ export const astrologerStrings: Record<UiLocale, AstrologerDict> = {
     chartTabPlanets: "行星",
     chartTabMahabote: "Mahabote",
     chartTabNotes: "解读 / 化解",
-    chartMahaboteUnset: "Mahabote 规则尚未设定。",
     chartNotesPlaceholder: "填写解读与化解笔记。",
     chartLagna: "命宫",
     chartWeekday: "星期",

@@ -54,7 +54,7 @@ export function ChartResultView({
         <View style={styles.badges}>
           <Badge label={copy.chartLagna} value={chart.summary.lagnaSummary} />
           <Badge label={copy.chartWeekday} value={chart.summary.weekdayName} />
-          <Badge label={copy.chartMahabote} value={copy.chartMahaboteUnset} />
+          <Badge label={copy.chartMahabote} value={chart.summary.mahaboteSummary} />
         </View>
         {onSave || onRecalculate ? (
           <View style={styles.actions}>
@@ -103,7 +103,7 @@ export function ChartResultView({
             {copy.chartWeekday}: {chart.summary.weekdayName}
           </Text>
           <Text style={styles.body}>
-            {copy.chartMahabote}: {copy.chartMahaboteUnset}
+            {copy.chartMahabote}: {chart.summary.mahaboteSummary}
           </Text>
           <Text style={styles.body}>
             Lahiri {chart.ayanamsa.degrees.toFixed(4)}°
@@ -136,7 +136,44 @@ export function ChartResultView({
 
       {tab === "mahabote" ? (
         <AstroSectionCard title={copy.chartTabMahabote}>
-          <Text style={styles.body}>{copy.chartMahaboteUnset}</Text>
+          {chart.mahabote.status === "ready" ? (
+            <>
+              <Text style={styles.body}>
+                မြန်မာနှစ် {chart.mahabote.myanmarYear} · အကြွင်း {chart.mahabote.remainder}
+              </Text>
+              <Text style={styles.body}>
+                {copy.chartWeekday}: {chart.mahabote.birthWeekdayName} · {chart.mahabote.birthWeekdayNumber}
+              </Text>
+              <View style={styles.grid}>
+                {[0, 1, 2].map((row) => (
+                  <View key={row} style={styles.gridRow}>
+                    {[0, 1, 2].map((column) => {
+                      const house = chart.mahabote.houses[row * 3 + column];
+                      if (!house) return <View key={`quiet-${column}`} style={styles.cellQuiet} />;
+                      return (
+                        <View
+                          key={house.id}
+                          style={[styles.cell, house.highlighted && styles.cellOn]}
+                        >
+                          <Text style={[styles.cellName, house.highlighted && styles.cellNameOn]}>
+                            {house.name}
+                          </Text>
+                          <Text style={[styles.cellNumber, house.highlighted && styles.cellNumberOn]}>
+                            {house.weekdayNumber}
+                          </Text>
+                          <Text style={[styles.cellMeaning, house.highlighted && styles.cellMeaningOn]}>
+                            {house.meaning}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                ))}
+              </View>
+            </>
+          ) : (
+            <Text style={styles.body}>{chart.summary.mahaboteSummary}</Text>
+          )}
         </AstroSectionCard>
       ) : null}
 
@@ -211,6 +248,34 @@ const styles = StyleSheet.create({
   chipTextOn: { color: colors.gold },
   planet: { gap: 2, paddingVertical: 4 },
   planetTitle: { fontSize: 14, fontWeight: "700", color: colors.navy },
+  grid: { gap: 6 },
+  gridRow: { flexDirection: "row", gap: 6 },
+  cell: {
+    flex: 1,
+    minHeight: 78,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 6,
+    backgroundColor: "#FBFCFF",
+    gap: 2,
+  },
+  cellOn: {
+    backgroundColor: colors.navy,
+    borderColor: colors.gold,
+  },
+  cellQuiet: {
+    flex: 1,
+    minHeight: 78,
+    borderRadius: 8,
+    backgroundColor: "#F4F1EA",
+  },
+  cellName: { fontSize: 13, fontWeight: "800", color: colors.navy },
+  cellNameOn: { color: colors.gold },
+  cellNumber: { fontSize: 18, fontWeight: "800", color: colors.ink },
+  cellNumberOn: { color: "#FFFFFF" },
+  cellMeaning: { fontSize: 11, lineHeight: 15, color: colors.muted },
+  cellMeaningOn: { color: colors.goldSoft },
   notes: {
     minHeight: 96,
     borderWidth: 1,

@@ -6,7 +6,8 @@
  *   then shifted by the Lahiri (Chitrapaksha) ayanamsa.
  * - Whole-sign houses: the lagna sign is house 1.
  * - Birth clock time defaults to Asia/Yangon, UTC+06:30.
- * - Mahabote is intentionally not calculated. The owner will supply those rules.
+ * - Mahabote uses the Myanmar year from Yan Naing Aye's calendar conversion.
+ *   The year changes on the civil day after Thingyan atat, not on 1 January.
  *
  * Planet positions come from astronomy-engine (Don Cross). Rahu and Ketu use
  * the mean lunar node from Meeus, Astronomical Algorithms, truncated series.
@@ -77,9 +78,44 @@ export type LagnaPosition = {
   house: 1;
 };
 
-export type MahaboteUnset = {
-  status: "unset";
-  message: string;
+export type MahaboteHouseId =
+  | "binga"
+  | "atun"
+  | "thike"
+  | "marana"
+  | "adipati"
+  | "yaza"
+  | "puti";
+
+export type MahaboteHouse = {
+  id: MahaboteHouseId;
+  name: string;
+  meaning: string;
+  weekdayNumber: number;
+  highlighted: boolean;
+};
+
+export type MahaboteResult = {
+  status: "ready";
+  myanmarYear: number;
+  remainder: number;
+  remainderHouse: string;
+  birthWeekdayNumber: number;
+  birthWeekdayName: string;
+  ownerHouse: string;
+  ownerWeekdayNumber: number;
+  yangonDay: number;
+  yangonMonth: number;
+  yangonYear: number;
+  houses: MahaboteHouse[];
+};
+
+export type MahaboteInput = {
+  day: number;
+  month: number;
+  year: number;
+  time: string;
+  timezone?: string | null;
 };
 
 export type AstroChartResult = {
@@ -106,7 +142,7 @@ export type AstroChartResult = {
     lagnaSummary: string;
     mahaboteSummary: string;
   };
-  mahabote: MahaboteUnset;
+  mahabote: MahaboteResult;
   lagnaAndPlanets: {
     lagna: LagnaPosition;
     planets: PlanetPosition[];
@@ -225,11 +261,43 @@ const PLANET_NAMES: Record<ChartLang, Record<PlanetId, string>> = {
   },
 };
 
-const MAHABOTE_UNSET: Record<ChartLang, string> = {
-  my: "မဟာဘုတ် စည်းမျဉ်း မသတ်မှတ်ရသေးပါ။",
-  en: "Mahabote rules are not set yet.",
-  zh: "Mahabote 规则尚未设定。",
+/** House order used when assigning weekday numbers. */
+const MAHABOTE_HOUSES: ReadonlyArray<{
+  id: MahaboteHouseId;
+  name: string;
+  meaning: string;
+}> = [
+  { id: "binga", name: "ဘင်္ဂ", meaning: "ပျက်စီးခြင်း" },
+  { id: "atun", name: "အထွန်း", meaning: "တိုးတက်ခြင်း" },
+  { id: "thike", name: "သိုက်", meaning: "ဥစ္စာ" },
+  { id: "marana", name: "မရဏ", meaning: "ဆုံးရှုံးခြင်း" },
+  { id: "adipati", name: "အဓိပတိ", meaning: "အကြီးအကဲ" },
+  { id: "yaza", name: "ရာဇ", meaning: "ဂုဏ်အသရေ" },
+  { id: "puti", name: "ပုတိ", meaning: "အညစ်အကြေး" },
+];
+
+/** Remainder of the Myanmar year selects the house where numbering starts. */
+const REMAINDER_HOUSE_INDEX: Record<number, number> = {
+  1: 0,
+  2: 1,
+  3: 2,
+  4: 3,
+  5: 4,
+  6: 5,
+  0: 6,
 };
+
+/** Weekday numbers placed in house order, starting at the remainder house. */
+const MAHABOTE_WEEKDAY_NUMBERS = [1, 2, 3, 4, 5, 6, 0] as const;
+
+/**
+ * Myanmar solar year and epoch from Yan Naing Aye,
+ * "Algorithm, Program and Calculation of Myanmar Calendar" (2013),
+ * implemented in mmcal j2m: my = floor((jdn - 0.5 - MO) / SY).
+ * The new Myanmar year begins on the civil day after the atat day.
+ */
+const MYANMAR_SOLAR_YEAR = 1577917828 / 4320000;
+const MYANMAR_EPOCH_JD = 1954168.050623;
 
 const BODY_BY_PLANET: Record<
   Exclude<PlanetId, "rahu" | "ketu" | "sun">,
@@ -243,8 +311,72 @@ const BODY_BY_PLANET: Record<
   saturn: Body.Saturn,
 };
 
-export function mahaboteUnsetMessage(lang: ChartLang): string {
-  return MAHABOTE_UNSET[lang];
+/**
+ * Myanmar year for a Gregorian civil date.
+ * Source: Yan Naing Aye, mmcal `j2m` (Cool Emerald, 2013).
+ */
+export function myanmarYearFromGregorianDate(year: number, month: number, day: number): number {
+  const jdn = gregorianJulianDay(year, month, day);
+  return Math.floor((jdn - 0.5 - MYANMAR_EPOCH_JD) / MYANMAR_SOLAR_YEAR);
+}
+
+/**
+ * Mahabote houses for one birth.
+ * Myanmar year and weekday are taken from the birth instant in Asia/Yangon.
+ */
+export function calculateMahabote(input: MahaboteInput): MahaboteResult {
+  assertDate(input.year, input.month, input.day);
+  const clock = parseClock(input.time);
+  const timezone = (input.timezone ?? "").trim() || DEFAULT_TIMEZONE;
+  const utc = zonedLocalToUtc(
+    input.year,
+    input.month,
+    input.day,
+    clock.hour,
+    clock.minute,
+    clock.second,
+    timezone,
+  );
+  const yangon = yangonCivilFromUtc(utc);
+  const myanmarYear = myanmarYearFromGregorianDate(yangon.year, yangon.month, yangon.day);
+  const remainder = myanmarYear % 7;
+  const startIndex = REMAINDER_HOUSE_INDEX[remainder];
+  if (startIndex == null) throw new Error("mahabote_remainder_invalid");
+
+  const weekdayIndex = weekdayOfLocalDate(yangon.year, yangon.month, yangon.day);
+  const birthWeekdayNumber = weekdayIndex === 6 ? 0 : weekdayIndex + 1;
+  const assigned = new Array<number>(7);
+  for (let step = 0; step < 7; step += 1) {
+    assigned[(startIndex + step) % 7] = MAHABOTE_WEEKDAY_NUMBERS[step] ?? 0;
+  }
+
+  const houses = MAHABOTE_HOUSES.map((house, index) => {
+    const weekdayNumber = assigned[index] ?? 0;
+    return {
+      id: house.id,
+      name: house.name,
+      meaning: house.meaning,
+      weekdayNumber,
+      highlighted: weekdayNumber === birthWeekdayNumber,
+    };
+  });
+  const owner = houses.find((house) => house.highlighted);
+  if (!owner) throw new Error("mahabote_house_missing");
+
+  return {
+    status: "ready",
+    myanmarYear,
+    remainder,
+    remainderHouse: MAHABOTE_HOUSES[startIndex]?.name ?? "",
+    birthWeekdayNumber,
+    birthWeekdayName: WEEKDAYS.my[weekdayIndex] ?? "",
+    ownerHouse: owner.name,
+    ownerWeekdayNumber: owner.weekdayNumber,
+    yangonDay: yangon.day,
+    yangonMonth: yangon.month,
+    yangonYear: yangon.year,
+    houses,
+  };
 }
 
 export function calculateAstroChart(input: AstroChartInput): AstroChartResult {
@@ -303,7 +435,14 @@ export function calculateAstroChart(input: AstroChartInput): AstroChartResult {
 
   const weekdayIndex = weekdayOfLocalDate(input.year, input.month, input.day);
   const weekdayName = WEEKDAYS[lang][weekdayIndex] ?? "";
-  const mahaboteSummary = MAHABOTE_UNSET[lang];
+  const mahabote = calculateMahabote({
+    day: input.day,
+    month: input.month,
+    year: input.year,
+    time: formatClock(clock),
+    timezone,
+  });
+  const mahaboteSummary = `${mahabote.ownerHouse} · ${mahabote.ownerWeekdayNumber}`;
   const lagnaSummary = `${lagna.signName} ${formatDegree(lagna.degreeInSign)}`;
 
   return {
@@ -327,7 +466,7 @@ export function calculateAstroChart(input: AstroChartInput): AstroChartResult {
       lagnaSummary,
       mahaboteSummary,
     },
-    mahabote: { status: "unset", message: mahaboteSummary },
+    mahabote,
     lagnaAndPlanets: { lagna, planets, houses },
   };
 }
@@ -511,6 +650,32 @@ function assertDate(year: number, month: number, day: number) {
 /** 0 = Sunday … 6 = Saturday, from the civil birth date. */
 function weekdayOfLocalDate(year: number, month: number, day: number): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/** Gregorian calendar date to Julian day number. Same formula as mmcal `w2j`. */
+function gregorianJulianDay(year: number, month: number, day: number): number {
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
+  return (
+    day +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045
+  );
+}
+
+/** Civil date in Asia/Yangon, UTC+06:30, from a UTC instant. */
+function yangonCivilFromUtc(utc: Date): { year: number; month: number; day: number } {
+  const shifted = new Date(utc.getTime() + YANGON_OFFSET_MINUTES * 60_000);
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth() + 1,
+    day: shifted.getUTCDate(),
+  };
 }
 
 function signIndex(longitude: number): SignIndex {
