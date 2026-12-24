@@ -1,5 +1,12 @@
+import { pathToFileURL } from "node:url";
+
 import Fastify from "fastify";
 import { loadEnv } from "./config/env.js";
+import {
+  authenticateAdminLogin,
+  readAdminSession,
+  type AdminAuthConfig,
+} from "./adminAuth.js";
 import {
   completeConsultationBooking,
   confirmConsultationBooking,
@@ -33,14 +40,23 @@ import { seedWeeklyPayoutDemo } from "./payoutSeed.js";
 
 /**
  * Phase 1 API: health plus DOB calculation and cached/fallback readings.
- * Auth (later): Google Sign-In + Phone OTP only.
+ * Normal users keep Google / phone stubs. Admin uses username + password
+ * checked on the server; admin routes require the issued session token.
  * Bind loopback only in production/shared hosts (POS isolation: 127.0.0.1:4010).
  * AI providers are not called from this process.
  */
 export async function buildApp(env = loadEnv()) {
-  const app = Fastify({ logger: true, bodyLimit: 4 * 1024 * 1024 });
+  const app = Fastify({
+    logger: env.NODE_ENV !== "test",
+    bodyLimit: 4 * 1024 * 1024,
+  });
   const readingStore = createMemoryReadingStore();
   const paymentStore = createPaymentStore();
+  const adminAuth: AdminAuthConfig = {
+    username: env.ADMIN_USERNAME,
+    passwordHash: env.ADMIN_PASSWORD_HASH,
+    accessSecret: env.JWT_ACCESS_SECRET,
+  };
 
   if (env.NODE_ENV !== "production") {
     await seedWeeklyPayoutDemo(paymentStore);
@@ -62,7 +78,7 @@ export async function buildApp(env = loadEnv()) {
       reply.header("Access-Control-Allow-Origin", origin);
       reply.header(
         "Access-Control-Allow-Headers",
-        "content-type,x-t1astro-role,x-t1astro-admin-id",
+        "content-type,authorization",
       );
       reply.header("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
     }
@@ -76,6 +92,25 @@ export async function buildApp(env = loadEnv()) {
     service: "t1-astro-api",
     env: env.NODE_ENV,
   }));
+
+  app.post("/v1/auth/admin/login", async (request, reply) => {
+    const body = (request.body ?? {}) as {
+      username?: unknown;
+      password?: unknown;
+    };
+    const result = await authenticateAdminLogin(
+      adminAuth,
+      body.username,
+      body.password,
+    );
+    if (!result.ok) {
+      return reply.code(result.status).send({ error: result.error });
+    }
+    return reply.code(200).send({
+      token: result.token,
+      user: result.user,
+    });
+  });
 
   app.post("/calculations", async (request, reply) => {
     const result = await buildCalculationResponse(
@@ -108,7 +143,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.get("/v1/admin/astrologer-registrations", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const result = await listPendingAstrologerRegistrations(paymentStore);
@@ -118,7 +153,7 @@ export async function buildApp(env = loadEnv()) {
   app.post(
     "/v1/admin/astrologer-registrations/:id/review",
     async (request, reply) => {
-      if (request.headers["x-t1astro-role"] !== "admin") {
+      if (!readAdminSession(request.headers.authorization, adminAuth)) {
         return reply.code(403).send({ error: "admin_required" });
       }
       const { id } = request.params as { id: string };
@@ -151,7 +186,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.get("/v1/admin/subscriptions", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const result = await listPendingSubscriptions(paymentStore);
@@ -159,7 +194,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.post("/v1/admin/subscriptions/:id/review", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const { id } = request.params as { id: string };
@@ -181,7 +216,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.post("/v1/consultation-bookings/:id/confirm", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const { id } = request.params as { id: string };
@@ -190,7 +225,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.post("/v1/consultation-bookings/:id/complete", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const { id } = request.params as { id: string };
@@ -205,7 +240,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.get("/v1/admin/consultation-bookings", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const result = await listConsultationBookings(paymentStore);
@@ -213,7 +248,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.get("/v1/admin/accounting-summary", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const body = await summarizeAccounting(paymentStore);
@@ -221,7 +256,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.post("/v1/admin/payout-batches/run", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const result = await createWeeklyPayoutBatches(paymentStore);
@@ -234,7 +269,7 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.get("/v1/admin/payout-batches", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    if (!readAdminSession(request.headers.authorization, adminAuth)) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const result = await listAdminPayoutQueue(
@@ -245,19 +280,16 @@ export async function buildApp(env = loadEnv()) {
   });
 
   app.post("/v1/admin/payout-batches/:id/paid", async (request, reply) => {
-    if (request.headers["x-t1astro-role"] !== "admin") {
+    const admin = readAdminSession(request.headers.authorization, adminAuth);
+    if (!admin) {
       return reply.code(403).send({ error: "admin_required" });
     }
     const { id } = request.params as { id: string };
-    const adminId =
-      typeof request.headers["x-t1astro-admin-id"] === "string"
-        ? request.headers["x-t1astro-admin-id"]
-        : "dev-admin";
     const result = await markPayoutBatchPaid(
       paymentStore,
       id,
       (request.body ?? {}) as Record<string, unknown>,
-      adminId,
+      admin.adminId,
     );
     return reply.code(result.status).send(result.body);
   });
@@ -287,7 +319,15 @@ async function main() {
   await app.listen({ host: env.HOST, port: env.PORT });
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+function isDirectRun(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return import.meta.url === pathToFileURL(entry).href;
+}
+
+if (isDirectRun()) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

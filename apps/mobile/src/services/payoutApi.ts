@@ -1,3 +1,4 @@
+import { getAdminAccessToken } from "@/auth/adminSession";
 import { getApiBaseUrl } from "@/config/api";
 
 export type AdminPayoutBatchRow = {
@@ -48,8 +49,10 @@ async function request<T>(
     ...(init?.headers as Record<string, string> | undefined),
   };
   if (init?.admin) {
-    headers["x-t1astro-role"] = "admin";
-    headers["x-t1astro-admin-id"] = init.adminId || "dev-admin";
+    const token = getAdminAccessToken();
+    if (token) {
+      headers.authorization = `Bearer ${token}`;
+    }
   }
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,

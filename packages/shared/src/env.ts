@@ -22,6 +22,9 @@ export const apiEnvSchema = z.object({
   // Auth (later milestones) — Google + Phone OTP only
   GOOGLE_CLIENT_ID: z.string().optional(),
   PHONE_OTP_PROVIDER: z.string().optional(),
+  // Admin username/password login. Store only a password hash, never plaintext.
+  ADMIN_USERNAME: z.string().optional(),
+  ADMIN_PASSWORD_HASH: z.string().optional(),
   // AI (later milestones) — model name from env, never hardcode
   AI_PROVIDER: z.string().optional(),
   AI_MODEL: z.string().optional(),
